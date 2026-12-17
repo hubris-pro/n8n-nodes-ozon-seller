@@ -214,8 +214,9 @@ export class OzonSellerTrigger implements INodeType {
 		group: ['trigger'],
 		version: [1],
 		subtitle: '={{$parameter["events"].join(", ")}}',
+		// n8n lists this trigger and the Ozon Seller node as one entry with this description: it names both.
 		description:
-			'Starts the workflow on Ozon push notifications: new chat messages, shipments, orders, product and stock changes',
+			'Manage products, prices, stocks, promotions, reviews and buyer chat on Ozon, and start workflows on Ozon push notifications',
 		defaults: { name: 'Ozon Seller Trigger' },
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],

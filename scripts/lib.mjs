@@ -13,6 +13,9 @@ let cookie = '';
 
 export const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
+/** The session cookie after login(), to open the editor in a browser without typing the password. */
+export const sessionCookie = () => cookie;
+
 export async function api(method, path, body) {
 	const res = await fetch(BASE + path, {
 		method,

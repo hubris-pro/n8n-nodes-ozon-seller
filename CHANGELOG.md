@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- The node creator lists Ozon Seller and its trigger as one entry with the trigger's description; it now names both, so the entry no longer reads as a trigger only.
+
 ## 0.1.1
 
 - "(Premium)" also marks the actions in the node creator, so a method that needs a subscription is visible before the node is added.
