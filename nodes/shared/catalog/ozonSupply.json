@@ -7492,9 +7492,9 @@
 		{
 			"resource": "warehouse",
 			"value": "warehouseInvalidProductsGet",
-			"name": "Get List of Products with FBS Delivery Restrictions.",
-			"action": "Get list of products with FBS delivery restrictions.",
-			"description": "Get list of products with FBS delivery restrictions..",
+			"name": "Get List of Products with FBS Delivery Restrictions",
+			"action": "Get list of products with FBS delivery restrictions",
+			"description": "Get list of products with FBS delivery restrictions.",
 			"method": "POST",
 			"path": "/v1/warehouse/invalid-products/get",
 			"write": false,

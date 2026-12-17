@@ -63,6 +63,7 @@ const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 
 function titleCase(sentence) {
 	return sentence
 		.replace(/\s*\((version|версия) \d+\)\s*/gi, ' ')
+		.replace(/[.\s]+$/, '')
 		.trim()
 		.split(/\s+/)
 		.map((w, i) => {
@@ -76,7 +77,7 @@ function titleCase(sentence) {
 }
 
 function sentenceCase(text) {
-	const t = text.replace(/\s*\((version|версия) \d+\)\s*/gi, ' ').trim();
+	const t = text.replace(/\s*\((version|версия) \d+\)\s*/gi, ' ').replace(/[.\s]+$/, '').trim();
 	return t[0].toUpperCase() + t.slice(1);
 }
 
