@@ -125,13 +125,12 @@ export function convertValue(
 				.map((row) => {
 					const item: IDataObject = {};
 					for (const child of field.children ?? []) {
-						const converted = convertValue(child, row[child.name], source);
-						if (
-							converted !== undefined &&
-							!(child.type === 'boolean' && converted === false && row[child.name] === undefined)
-						) {
-							setPath(item, child.path, converted);
-						}
+						const raw = row[child.name];
+						// n8n fills every row with the defaults, so an untouched optional value equals its
+						// default: leave it out rather than overwrite the seller's setting with it.
+						if (!child.itemRequired && (raw === undefined || isDefault(child, raw))) continue;
+						const converted = convertValue(child, raw, source);
+						if (converted !== undefined) setPath(item, child.path, converted);
 					}
 					return item;
 				})
@@ -141,6 +140,12 @@ export function convertValue(
 		case 'binary':
 			return isEmpty(value) ? undefined : String(value);
 	}
+}
+
+/** Whether a value equals the default the field declares (what n8n puts in untouched rows). */
+export function isDefault(field: CatalogField, value: unknown): boolean {
+	const fallback = field.type === 'multiOptions' ? [] : field.default;
+	return JSON.stringify(value ?? null) === JSON.stringify(fallback ?? null);
 }
 
 const isEmptyObject = (value: unknown) =>

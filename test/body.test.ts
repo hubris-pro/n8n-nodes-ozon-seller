@@ -172,31 +172,54 @@ describe('convertValue fixedCollection', () => {
 		name: 'items',
 		type: 'fixedCollection',
 		children: [
-			field({ name: 'sku', type: 'number', path: 'sku' }),
-			field({ name: 'price', type: 'string', path: 'price.value' }),
-			field({ name: 'flag', type: 'boolean', path: 'flag' }),
+			field({ name: 'sku', type: 'number', path: 'sku', default: 0, itemRequired: true }),
+			field({ name: 'price', type: 'string', path: 'price.value', default: '' }),
+			field({ name: 'flag', type: 'boolean', path: 'flag', default: false }),
+			field({ name: 'kind', type: 'options', path: 'kind', default: 'A' }),
+			field({ name: 'tags', type: 'multiOptions', path: 'tags', default: [] }),
 		],
 	});
 
-	it('turns rows into an array of objects with nested paths', () => {
+	it('turns rows filled with defaults into objects with only what the user set', () => {
 		const value = {
 			items: [
-				{ sku: '5', price: '10' },
-				{ sku: 6, flag: true },
+				{ sku: 5, price: '10', flag: false, kind: 'A', tags: [] },
+				{ sku: 6, price: '', flag: true, kind: 'B', tags: ['x'] },
 			],
 		};
+
 		expect(convert(rows, value)).toEqual([
 			{ sku: 5, price: { value: '10' } },
-			{ sku: 6, flag: true },
+			{ sku: 6, flag: true, kind: 'B', tags: ['x'] },
 		]);
 	});
 
-	it('leaves an untouched boolean out of the row', () => {
+	it('leaves out an optional value equal to its default', () => {
+		const value = { items: [{ sku: 1, price: '', flag: false, kind: 'A', tags: [] }] };
+
+		expect(convert(rows, value)).toEqual([{ sku: 1 }]);
+	});
+
+	it('leaves out an optional value that is undefined', () => {
 		expect(convert(rows, { items: [{ sku: 1 }] })).toEqual([{ sku: 1 }]);
 	});
 
+	it('always sends a required child, even when it equals the default', () => {
+		expect(convert(rows, { items: [{ sku: 0, flag: false }] })).toEqual([{ sku: 0 }]);
+	});
+
+	it('sends an optional boolean that differs from its default, including a true default turned off', () => {
+		const onByDefault = field({
+			name: 'items',
+			type: 'fixedCollection',
+			children: [field({ name: 'on', type: 'boolean', path: 'on', default: true })],
+		});
+
+		expect(convert(onByDefault, { items: [{ on: false }, { on: true }] })).toEqual([{ on: false }]);
+	});
+
 	it('drops rows without values and an empty collection', () => {
-		expect(convert(rows, { items: [{}] })).toBeUndefined();
+		expect(convert(rows, { items: [{ price: '', flag: false }] })).toBeUndefined();
 		expect(convert(rows, {})).toBeUndefined();
 	});
 });
