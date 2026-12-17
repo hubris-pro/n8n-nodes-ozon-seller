@@ -322,6 +322,22 @@ const EXTRA = {
 	'/v2/actions/auto-add/products/update': {
 		products: () => JSON.stringify([{ id: 100000001, action_price: { amount: '100', currency: 'RUB' }, stock: 1 }]),
 	},
+	'/v6/fbs/posting/product/exemplar/set': {
+		products: () =>
+			JSON.stringify([
+				{
+					product_id: 100000001,
+					exemplars: [
+						{
+							exemplar_id: 100000001,
+							is_gtd_absent: true,
+							is_rnpt_absent: true,
+							marks: [{ mark: '0104600000000000215e2e', mark_type: 'mandatory_mark' }],
+						},
+					],
+				},
+			]),
+	},
 	'/v5/fbs/posting/product/exemplar/validate': {
 		products: () => JSON.stringify([{ product_id: 100000001, exemplars: [{ marks: [{ mark: '0104600000000000215e2e', mark_type: 'mandatory_mark' }] }] }]),
 	},
