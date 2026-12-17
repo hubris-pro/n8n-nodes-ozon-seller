@@ -2,7 +2,7 @@
 
 [Русская версия](README.ru.md)
 
-n8n community nodes for the [Ozon Seller API](https://docs.ozon.ru/api/seller/en/). They cover the whole API a seller can use (452 methods): products and content, prices, stocks, promotions, reviews, questions, buyer chat, FBS, rFBS and FBO orders, labels and shipping documents, returns, supplies, warehouses, finance, reports and analytics. A webhook trigger reacts to Ozon push notifications, and a polling trigger watches reviews, questions and other lists that Ozon does not push.
+n8n community nodes for the [Ozon Seller API](https://docs.ozon.ru/api/seller/en/). They cover the whole API a seller can use (451 methods): products and content, prices, stocks, promotions, reviews, questions, buyer chat, FBS, rFBS and FBO orders, labels and shipping documents, returns, supplies, warehouses, finance, reports and analytics. A webhook trigger reacts to Ozon push notifications, and a polling trigger watches reviews, questions and other lists that Ozon does not push.
 
 Every node works on its own in a workflow and as a tool of the n8n AI Agent.
 
