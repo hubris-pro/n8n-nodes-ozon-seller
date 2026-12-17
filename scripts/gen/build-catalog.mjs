@@ -125,7 +125,10 @@ const MONTHS = { января: 1, февраля: 2, марта: 3, апреля
 
 /** "YYYY-MM-DD" when Ozon turns the method off, from a warning in its description. */
 function retirementDate(op) {
-	const m = /будет отключ\S*\s+(\d{1,2})\s+(\S+)\s+(\d{4})/.exec(op.description ?? '');
+	const text = op.description ?? '';
+	const m =
+		/будет отключ\S*\s+(\d{1,2})\s+(\S+)\s+(\d{4})/.exec(text) ??
+		/(\d{1,2})\s+(\S+)\s+(\d{4})\s+года?\s+(?:метод\s+)?будет отключ/.exec(text);
 	if (!m || !MONTHS[m[2]]) return undefined;
 	return `${m[3]}-${String(MONTHS[m[2]]).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
 }
@@ -190,6 +193,19 @@ const isSimpleObject = (schema) => {
 
 const GROUP_NAMES = { filter: ['filters', 'Filters'], filters: ['filters', 'Filters'], with: ['include', 'Include'] };
 
+const DATE_TEXT = /YYYY-MM-DD/;
+
+/** Value at a dotted path of the request example Ozon gives for the method. */
+function exampleAt(example, path) {
+	let node = example;
+	for (const key of path.split('.')) {
+		if (node === null || typeof node !== 'object' || Array.isArray(node)) return undefined;
+		node = node[key];
+	}
+	return node;
+}
+const DATE_ONLY_TEXT = /YYYY-MM-DD(?!T|\s*[Hh])/;
+
 function scalarField(ctx, key, schemaRu, segs, required, group) {
 	const s = derefRu(schemaRu);
 	const fieldPath = segs.join('.');
@@ -208,6 +224,10 @@ function scalarField(ctx, key, schemaRu, segs, required, group) {
 	};
 	const list = s.type === 'array' || (s.items && !s.properties);
 	const item = list ? derefRu(s.items) ?? {} : s;
+	// Description, pattern and the request example tell a date sent as a plain string.
+	const sample = exampleAt(ctx.requestExample, fieldPath);
+	const dateHints = [ruDesc, text, s.pattern ?? '', typeof sample === 'string' && /^(YYYY-MM-DD|\d{4}-\d{2}-\d{2})$/.test(sample) ? 'YYYY-MM-DD' : '']
+		.join(' ');
 	const enumValues = item.enum;
 	const enumText = enumDescriptions(descEn ?? (rawEn?.items ? derefEn(rawEn.items)?.description : '') ?? '');
 	if (enumValues?.length) {
@@ -233,10 +253,12 @@ function scalarField(ctx, key, schemaRu, segs, required, group) {
 		field.type = 'number';
 		field.default = typeof s.default === 'number' ? s.default : 0;
 		if (s.type === 'integer') field.integer = true;
-	} else if (s.format === 'date-time' || s.format === 'date') {
+	} else if (s.format === 'date-time' || s.format === 'date' || (s.type === 'string' && DATE_TEXT.test(dateHints))) {
+		// A date picker also for strings whose description asks for YYYY-MM-DD; several methods take a
+		// plain date although the schema says date-time.
 		field.type = 'dateTime';
 		field.default = '';
-		if (s.format === 'date') field.dateOnly = true;
+		if (s.format === 'date' || DATE_ONLY_TEXT.test(dateHints)) field.dateOnly = true;
 	} else if (s.format === 'binary') {
 		field.type = 'binary';
 		field.default = 'data';
@@ -256,7 +278,9 @@ const VALUE_NAMES = { asc: 'Ascending', desc: 'Descending' };
 
 function humanizeValue(value) {
 	if (VALUE_NAMES[String(value).toLowerCase()]) return VALUE_NAMES[String(value).toLowerCase()];
-	const v = String(value);
+	let v = String(value);
+	// camelCase values ("descriptionType", "modelID") read as words.
+	if (/^[a-z]+[A-Z][A-Za-z0-9]*$/.test(v)) v = v.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
 	if (/^[A-Z0-9_]+$/.test(v) || /^[a-z0-9_ -]+$/.test(v)) {
 		return v
 			.toLowerCase()
@@ -296,6 +320,18 @@ function booleanDescription(description, displayName) {
 	return `Whether ${base[0].toLowerCase()}${base.slice(1)}`;
 }
 
+/**
+ * Ozon validates more than its documents mark as required: a list with `minItems` (or a `required: true`
+ * written inside the property) fails when left out, and the top-level `filter` object must be sent even
+ * when empty ("Filter: value is required").
+ */
+function mustBePresent(schemaRu, key, depth) {
+	const s = derefRu(schemaRu) ?? {};
+	if (schemaRu?.required === true || s.required === true) return true;
+	if ((schemaRu?.minItems ?? s.minItems ?? 0) >= 1) return true;
+	return depth === 0 && key === 'filter' && kindOf(schemaRu) === 'object';
+}
+
 /** Fields of an object schema; nested objects are flattened, deeper parts become JSON fields. */
 function objectFields(ctx, schemaRu, prefix, parentRequired, group, depth, out) {
 	const s = derefRu(schemaRu);
@@ -305,13 +341,14 @@ function objectFields(ctx, schemaRu, prefix, parentRequired, group, depth, out) 
 		if (depth === 0 && ctx.pageKeys.has(key)) continue;
 		const child = s.properties[key];
 		const segs = [...prefix, key];
-		const isRequired = parentRequired && required.has(key);
 		const kind = kindOf(child);
+		const isRequired = parentRequired && (required.has(key) || mustBePresent(child, key, depth));
 		if (kind === 'scalar' || kind === 'scalarList') {
 			out.push(scalarField(ctx, key, child, segs, isRequired, group));
 		} else if (kind === 'object' && depth < 3) {
 			const [groupName, groupLabel] = GROUP_NAMES[key] ?? [camel([key]), humanize(key)];
 			const childGroup = depth === 0 ? groupName : group;
+			if (isRequired) ctx.objects.push(segs.join('.'));
 			if (depth === 0 && !ctx.groups.has(groupName)) ctx.groups.set(groupName, groupLabel);
 			const saved = ctx.displayPrefix;
 			ctx.displayPrefix = depth === 0 && GROUP_NAMES[key] ? [] : depth === 0 ? [] : [...saved, key];
@@ -581,6 +618,8 @@ function buildOperation(p) {
 		groups: new Map(),
 		pageKeys: new Set(page ? [page.kind === 'lastId' ? 'last_id' : page.kind === 'pageToken' ? 'page_token' : page.kind, page.sizeKey].filter(Boolean) : []),
 		displayPrefix: [],
+		objects: [],
+		requestExample: op.requestBody?.content?.['application/json']?.example,
 	};
 	const fields = [];
 	if (rootRu) objectFields(ctx, rootRu, [], true, 'additionalFields', 0, fields);
@@ -630,6 +669,7 @@ function buildOperation(p) {
 			fix.output ??
 			(binaryTypes.length ? { kind: 'binary', mime: binaryTypes[0], fileName: fileNameOf(p, binaryTypes[0]) } : undefined),
 		custom: fix.custom,
+		objects: ctx.objects.length ? ctx.objects : undefined,
 	};
 	if (!operation.groups.length) delete operation.groups;
 	if (operation.name.toLowerCase() === resourceName.toLowerCase()) operation.name = titleCase(summary);

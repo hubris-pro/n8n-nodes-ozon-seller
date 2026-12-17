@@ -46,8 +46,9 @@
 					"path": "date.from",
 					"group": "date",
 					"description": "Start date of the reporting period in the YYYY-MM-DD format.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				},
 				{
 					"name": "dateTo",
@@ -55,8 +56,9 @@
 					"path": "date.to",
 					"group": "date",
 					"description": "End date of the reporting period in the YYYY-MM-DD format.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				}
 			],
 			"unwrap": "result",
@@ -136,8 +138,9 @@
 					"path": "from",
 					"required": true,
 					"description": "Reporting period start date.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				},
 				{
 					"name": "to",
@@ -145,8 +148,9 @@
 					"path": "to",
 					"required": true,
 					"description": "Reporting period end date. The maximum period is 31 days.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				}
 			],
 			"list": "reports"
@@ -203,8 +207,9 @@
 					"path": "date_from",
 					"required": true,
 					"description": "Start date of the reporting period in the YYYY-MM-DD format.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				},
 				{
 					"name": "dateTo",
@@ -212,8 +217,9 @@
 					"path": "date_to",
 					"required": true,
 					"description": "End date of the reporting period in the YYYY-MM-DD format. The maximum period is 31 days.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				}
 			],
 			"custom": "createReport"
@@ -234,8 +240,9 @@
 					"path": "date_from",
 					"required": true,
 					"description": "Start date of the reporting period in the YYYY-MM-DD format.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				},
 				{
 					"name": "dateTo",
@@ -243,8 +250,9 @@
 					"path": "date_to",
 					"required": true,
 					"description": "End date of the reporting period in the YYYY-MM-DD format. The maximum period is 31 days.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				}
 			],
 			"custom": "createReport"
@@ -701,7 +709,10 @@
 				}
 			],
 			"unwrap": "result",
-			"custom": "createReport"
+			"custom": "createReport",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "report",
@@ -882,7 +893,10 @@
 				}
 			],
 			"unwrap": "result",
-			"custom": "createReport"
+			"custom": "createReport",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "finance",
@@ -983,13 +997,14 @@
 			"beta": true,
 			"fields": [
 				{
-					"name": "dateString",
+					"name": "dateDateTime",
 					"displayName": "Date",
 					"path": "date",
 					"required": true,
 					"description": "Date of accruals. The earliest is January 1, 2022. If you specify the last_id parameter, pass the date parameter value from the previous request.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				}
 			],
 			"page": {
@@ -1032,22 +1047,24 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "dateFromDateTime",
+					"name": "dateFrom",
 					"displayName": "Date From",
 					"path": "date_from",
 					"required": true,
 					"description": "Start date of the reporting period in the YYYY-MM-DD format.",
 					"type": "dateTime",
-					"default": ""
+					"default": "",
+					"dateOnly": true
 				},
 				{
-					"name": "dateToDateTime",
+					"name": "dateTo",
 					"displayName": "Date To",
 					"path": "date_to",
 					"required": true,
 					"description": "End date of the reporting period in the YYYY-MM-DD format. The maximum period between date_from and date_to is 30 days.",
 					"type": "dateTime",
-					"default": ""
+					"default": "",
+					"dateOnly": true
 				}
 			]
 		},
@@ -1162,8 +1179,9 @@
 					"path": "date_from",
 					"required": true,
 					"description": "Date from which the data will be in the report.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				},
 				{
 					"name": "dateTo",
@@ -1171,8 +1189,9 @@
 					"path": "date_to",
 					"required": true,
 					"description": "Date up to which the data will be in the report. The maximum period is 31 days.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				}
 			],
 			"list": "products"
@@ -1244,8 +1263,9 @@
 					"path": "date_from",
 					"required": true,
 					"description": "Date from which the data will be in the report.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				},
 				{
 					"name": "dateTo",
@@ -1253,8 +1273,9 @@
 					"path": "date_to",
 					"required": true,
 					"description": "Date up to which the data will be in the report.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				},
 				{
 					"name": "dimension",
@@ -1285,12 +1306,12 @@
 							"description": "Day"
 						},
 						{
-							"name": "descriptionType",
+							"name": "Description type",
 							"value": "descriptionType",
 							"description": "Product type"
 						},
 						{
-							"name": "modelID",
+							"name": "Model ID",
 							"value": "modelID",
 							"description": "Model"
 						},
@@ -1310,7 +1331,7 @@
 							"description": "Identifier for merged products"
 						},
 						{
-							"name": "unknownDimension",
+							"name": "Unknown dimension",
 							"value": "unknownDimension",
 							"description": "Unknown"
 						},
@@ -1818,6 +1839,16 @@
 					"default": "CATEGORY_3"
 				},
 				{
+					"name": "limit",
+					"displayName": "Limit",
+					"path": "limit",
+					"group": "additionalFields",
+					"description": "Number of values in the response. Works only with group = SELLER.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
 					"name": "metric",
 					"displayName": "Metric",
 					"path": "metric",
@@ -1873,6 +1904,16 @@
 					"default": "GMV"
 				},
 				{
+					"name": "offset",
+					"displayName": "Offset",
+					"path": "offset",
+					"group": "additionalFields",
+					"description": "Number of elements to skip in the response. Works only with group = SELLER.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
 					"name": "periodOptions",
 					"displayName": "Period",
 					"path": "period",
@@ -1919,14 +1960,10 @@
 					"default": "ASC"
 				}
 			],
-			"page": {
-				"kind": "offset",
-				"sizeKey": "limit",
-				"max": 100,
-				"sizeRequired": false,
-				"hasNext": "has_next"
-			},
-			"list": "items"
+			"list": "items",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "analytics",
@@ -1946,7 +1983,7 @@
 			],
 			"fields": [
 				{
-					"name": "dateFromDateTime",
+					"name": "dateFrom",
 					"displayName": "Date From",
 					"path": "date_from",
 					"required": true,
@@ -1955,7 +1992,7 @@
 					"default": ""
 				},
 				{
-					"name": "dateToDateTime",
+					"name": "dateTo",
 					"displayName": "Date To",
 					"path": "date_to",
 					"group": "additionalFields",
@@ -2337,7 +2374,11 @@
 				"sizeRequired": true,
 				"total": "total"
 			},
-			"list": "items"
+			"list": "items",
+			"objects": [
+				"filter",
+				"filter.period"
+			]
 		},
 		{
 			"resource": "analytics",
@@ -2357,7 +2398,7 @@
 			],
 			"fields": [
 				{
-					"name": "dateFromDateTime",
+					"name": "dateFrom",
 					"displayName": "Date From",
 					"path": "date_from",
 					"required": true,
@@ -2366,7 +2407,7 @@
 					"default": ""
 				},
 				{
-					"name": "dateToDateTime",
+					"name": "dateTo",
 					"displayName": "Date To",
 					"path": "date_to",
 					"group": "additionalFields",
@@ -2723,7 +2764,10 @@
 				"total": "total_count",
 				"firstPage": 1
 			},
-			"list": "items"
+			"list": "items",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "analytics",
@@ -2961,7 +3005,11 @@
 				"sizeRequired": true,
 				"total": "total"
 			},
-			"list": "items"
+			"list": "items",
+			"objects": [
+				"filter",
+				"filter.period"
+			]
 		},
 		{
 			"resource": "analytics",
@@ -2985,81 +3033,6 @@
 					"path": "sku",
 					"group": "additionalFields",
 					"description": "Product identifiers in the Ozon system, SKU.",
-					"type": "stringList",
-					"default": ""
-				}
-			],
-			"page": {
-				"kind": "offset",
-				"sizeKey": "limit",
-				"max": 1000,
-				"sizeRequired": false
-			},
-			"list": "items"
-		},
-		{
-			"resource": "analytics",
-			"value": "analyticsManageStocks",
-			"name": "Stock Management",
-			"action": "Stock management",
-			"description": "Use the method to find out how many product items are left in FBO stock. You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
-			"method": "POST",
-			"path": "/v1/analytics/manage/stocks",
-			"write": false,
-			"beta": true,
-			"groups": [
-				{
-					"name": "filters",
-					"displayName": "Filters"
-				}
-			],
-			"fields": [
-				{
-					"name": "filterSkus",
-					"displayName": "SKUs",
-					"path": "filter.skus",
-					"group": "filters",
-					"description": "Product identifiers in the Ozon system, SKU.",
-					"type": "stringList",
-					"default": ""
-				},
-				{
-					"name": "filterStockTypes",
-					"displayName": "Stock Types",
-					"path": "filter.stock_types",
-					"group": "filters",
-					"description": "The type of item in stock.",
-					"type": "multiOptions",
-					"options": [
-						{
-							"name": "Stock type defect",
-							"value": "STOCK_TYPE_DEFECT",
-							"description": "Defective products"
-						},
-						{
-							"name": "Stock type expiring",
-							"value": "STOCK_TYPE_EXPIRING",
-							"description": "Near-expired products"
-						},
-						{
-							"name": "Stock type valid",
-							"value": "STOCK_TYPE_VALID",
-							"description": "Valid products"
-						},
-						{
-							"name": "Stock type waiting docs",
-							"value": "STOCK_TYPE_WAITING_DOCS",
-							"description": "Waiting for documents. The stock of products that Ozon cannot sell until the seller has sent Ozon the mandatory labelling documents"
-						}
-					],
-					"default": []
-				},
-				{
-					"name": "filterWarehouseIds",
-					"displayName": "Warehouse IDs",
-					"path": "filter.warehouse_ids",
-					"group": "filters",
-					"description": "Warehouse identifiers.",
 					"type": "stringList",
 					"default": ""
 				}

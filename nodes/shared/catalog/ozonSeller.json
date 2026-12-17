@@ -237,7 +237,10 @@
 				"next": "cursor",
 				"hasNext": "has_next"
 			},
-			"list": "errors"
+			"list": "errors",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "notificationUrl",
@@ -2068,7 +2071,10 @@
 				"total": "total",
 				"lastIdFrom": "sku"
 			},
-			"list": "products"
+			"list": "products",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "certificate",
@@ -2252,10 +2258,6 @@
 				{
 					"name": "filters",
 					"displayName": "Filters"
-				},
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
 				}
 			],
 			"fields": [
@@ -2341,7 +2343,7 @@
 					"name": "skus",
 					"displayName": "SKUs",
 					"path": "skus",
-					"group": "additionalFields",
+					"required": true,
 					"description": "List of product identifiers in the Ozon system, SKU.",
 					"type": "stringList",
 					"default": ""
@@ -2354,7 +2356,10 @@
 				"sizeRequired": false,
 				"next": "cursor"
 			},
-			"list": "response"
+			"list": "response",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "price",
@@ -2611,7 +2616,10 @@
 				"next": "cursor",
 				"total": "total"
 			},
-			"list": "items"
+			"list": "items",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "price",
@@ -2622,18 +2630,12 @@
 			"method": "POST",
 			"path": "/v1/product/action/timer/status",
 			"write": false,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "productIds",
 					"displayName": "Product IDs",
 					"path": "product_ids",
-					"group": "additionalFields",
+					"required": true,
 					"description": "List of product identifiers.",
 					"type": "stringList",
 					"default": ""
@@ -3221,7 +3223,10 @@
 				"next": "cursor",
 				"total": "total"
 			},
-			"list": "items"
+			"list": "items",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "stock",
@@ -3776,7 +3781,10 @@
 				"next": "last_id",
 				"total": "total"
 			},
-			"list": "result"
+			"list": "result",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "product",
@@ -3960,7 +3968,7 @@
 					"name": "filterOfferId",
 					"displayName": "Offer ID",
 					"path": "filter.offer_id",
-					"group": "filters",
+					"required": true,
 					"description": "Filter by the offer_id parameter. You can pass a list of values in this parameter.",
 					"type": "stringList",
 					"default": ""
@@ -3969,7 +3977,7 @@
 					"name": "filterProductId",
 					"displayName": "Product ID",
 					"path": "filter.product_id",
-					"group": "filters",
+					"required": true,
 					"description": "Filter by the product_id parameter. You can pass a list of values in this parameter.",
 					"type": "stringList",
 					"default": ""
@@ -3978,7 +3986,7 @@
 					"name": "filterSkus",
 					"displayName": "SKUs",
 					"path": "filter.skus",
-					"group": "filters",
+					"required": true,
 					"description": "Filter by the sku parameter. You can pass a list of values in this parameter.",
 					"type": "stringList",
 					"default": ""
@@ -4143,7 +4151,10 @@
 				"next": "result.last_id",
 				"total": "result.total"
 			},
-			"list": "result.items"
+			"list": "result.items",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "product",
@@ -4178,18 +4189,12 @@
 			"path": "/v1/product/visibility/info",
 			"write": false,
 			"beta": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "skus",
 					"displayName": "SKUs",
 					"path": "skus",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Product identifiers in the Ozon system, SKU.",
 					"type": "stringList",
 					"default": ""
@@ -4834,18 +4839,12 @@
 			"method": "POST",
 			"path": "/v2/actions/candidates",
 			"write": false,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "actionId",
 					"displayName": "Action ID",
 					"path": "action_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Special offer identifier. Get it using the /v1/actions method.",
 					"type": "number",
 					"default": 0,
@@ -5185,6 +5184,9 @@
 					],
 					"default": "ONE"
 				}
+			],
+			"objects": [
+				"voucher_parameters"
 			]
 		},
 		{
@@ -6864,7 +6866,10 @@
 				"min": 20,
 				"sizeRequired": true
 			},
-			"list": "comments"
+			"list": "comments",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "review",
@@ -7305,7 +7310,10 @@
 				"next": "last_id",
 				"hasNext": "has_next"
 			},
-			"list": "questions"
+			"list": "questions",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "question",
@@ -7398,7 +7406,10 @@
 					"integer": true
 				}
 			],
-			"list": "messages"
+			"list": "messages",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "chat",
@@ -7457,7 +7468,10 @@
 				"next": "cursor",
 				"hasNext": "has_next"
 			},
-			"list": "chats"
+			"list": "chats",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "chat",

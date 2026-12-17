@@ -239,6 +239,30 @@ describe('setPath and getPath', () => {
 });
 
 describe('buildBody', () => {
+	it('sends an object Ozon requires as {} when no field fills it', () => {
+		const op = operation({
+			groups: [{ name: 'filters', displayName: 'Filters' }],
+			fields: [field({ name: 'status', type: 'string', path: 'filter.status', group: 'filters' })],
+			objects: ['filter'],
+		});
+
+		const body = buildBody(op, source({}));
+
+		expect(body).toEqual({ filter: {} });
+	});
+
+	it('keeps the fields of a required object when they are filled', () => {
+		const op = operation({
+			groups: [{ name: 'filters', displayName: 'Filters' }],
+			fields: [field({ name: 'status', type: 'string', path: 'filter.status', group: 'filters' })],
+			objects: ['filter'],
+		});
+
+		const body = buildBody(op, source({ filters: { status: 'NEW' } }));
+
+		expect(body).toEqual({ filter: { status: 'NEW' } });
+	});
+
 	it('puts fields at their paths, nested ones included', () => {
 		const op = operation({
 			fields: [

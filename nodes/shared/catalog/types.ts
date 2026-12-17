@@ -108,6 +108,8 @@ export interface CatalogOperation {
 	output?: CatalogOutput;
 	/** Hand-written handler in the node replaces the generic one. */
 	custom?: string;
+	/** Objects Ozon requires in the body even when empty ("filter"): sent as `{}` when nothing fills them. */
+	objects?: string[];
 }
 
 export interface CatalogResource {

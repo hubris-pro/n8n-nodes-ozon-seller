@@ -176,5 +176,8 @@ export function buildBody(op: CatalogOperation, source: ParameterSource): IDataO
 		}
 		setPath(body, field.path, converted);
 	}
+	for (const path of op.objects ?? []) {
+		if (getPath(body, path) === undefined) setPath(body, path, {});
+	}
 	return body;
 }

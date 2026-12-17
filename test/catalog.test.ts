@@ -195,6 +195,47 @@ describe('catalog pagination settings', () => {
 	});
 });
 
+describe('catalog fields Ozon validates beyond its documents', () => {
+	const all = catalogs.flatMap(([, c]) => c.operations);
+	const byPath = (path: string) => {
+		const found = all.find((o) => o.path === path);
+		expect(found, path).toBeDefined();
+		return found as (typeof all)[number];
+	};
+	const fieldOf = (path: string, fieldPath: string) => {
+		const found = byPath(path).fields.find((f) => f.path === fieldPath);
+		expect(found, `${path} ${fieldPath}`).toBeDefined();
+		return found as CatalogField;
+	};
+
+	it.each(['/v3/product/list', '/v4/product/info/stocks', '/v3/posting/fbo/list', '/v1/carriage/container/list'])(
+		'always sends the filter object of %s',
+		(path) => {
+			expect(byPath(path).objects).toContain('filter');
+		},
+	);
+
+	it('makes required the fields Ozon requires inside a filter', () => {
+		expect(fieldOf('/v1/carriage/container/list', 'filter.created_from').required).toBe(true);
+	});
+
+	it('makes a list with minItems required', () => {
+		expect(fieldOf('/v1/product/visibility/info', 'skus').required).toBe(true);
+	});
+
+	it('sends a plain date where the description asks for YYYY-MM-DD', () => {
+		expect(fieldOf('/v1/finance/balance', 'date_from').dateOnly).toBe(true);
+	});
+
+	it('leaves out a method whose retirement date stands before "будет отключён"', () => {
+		expect(all.some((o) => o.path === '/v1/analytics/manage/stocks')).toBe(false);
+	});
+
+	it('does not page /v1/analytics/category/comparison', () => {
+		expect(byPath('/v1/analytics/category/comparison').page).toBeUndefined();
+	});
+});
+
 describe('catalog write flags', () => {
 	const all = catalogs.flatMap(([, c]) => c.operations);
 

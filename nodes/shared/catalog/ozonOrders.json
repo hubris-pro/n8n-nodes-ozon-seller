@@ -350,7 +350,10 @@
 				"sizeRequired": true,
 				"next": "cursor"
 			},
-			"list": "arrival_passes"
+			"list": "arrival_passes",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "pass",
@@ -653,10 +656,6 @@
 				{
 					"name": "filters",
 					"displayName": "Filters"
-				},
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
 				}
 			],
 			"fields": [
@@ -673,7 +672,7 @@
 					"name": "filterCreatedFrom",
 					"displayName": "Created From",
 					"path": "filter.created_from",
-					"group": "filters",
+					"required": true,
 					"description": "Start date of the cargo place creation period.",
 					"type": "dateTime",
 					"default": ""
@@ -682,7 +681,7 @@
 					"name": "filterCreatedTo",
 					"displayName": "Created To",
 					"path": "filter.created_to",
-					"group": "filters",
+					"required": true,
 					"description": "End date of the cargo place creation period.",
 					"type": "dateTime",
 					"default": ""
@@ -691,7 +690,7 @@
 					"name": "filterSortType",
 					"displayName": "Sort Type",
 					"path": "filter.sort_type",
-					"group": "filters",
+					"required": true,
 					"description": "Cargo place sorting type: - sort — sortable; - non-sort — non-sortable.",
 					"type": "string",
 					"default": ""
@@ -719,7 +718,7 @@
 					"name": "sortDir",
 					"displayName": "Sort Direction",
 					"path": "sort_dir",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Sorting direction.",
 					"type": "options",
 					"options": [
@@ -742,7 +741,10 @@
 				"sizeRequired": false,
 				"next": "cursor"
 			},
-			"list": "containers"
+			"list": "containers",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "fbsContainer",
@@ -802,18 +804,12 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/label/get",
 			"write": false,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "containerIds",
 					"displayName": "Container IDs",
 					"path": "container_ids",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Cargo place identifiers.",
 					"type": "stringList",
 					"default": ""
@@ -835,18 +831,12 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/task/info",
 			"write": false,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "taskId",
 					"displayName": "Task ID",
 					"path": "task_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Task identifier. Get it in the response of the /v1/carriage/container/fill or /v1/carriage/container/approve method.",
 					"type": "number",
 					"default": 0,
@@ -1130,7 +1120,10 @@
 				"sizeRequired": true,
 				"hasNext": "has_next"
 			},
-			"list": "products"
+			"list": "products",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "fbsAssembly",
@@ -1205,7 +1198,10 @@
 				"sizeRequired": true,
 				"next": "cursor"
 			},
-			"list": "postings"
+			"list": "postings",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "fbsAssembly",
@@ -1716,7 +1712,7 @@
 					"name": "filterCutoffFrom",
 					"displayName": "Cutoff From",
 					"path": "filter.cutoff_from",
-					"group": "filters",
+					"required": true,
 					"description": "Filter by the time by which the seller should pack the order. Period start. mcsZ. 359Z.",
 					"type": "dateTime",
 					"default": ""
@@ -1725,7 +1721,7 @@
 					"name": "filterCutoffTo",
 					"displayName": "Cutoff To",
 					"path": "filter.cutoff_to",
-					"group": "filters",
+					"required": true,
 					"description": "Filter by the time by which the seller should pack the order. Period end. mcsZ. 359Z.",
 					"type": "dateTime",
 					"default": ""
@@ -1748,7 +1744,10 @@
 				"sizeRequired": true,
 				"next": "cursor"
 			},
-			"list": "products"
+			"list": "products",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "fbsShipment",
@@ -1780,7 +1779,7 @@
 					"name": "filterCutoffFrom",
 					"displayName": "Cutoff From",
 					"path": "filter.cutoff_from",
-					"group": "filters",
+					"required": true,
 					"description": "Filter by the time by which the seller should pack the order. Period start. mcsZ. 359Z.",
 					"type": "dateTime",
 					"default": ""
@@ -1789,7 +1788,7 @@
 					"name": "filterCutoffTo",
 					"displayName": "Cutoff To",
 					"path": "filter.cutoff_to",
-					"group": "filters",
+					"required": true,
 					"description": "Filter by the time by which the seller should pack the order. Period end. mcsZ. 359Z.",
 					"type": "dateTime",
 					"default": ""
@@ -1812,7 +1811,10 @@
 				"sizeRequired": true,
 				"next": "cursor"
 			},
-			"list": "postings"
+			"list": "postings",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "fbsShipment",
@@ -1935,8 +1937,9 @@
 					"path": "filter.departure_date",
 					"group": "filters",
 					"description": "Shipping date. The default value is the current date.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				}
 			],
 			"page": {
@@ -1947,7 +1950,10 @@
 				"next": "cursor",
 				"hasNext": "has_next"
 			},
-			"list": "methods"
+			"list": "methods",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "fbsShipment",
@@ -1991,19 +1997,21 @@
 					"name": "filterDateFrom",
 					"displayName": "Date From",
 					"path": "filter.date_from",
-					"group": "filters",
+					"required": true,
 					"description": "Initial date of shipping creation.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				},
 				{
 					"name": "filterDateTo",
 					"displayName": "Date To",
 					"path": "filter.date_to",
-					"group": "filters",
+					"required": true,
 					"description": "Final date of shipping creation.",
-					"type": "string",
-					"default": ""
+					"type": "dateTime",
+					"default": "",
+					"dateOnly": true
 				},
 				{
 					"name": "filterIntegrationType",
@@ -2034,7 +2042,10 @@
 					"integer": true
 				}
 			],
-			"list": "result"
+			"list": "result",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "fbsShipment",
@@ -2298,7 +2309,10 @@
 					"default": ""
 				}
 			],
-			"unwrap": "result"
+			"unwrap": "result",
+			"objects": [
+				"new_timeslot"
+			]
 		},
 		{
 			"resource": "fbsPosting",
@@ -2470,7 +2484,10 @@
 					"default": ""
 				}
 			],
-			"list": "result"
+			"list": "result",
+			"objects": [
+				"date"
+			]
 		},
 		{
 			"resource": "fbsPosting",
@@ -2903,7 +2920,10 @@
 				"next": "cursor",
 				"hasNext": "has_next"
 			},
-			"list": "postings"
+			"list": "postings",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "fbsPosting",
@@ -3095,7 +3115,10 @@
 				"hasNext": "has_next",
 				"total": "count"
 			},
-			"list": "postings"
+			"list": "postings",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "fbsPosting",
@@ -3489,7 +3512,7 @@
 					"name": "filterSince",
 					"displayName": "Since",
 					"path": "filter.since",
-					"group": "filters",
+					"required": true,
 					"description": "Start date.",
 					"type": "dateTime",
 					"default": ""
@@ -3507,7 +3530,7 @@
 					"name": "filterTo",
 					"displayName": "To",
 					"path": "filter.to",
-					"group": "filters",
+					"required": true,
 					"description": "End date.",
 					"type": "dateTime",
 					"default": ""
@@ -3578,7 +3601,10 @@
 				"next": "cursor",
 				"hasNext": "has_next"
 			},
-			"list": "postings"
+			"list": "postings",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "fboPosting",
@@ -3660,7 +3686,10 @@
 				"sizeRequired": true,
 				"lastIdFrom": "return_id"
 			},
-			"list": "returns"
+			"list": "returns",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "rfbsReturn",
@@ -3853,7 +3882,11 @@
 					"integer": true
 				}
 			],
-			"list": "drop_off_points"
+			"list": "drop_off_points",
+			"objects": [
+				"filter",
+				"pagination"
+			]
 		},
 		{
 			"resource": "returnShipment",
@@ -4131,7 +4164,10 @@
 				"hasNext": "has_next",
 				"lastIdFrom": "id"
 			},
-			"list": "returns"
+			"list": "returns",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "return",
@@ -4191,6 +4227,10 @@
 					"default": 0,
 					"integer": true
 				}
+			],
+			"objects": [
+				"utilization_price",
+				"utilization_price_defects"
 			]
 		},
 		{
@@ -4429,7 +4469,7 @@
 					"name": "filterSince",
 					"displayName": "Since",
 					"path": "filter.since",
-					"group": "filters",
+					"required": true,
 					"description": "Start date.",
 					"type": "dateTime",
 					"default": ""
@@ -4438,7 +4478,7 @@
 					"name": "filterTo",
 					"displayName": "To",
 					"path": "filter.to",
-					"group": "filters",
+					"required": true,
 					"description": "End date.",
 					"type": "dateTime",
 					"default": ""
@@ -4500,7 +4540,10 @@
 				"next": "cursor",
 				"hasNext": "has_next"
 			},
-			"list": "postings"
+			"list": "postings",
+			"objects": [
+				"filter"
+			]
 		},
 		{
 			"resource": "digitalPosting",
@@ -5190,6 +5233,11 @@
 						}
 					]
 				}
+			],
+			"objects": [
+				"buyer",
+				"delivery",
+				"recipient"
 			]
 		},
 		{
@@ -5506,18 +5554,12 @@
 			"method": "POST",
 			"path": "/v1/delivery/point/info",
 			"write": false,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "mapPointIds",
 					"displayName": "Map Point IDs",
 					"path": "map_point_ids",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Identifiers of map points.",
 					"type": "stringList",
 					"default": ""

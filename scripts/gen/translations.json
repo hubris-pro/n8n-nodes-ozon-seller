@@ -14,7 +14,9 @@
 			"group": "Data grouping in the response: - CATEGORY_3 — by level 3 category; - SOURCE — by sales source; - SELLER — by seller; - BRAND — by brand; - CLUSTER — by shipment cluster; - PRICE_BOUNDARY — by price segment.",
 			"metric": "Filter by metrics: - GMV — sales volume in monetary terms; - GMV_GROWTH — sales volume growth in percent compared to the previous period; - ITEMS — number of products sold; - AIV — average price of one product sold; - AIV_GROWTH — growth of the average product price in percent; - SELLERS — number of unique sellers in the category or segment; - BRANDS — number of unique brands in the category or segment; - CLUSTERS — clusters, regions or cities with similar sales characteristics; - CATEGORY_SHARE — share of the category in total sales; - LEADER_SHARE — share of the leader in sales.",
 			"period": "Period: - WEEK — week, - MONTH — month, - QUARTER — quarter, - YEAR — year.",
-			"sort": "Sorting direction: - ASC — ascending, - DESC — descending."
+			"sort": "Sorting direction: - ASC — ascending, - DESC — descending.",
+			"limit": "Number of values in the response. Works only with group = SELLER.",
+			"offset": "Number of elements to skip in the response. Works only with group = SELLER."
 		}
 	},
 	"/v1/analytics/local-sale/clusters-items/info": {

@@ -206,6 +206,8 @@ export const OPERATIONS = {
 	'/v1/warehouse/invalid-products/get': { list: 'validation_results' },
 	'/v1/analytics/product-queries': { list: 'items' },
 	'/v1/analytics/product-queries/details': { list: 'queries' },
+	// limit and offset work only with group = SELLER: no paging, both stay in Additional Fields.
+	'/v1/analytics/category/comparison': { page: false },
 };
 
 /** Names of the operations people use most, in n8n's usual words. */
@@ -351,6 +353,23 @@ const REQUIRE = {
 	'/v1/posting/digital/codes/upload': ['posting_number', 'exemplars_by_sku'],
 	'/v1/cargoes/delete': ['supply_id'],
 	'/v1/cargoes/transport/bind': ['supply_id'],
+	// Ozon answers "must contain between 1 and N items" / "must be greater than 0" without them.
+	'/v2/actions/candidates': ['action_id'],
+	'/v2/actions/products': ['action_id'],
+	'/v1/product/action/timer/status': ['product_ids'],
+	'/v1/carriage/container/label/get': ['container_ids'],
+	'/v1/carriage/container/task/info': ['task_id'],
+	'/v1/cargoes/transport/create/status': ['operation_id'],
+	'/v1/cargoes/label/transport/status': ['operation_id'],
+	'/v1/delivery/point/info': ['map_point_ids'],
+	'/v1/warehouse/ozon/list': ['warehouse_types'],
+	'/v1/carriage/container/list': ['sort_dir'],
+	'/v1/assembly/carriage/posting/list': ['filter.cutoff_from', 'filter.cutoff_to'],
+	'/v1/assembly/carriage/product/list': ['filter.cutoff_from', 'filter.cutoff_to'],
+	'/v3/posting/fbo/list': ['filter.since', 'filter.to'],
+	'/v2/posting/digital/list': ['filter.since', 'filter.to'],
+	'/v1/posting/fbp/list': ['filter.since', 'filter.to'],
+	'/v1/warehouse/fbs/create/drop-off/list': ['coordinates.latitude', 'coordinates.longitude'],
 };
 for (const [path, fields] of Object.entries(REQUIRE)) {
 	OPERATIONS[path] = { ...(OPERATIONS[path] ?? {}), require: fields };
