@@ -125,9 +125,9 @@ function operationDescription(op: CatalogOperation): string {
 	return notes.filter(Boolean).join(' ');
 }
 
-/** Name in the operation list: "(Premium)" marks methods that refuse to work without a subscription. */
-const operationName = (op: CatalogOperation) =>
-	op.premium && !op.premiumPartial ? `${op.name} (Premium)` : op.name;
+/** "(Premium)" marks methods that refuse to work without a subscription, in the operation and action lists. */
+const premiumMark = (op: CatalogOperation, text: string) =>
+	op.premium && !op.premiumPartial ? `${text} (Premium)` : text;
 
 /** A subscription every operation of the resource needs, named in the resource list. */
 function resourceSubscription(catalog: Catalog, resource: string): string | undefined {
@@ -256,9 +256,9 @@ export function catalogProperties(
 		const ops = catalog.operations.filter((o) => o.resource === resource.value);
 		const options = ops
 			.map((o) => ({
-				name: operationName(o),
+				name: premiumMark(o, o.name),
 				value: o.value,
-				action: o.action,
+				action: premiumMark(o, o.action),
 				description: operationDescription(o),
 			}))
 			.sort(byName);

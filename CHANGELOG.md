@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- "(Premium)" also marks the actions in the node creator, so a method that needs a subscription is visible before the node is added.
+
 ## 0.1.0
 
 First release.

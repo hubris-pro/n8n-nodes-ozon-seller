@@ -63,7 +63,7 @@ The node descriptions come from the official Ozon Seller API documents (OpenAPI,
 
 ## Subscriptions and limits
 
-Some Ozon methods work only with a paid subscription in the seller account. In n8n such an operation has "(Premium)" after its name, its description starts with the subscription, and a notice under it repeats it; the Review and Question resources name their subscription in the resource list.
+Some Ozon methods work only with a paid subscription in the seller account. In n8n such an operation has "(Premium)" after its name in the operation list and in the actions of the node creator, its description starts with the subscription, and a notice under it repeats it; the Review and Question resources name their subscription in the resource list.
 
 | Node | Resource | Operations | Needs |
 | --- | --- | --- | --- |

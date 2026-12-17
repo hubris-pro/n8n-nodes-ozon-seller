@@ -222,6 +222,7 @@ describe('subscription notes', () => {
 		const option = operationOption(seller, 'question', 'getAll');
 
 		expect(option.name).toMatch(/\(Premium\)$/);
+		expect(option.action).toBe('Get many questions (Premium)');
 		expect(option.description).toMatch(/^Works only with the Premium Plus subscription\./);
 	});
 
