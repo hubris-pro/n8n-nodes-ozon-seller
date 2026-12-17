@@ -40,6 +40,8 @@ export interface CatalogField {
 	children?: CatalogField[];
 	/** The item field is required by Ozon. */
 	itemRequired?: boolean;
+	/** A binary field sent inside the JSON body as base64 text. */
+	base64?: boolean;
 }
 
 export interface CatalogGroup {

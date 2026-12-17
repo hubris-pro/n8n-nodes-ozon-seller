@@ -259,9 +259,11 @@ function scalarField(ctx, key, schemaRu, segs, required, group) {
 		field.type = 'dateTime';
 		field.default = '';
 		if (s.format === 'date' || DATE_ONLY_TEXT.test(dateHints)) field.dateOnly = true;
-	} else if (s.format === 'binary') {
+	} else if (s.format === 'binary' || s.format === 'byte') {
 		field.type = 'binary';
 		field.default = 'data';
+		// "byte" is a file sent as base64 text.
+		if (s.format === 'byte') field.base64 = true;
 	} else {
 		field.type = 'string';
 		field.default = typeof s.default === 'string' ? s.default : '';
@@ -415,7 +417,7 @@ function objectFields(ctx, schemaRu, prefix, parentRequired, group, depth, out) 
 /** A small JSON example of a schema, shown as the placeholder of JSON fields. */
 function exampleOf(schema, depth = 0) {
 	const s = derefRu(schema);
-	if (!s || depth > 4) return undefined;
+	if (!s || depth > 6) return undefined;
 	if (s.example !== undefined && depth > 0) return s.example;
 	if (s.type === 'array' || s.items) {
 		const item = exampleOf(s.items, depth + 1);
@@ -630,7 +632,15 @@ function buildOperation(p) {
 			delete f.group;
 		}
 	}
-	const missingRequired = (fix.require ?? []).filter((path) => !fields.some((f) => f.path === path));
+	// A required path naming an object (its fields stay optional) makes the object always sent.
+	for (const path of fix.require ?? []) {
+		if (!fields.some((f) => f.path === path) && fields.some((f) => f.path.startsWith(`${path}.`))) {
+			if (!ctx.objects.includes(path)) ctx.objects.push(path);
+		}
+	}
+	const missingRequired = (fix.require ?? []).filter(
+		(path) => !fields.some((f) => f.path === path || f.path.startsWith(`${path}.`)),
+	);
 	if (missingRequired.length) throw new Error(`${p}: require names unknown fields ${missingRequired.join(', ')}`);
 	if (fields.some((f) => f.group === 'additionalFields')) ctx.groups.set('additionalFields', 'Additional Fields');
 
@@ -656,7 +666,7 @@ function buildOperation(p) {
 		write: fix.write ?? isWrite(p, opEn?.summary ?? t.summary ?? ''),
 		beta: (op.tags ?? []).includes('BetaMethod') || undefined,
 		premium: premiumOf(op),
-		contentType: requestContentType(op) === 'multipart' ? 'multipart' : undefined,
+		contentType: requestContentType(op) === 'multipart' && !fix.json ? 'multipart' : undefined,
 		groups: [...ctx.groups]
 			.filter(([name]) => fields.some((f) => f.group === name))
 			.map(([name, displayName]) => ({ name, displayName })),

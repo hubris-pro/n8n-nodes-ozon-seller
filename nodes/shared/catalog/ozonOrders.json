@@ -1011,7 +1011,12 @@
 									"gtd": "",
 									"is_gtd_absent": false,
 									"is_rnpt_absent": false,
-									"marks": [],
+									"marks": [
+										{
+											"mark": "",
+											"mark_type": ""
+										}
+									],
 									"rnpt": "",
 									"weight": 0
 								}
@@ -1289,12 +1294,6 @@
 			"method": "POST",
 			"path": "/v4/posting/fbs/ship/package",
 			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -1310,7 +1309,7 @@
 					"displayName": "Products",
 					"path": "products",
 					"type": "fixedCollection",
-					"group": "additionalFields",
+					"required": true,
 					"description": "List of products in the shipment.",
 					"default": {},
 					"children": [
@@ -1401,7 +1400,12 @@
 							"exemplars": [
 								{
 									"gtd": "",
-									"marks": [],
+									"marks": [
+										{
+											"mark": "",
+											"mark_type": ""
+										}
+									],
 									"rnpt": "",
 									"weight": 0
 								}
@@ -4688,7 +4692,6 @@
 			"method": "POST",
 			"path": "/v1/receipts/upload",
 			"write": true,
-			"contentType": "multipart",
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -4702,8 +4705,9 @@
 					"path": "content",
 					"required": true,
 					"description": "File content in binary format.",
-					"type": "string",
-					"default": ""
+					"type": "binary",
+					"default": "data",
+					"base64": true
 				},
 				{
 					"name": "operationType",
@@ -5224,7 +5228,11 @@
 							"items": [
 								{
 									"offer_id": "",
-									"price": {},
+									"price": {
+										"currency_code": "",
+										"nanos": 0,
+										"units": 0
+									},
 									"quantity": 0,
 									"sku": 0
 								}

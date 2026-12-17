@@ -1,8 +1,8 @@
 import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 import { ozonBody, ozonRequest } from './api';
-import { buildBody, getPath, parameterSource } from './body';
-import type { Catalog, CatalogOperation } from './catalog/types';
+import { buildBody, getPath, parameterSource, setPath } from './body';
+import type { Catalog, CatalogField, CatalogOperation } from './catalog/types';
 import { listOf, paginate } from './pagination';
 
 /** A hand-written operation; it may call `runOperation` for the generic part. */
@@ -41,19 +41,26 @@ async function multipartBody(
 		form.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
 	}
 	for (const field of op.fields.filter((f) => f.type === 'binary')) {
-		const property = field.group
-			? ((ctx.getNodeParameter(field.group, itemIndex, {}) as IDataObject)[field.name] as string)
-			: (ctx.getNodeParameter(field.name, itemIndex, 'data') as string);
-		if (!property) continue;
-		const meta = ctx.helpers.assertBinaryData(itemIndex, property);
-		const buffer = await ctx.helpers.getBinaryDataBuffer(itemIndex, property);
+		const file = await inputFile(ctx, itemIndex, field);
+		if (!file) continue;
 		form.append(
 			field.path,
-			new Blob([new Uint8Array(buffer)], { type: meta.mimeType }),
-			meta.fileName ?? 'file',
+			new Blob([new Uint8Array(file.buffer)], { type: file.mimeType }),
+			file.fileName ?? 'file',
 		);
 	}
 	return form;
+}
+
+/** The input binary data a binary field names, if the field names one. */
+async function inputFile(ctx: IExecuteFunctions, itemIndex: number, field: CatalogField) {
+	const property = field.group
+		? ((ctx.getNodeParameter(field.group, itemIndex, {}) as IDataObject)[field.name] as string)
+		: (ctx.getNodeParameter(field.name, itemIndex, 'data') as string);
+	if (!property) return undefined;
+	const meta = ctx.helpers.assertBinaryData(itemIndex, property);
+	const buffer = await ctx.helpers.getBinaryDataBuffer(itemIndex, property);
+	return { buffer, mimeType: meta.mimeType, fileName: meta.fileName };
 }
 
 /** Run a catalog operation for one input item. */
@@ -64,6 +71,16 @@ export async function runOperation(
 	bodyOverride?: IDataObject,
 ): Promise<INodeExecutionData[]> {
 	const body = bodyOverride ?? buildBody(op, parameterSource(ctx, itemIndex));
+	if (!bodyOverride && op.contentType !== 'multipart') {
+		// Files Ozon takes as base64 text inside the JSON body.
+		for (const field of op.fields.filter((f) => f.type === 'binary' && f.base64)) {
+			const file = await inputFile(ctx, itemIndex, field);
+			if (file) setPath(body, field.path, file.buffer.toString('base64'));
+			else if (field.required) {
+				throw new NodeOperationError(ctx.getNode(), `"${field.displayName}" is required.`, { itemIndex });
+			}
+		}
+	}
 	const base = {
 		path: op.path,
 		method: op.method,

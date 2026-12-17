@@ -1,3 +1,4 @@
+import type { IDataObject } from 'n8n-workflow';
 import { describe, expect, it, vi } from 'vitest';
 import type { Catalog } from '../nodes/shared/catalog/types';
 import {
@@ -228,6 +229,28 @@ describe('multipart requests', () => {
 		expect(form).toBeInstanceOf(FormData);
 		expect(form.get('title')).toBe('T');
 		expect((form.get('file') as File).name).toBe('data.pdf');
+	});
+});
+
+describe('base64 files in a JSON body', () => {
+	it('puts the input file into the JSON body as base64 text', async () => {
+		const op = operation({
+			fields: [
+				field({ name: 'receiptNumber', type: 'string', path: 'receipt_number' }),
+				field({ name: 'content', type: 'binary', path: 'content', default: 'data', base64: true }),
+			],
+		});
+		const { ctx, calls } = fakeContext(
+			{ receiptNumber: '1', content: 'data' },
+			routes({ 'POST /v1/thing/get': ok({}) }),
+		);
+
+		await runOperation(ctx, 0, op);
+
+		const body = calls[0].options.body as IDataObject;
+		expect(body.receipt_number).toBe('1');
+		expect(typeof body.content).toBe('string');
+		expect(Buffer.from(body.content as string, 'base64').length).toBeGreaterThan(0);
 	});
 });
 

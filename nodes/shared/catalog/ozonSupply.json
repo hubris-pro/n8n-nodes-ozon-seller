@@ -5225,7 +5225,13 @@
 							"key": "",
 							"value": {
 								"items": [
-									{}
+									{
+										"barcode": "",
+										"expires_at": "",
+										"offer_id": "",
+										"quant": 0,
+										"quantity": 0
+									}
 								],
 								"type": "BOX"
 							}

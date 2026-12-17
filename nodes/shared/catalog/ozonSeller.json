@@ -3503,14 +3503,25 @@
 								{
 									"complex_id": 0,
 									"id": 0,
-									"values": []
+									"values": [
+										{
+											"dictionary_value_id": 0,
+											"value": ""
+										}
+									]
 								}
 							],
 							"barcode": "",
 							"color_image": "",
 							"complex_attributes": [
 								{
-									"attributes": []
+									"attributes": [
+										{
+											"complex_id": 0,
+											"id": 0,
+											"values": []
+										}
+									]
 								}
 							],
 							"currency_code": "",
@@ -4376,7 +4387,12 @@
 								{
 									"complex_id": 0,
 									"id": 0,
-									"values": []
+									"values": [
+										{
+											"dictionary_value_id": 0,
+											"value": ""
+										}
+									]
 								}
 							],
 							"offer_id": ""
@@ -5799,6 +5815,9 @@
 					"type": "stringList",
 					"default": ""
 				}
+			],
+			"objects": [
+				"action_parameters"
 			]
 		},
 		{
@@ -5872,6 +5891,9 @@
 					"type": "string",
 					"default": ""
 				}
+			],
+			"objects": [
+				"action_parameters"
 			]
 		},
 		{
@@ -5927,6 +5949,9 @@
 					"type": "string",
 					"default": ""
 				}
+			],
+			"objects": [
+				"action_parameters"
 			]
 		},
 		{
@@ -5973,6 +5998,9 @@
 					"type": "string",
 					"default": ""
 				}
+			],
+			"objects": [
+				"action_parameters"
 			]
 		},
 		{
@@ -6066,6 +6094,9 @@
 					"type": "string",
 					"default": ""
 				}
+			],
+			"objects": [
+				"action_parameters"
 			]
 		},
 		{

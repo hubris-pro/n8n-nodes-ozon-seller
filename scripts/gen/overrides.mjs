@@ -206,6 +206,8 @@ export const OPERATIONS = {
 	'/v1/warehouse/invalid-products/get': { list: 'validation_results' },
 	'/v1/analytics/product-queries': { list: 'items' },
 	'/v1/analytics/product-queries/details': { list: 'queries' },
+	// Documented as multipart, but Ozon parses the body as JSON (the file goes as base64).
+	'/v1/receipts/upload': { json: true },
 	// limit and offset work only with group = SELLER: no paging, both stay in Additional Fields.
 	'/v1/analytics/category/comparison': { page: false },
 };
@@ -343,11 +345,6 @@ const REQUIRE = {
 	'/v1/product/action/timer/update': ['product_ids'],
 	'/v1/product/certificate/bind': ['certificate_id'],
 	'/v1/product/certificate/unbind': ['certificate_id'],
-	'/v1/seller-actions/update/voucher': ['action_id'],
-	'/v1/seller-actions/update/discount-with-condition': ['action_id'],
-	'/v1/seller-actions/update/discount': ['action_id'],
-	'/v1/seller-actions/update/installment': ['action_id'],
-	'/v1/seller-actions/update/multi-level-discount': ['action_id'],
 	'/v1/warehouse/rfbs/pause': ['warehouse_id'],
 	'/v1/warehouse/rfbs/unpause': ['warehouse_id'],
 	'/v1/posting/digital/codes/upload': ['posting_number', 'exemplars_by_sku'],
@@ -370,6 +367,13 @@ const REQUIRE = {
 	'/v2/posting/digital/list': ['filter.since', 'filter.to'],
 	'/v1/posting/fbp/list': ['filter.since', 'filter.to'],
 	'/v1/warehouse/fbs/create/drop-off/list': ['coordinates.latitude', 'coordinates.longitude'],
+	'/v4/posting/fbs/ship/package': ['products'],
+	// "ActionParameters: value is required": the object, with only the values to change inside.
+	'/v1/seller-actions/update/voucher': ['action_id', 'action_parameters'],
+	'/v1/seller-actions/update/discount-with-condition': ['action_id', 'action_parameters'],
+	'/v1/seller-actions/update/discount': ['action_id', 'action_parameters'],
+	'/v1/seller-actions/update/installment': ['action_id', 'action_parameters'],
+	'/v1/seller-actions/update/multi-level-discount': ['action_id', 'action_parameters'],
 };
 for (const [path, fields] of Object.entries(REQUIRE)) {
 	OPERATIONS[path] = { ...(OPERATIONS[path] ?? {}), require: fields };
