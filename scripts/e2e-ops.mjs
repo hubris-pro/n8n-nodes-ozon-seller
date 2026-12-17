@@ -19,7 +19,24 @@ const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 // MODE=write runs the operations that change data, with made-up IDs only: Ozon must refuse them with
 // "not found". Methods that create something without referring to an existing object are left to
 // e2e-scenarios.mjs, which cleans up after itself.
-const WRITE = process.env.MODE === 'write';
+const WRITE = process.env.MODE === 'write' || process.env.MODE === 'creates';
+// MODE=creates runs the CREATES methods that e2e-scenarios.mjs does not cover, with made-up data that
+// Ozon must refuse (an unknown offer, delivery method or SKU) or that the account cannot use.
+const CREATES_MODE = process.env.MODE === 'creates';
+const COVERED = new Set([
+	'/v1/notification/set', // e2e-triggers.mjs
+	'/v3/product/import', // e2e-scenarios.mjs
+	'/v1/warehouse/fbs/create',
+	'/v1/pricing-strategy/create',
+	'/v1/returns/settings/utilization/update',
+	'/v1/posting/global/etgb',
+	...['voucher', 'discount-with-condition', 'discount', 'installment', 'multi-level-discount'].map((k) => `/v1/seller-actions/create/${k}`),
+	// Not run: a polygon can be deleted only through a warehouse delivery method, which a seller of digital
+	// goods cannot have; a giveout barcode reset and a certificate need the owner's consent.
+	'/v1/polygon/create',
+	'/v1/return/giveout/barcode-reset',
+	'/v2/product/certificate/create',
+]);
 // MODE=reports creates every report Ozon offers, waits for it and downloads the file.
 const REPORTS = process.env.MODE === 'reports';
 const CREATES = new Set([
@@ -187,6 +204,7 @@ const FAKE = {
 	new_bundle_id: FAKE_UUID,
 	gtin: '04600000000000',
 	related_posting_numbers: '12345678-0001-1',
+	number: '100000001',
 	warehouseId: '100000001',
 	question_id: FAKE_UUID,
 	operation_id: FAKE_UUID,
@@ -226,6 +244,9 @@ const FAKE = {
 	action_id: 100000001,
 };
 
+/** An EXTRA value that leaves the field out. */
+const OMIT = Symbol('omit');
+
 /**
  * Values for methods that need one of several optional fields ("sku or offer_id"), by body path; they
  * are filled whether the field is required or optional.
@@ -261,6 +282,39 @@ const EXTRA = {
 	'/v2/product/pictures/import': { color_image: () => 'https://cdn1.ozone.ru/s3/multimedia-1-a/e2e.jpg' },
 	'/v1/question/change-status': { status: () => 'PROCESSED' },
 	'/v1/receipts/upload': { operation_type: () => 'COMMODITY' },
+	'/v1/report/postings/create': { 'filter.delivery_schema': () => 'fbs' },
+	'/v1/product/import/prices': { prices: () => ({ items: [{ offerId: FAKE.offer_id, price: '1000', oldPrice: '1200' }] }) },
+	'/v2/cargoes/delete': { cargo_ids: () => '100000001' },
+	...Object.fromEntries(
+		['/v1/warehouse/erfbs/aggregator/create', '/v1/warehouse/erfbs/non-integrated/create'].map((path) => [
+			path,
+			{
+				...(path.includes('non-integrated')
+					? { 'delivery_method.return_settings.contact_days': () => 1, 'delivery_method.courier_cutoff': () => 5 }
+					: {}),
+				// Ozon wants five to seven working days.
+				'timetable_warehouse.working_days': () => ({
+					items: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].map((day) => ({ day, from: '10:00', to: '18:00' })),
+				}),
+				'timetable_warehouse.holidays': () => ({ items: [{ day: ymd(now + 30 * DAY), from: '10:00', to: '18:00' }] }),
+				// Ozon wants exactly its 15 weight × price intervals.
+				'delivery_method.delivery_costs': () =>
+					JSON.stringify(
+						[[0, 2000], [2000, 4000], [4000, 7500], [7500, 20000], [20000, 999999999]].flatMap(([minPrice, maxPrice]) =>
+							[[0, 10000], [10000, 30000], [30000, 999999999]].map(([minWeight, maxWeight]) => ({
+								min_weight: minWeight,
+								max_weight: maxWeight,
+								min_order_price: minPrice,
+								max_order_price: maxPrice,
+								seller_payment: 2000,
+							})),
+						),
+					),
+				// A return point is a pick-up point: only with delivery to pick-up points.
+				'delivery_method.return_settings.return_point_id': () => OMIT,
+			},
+		]),
+	),
 	'/v1/carriage/container/create': { cargo_type: () => 'box' },
 	'/v1/actions/products/update': {
 		products: () => JSON.stringify([{ product_id: 100000001, action_price: { amount: '100', currency: 'RUB' }, stock: 1 }]),
@@ -352,6 +406,7 @@ function valueFor(field, op) {
 	if (name === 'latitude') return 55.7558;
 	if (name === 'longitude') return 37.6173;
 	if (name === 'country_code') return 'RU';
+	if (/zipcode$/.test(name)) return '101000';
 	if (name === 'text' || name === 'search' || name === 'value') return 'платье';
 	if (name === 'url') return 'https://example.com/ozon-e2e';
 	if (name === 'client_phone') return '+79990000000';
@@ -363,7 +418,8 @@ function valueFor(field, op) {
 	if (/(^|_)url$|^images?$|^primary_image$/.test(name)) return 'https://cdn1.ozone.ru/s3/multimedia-1-a/e2e.jpg';
 	if (/vehicle_(number|license_plate)|car_number/.test(name)) return 'А000АА77';
 	if (/address$/.test(name)) return 'Москва, ул. Тверская, 1';
-	if (/phone$/.test(name)) return '+79990000000';
+	// The only phone format Ozon's warehouse methods accept.
+	if (/phones?$/.test(name)) return '+7(999)000-00-00';
 	if (/_date$/.test(name)) return field.type === 'dateTime' ? iso(now + 2 * DAY) : ymd(now + 2 * DAY);
 	if (name === 'pickup_code') return '1234';
 	if (name === 'tracking_number') return 'E2E0000001';
@@ -400,7 +456,7 @@ function valueFor(field, op) {
 
 /** Ozon's ways to say an object does not exist. */
 const NOT_FOUND =
-	/not[ _]?found|INCORRECT_FOR_COMPANY|Invalid order|can't find|doesn't exist|не найден|не существует|not exist|no such|cant find|has not returned|no \w+ \w* ?found|doesn't belong|don't belong|product creation incomplete/i;
+	/not[ _]?found|INCORRECT_FOR_COMPANY|Invalid order|can't find|doesn't exist|не найден|не существует|not exist|no such|cant find|has not returned|no \w+ \w* ?found|doesn't belong|don't belong|product creation incomplete|has no data/i;
 
 /**
  * What Ozon answers for a made-up ID where it gives no "not found" text, checked by hand with direct
@@ -410,6 +466,9 @@ const KNOWN = {
 	'/v1/assembly/carriage/posting/list': [/INVALID_ARGUMENT/, 'NOTF', 'unknown carriage'],
 	'/v1/assembly/carriage/product/list': [/INVALID_ARGUMENT/, 'NOTF', 'unknown carriage'],
 	'/v2/posting/fbs/package-label': [/INVALID_ARGUMENT/, 'NOTF', 'unknown shipment'],
+	'/v1/report/warehouse/stock': [/Failed to build report/, 'NOTF', 'unknown warehouse'],
+	'/v1/carriage/create': [/no_postings/, 'NODATA', 'no shipments to hand over'],
+	'/v1/warehouse/erfbs/non-integrated/create': [/No polygons contains a warehouse/, 'NODATA', 'needs a delivery polygon around the warehouse'],
 };
 
 /** The JSON example of a field with usable values: IDs made up, no zero counts, no empty texts. */
@@ -417,7 +476,11 @@ function sample(value, key = '') {
 	if (Array.isArray(value)) return value.map((v) => sample(v, key));
 	if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sample(v, k)]));
 	if (typeof value === 'number' && value === 0) return /(^|_)id$/.test(key) ? 100000001 : 1;
-	if (typeof value === 'string' && value === '') return /(^|_)id$/.test(key) ? FAKE_UUID : 'e2e1';
+	if (typeof value === 'string' && value === '') {
+		if (/(^|_)id$/.test(key)) return FAKE_UUID;
+		if (/date|time|(^|_)(at|from|to)$/.test(key)) return iso(now + 2 * DAY);
+		return 'e2e1';
+	}
 	return value;
 }
 
@@ -430,7 +493,12 @@ const madeUp = (field) => {
 for (const node of NODES) {
 	for (const op of catalog(node).operations) {
 		const name = `${node} ${op.resource}.${op.value}`;
-		if (REPORTS ? op.custom !== 'createReport' : op.custom || op.write !== WRITE || (WRITE && CREATES.has(op.path))) continue;
+		const selected = REPORTS
+			? op.custom === 'createReport'
+			: CREATES_MODE
+				? CREATES.has(op.path) && !COVERED.has(op.path)
+				: (!op.custom || (WRITE && op.custom === 'sendFile')) && op.write === WRITE && !(WRITE && CREATES.has(op.path));
+		if (!selected) continue;
 		if (ONLY && !ONLY.test(name)) continue;
 		const params = {};
 		let missing;
@@ -444,6 +512,7 @@ for (const node of NODES) {
 				missing = field.path;
 				break;
 			}
+			if (value === OMIT) continue;
 			if (madeUp(field)) fake = true;
 			if (field.group) params[field.group] = { ...(params[field.group] ?? {}), [field.name]: value };
 			else params[field.name] = value;
@@ -455,7 +524,9 @@ for (const node of NODES) {
 		if (op.page) Object.assign(params, { returnAll: false, limit: 3 });
 		if (op.output) Object.assign(params, { downloadFile: false });
 		if (REPORTS) Object.assign(params, { waitForReport: true, waitMinutes: 5, downloadFile: true });
-		const res = await run(node, op.resource, op.value, params, op.fields.some((f) => f.type === 'binary'));
+		if (process.env.DEBUG) console.log(JSON.stringify(params));
+		const withFile = op.custom === 'sendFile' || op.fields.some((f) => f.type === 'binary');
+		const res = await run(node, op.resource, op.value, params, withFile);
 		const text = res?.error ? `${res.error.message} | ${res.error.description ?? ''}` : '';
 		const known = KNOWN[op.path];
 		const verdict = !res?.error
