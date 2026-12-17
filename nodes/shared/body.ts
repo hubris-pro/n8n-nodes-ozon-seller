@@ -1,0 +1,175 @@
+import type { IDataObject, IExecuteFunctions } from 'n8n-workflow';
+import { NodeOperationError } from 'n8n-workflow';
+import type { CatalogField, CatalogOperation } from './catalog/types';
+import { toDateOnly, toIsoUtc } from './dates';
+
+/** Reads typed parameter values; implemented by the node context, replaced in tests. */
+export interface ParameterSource {
+	get(name: string, fallback?: unknown): unknown;
+	timeZone: string;
+	fail(message: string): never;
+}
+
+export function parameterSource(ctx: IExecuteFunctions, itemIndex: number): ParameterSource {
+	return {
+		get: (name, fallback) => ctx.getNodeParameter(name, itemIndex, fallback),
+		timeZone: ctx.getTimezone(),
+		fail: (message) => {
+			throw new NodeOperationError(ctx.getNode(), message, { itemIndex });
+		},
+	};
+}
+
+/** Put a value at a dotted path, creating the objects on the way. */
+export function setPath(target: IDataObject, path: string, value: unknown): void {
+	const keys = path.split('.');
+	let node = target;
+	for (const key of keys.slice(0, -1)) {
+		if (typeof node[key] !== 'object' || node[key] === null || Array.isArray(node[key])) {
+			node[key] = {};
+		}
+		node = node[key] as IDataObject;
+	}
+	node[keys[keys.length - 1]] = value as IDataObject[keyof IDataObject];
+}
+
+/** Value at a dotted path of an answer. */
+export function getPath(source: unknown, path: string | undefined): unknown {
+	if (!path) return source;
+	let node: unknown = source;
+	for (const key of path.split('.')) {
+		if (node === null || typeof node !== 'object') return undefined;
+		node = (node as IDataObject)[key];
+	}
+	return node;
+}
+
+const isEmpty = (value: unknown) =>
+	value === undefined ||
+	value === null ||
+	value === '' ||
+	(Array.isArray(value) && value.length === 0);
+
+function splitList(value: unknown): unknown[] {
+	if (Array.isArray(value)) return value;
+	if (value === undefined || value === null) return [];
+	if (typeof value === 'number') return [value];
+	return String(value)
+		.split(/[,;\n]/)
+		.map((part) => part.trim())
+		.filter(Boolean);
+}
+
+/** Convert one parameter value into what Ozon expects; `undefined` leaves the key out. */
+export function convertValue(
+	field: CatalogField,
+	value: unknown,
+	source: ParameterSource,
+): unknown {
+	switch (field.type) {
+		case 'string':
+			return isEmpty(value) ? undefined : String(value);
+		case 'number': {
+			if (isEmpty(value)) return undefined;
+			const n = Number(value);
+			if (!Number.isFinite(n))
+				source.fail(`"${field.displayName}" must be a number, got "${String(value)}".`);
+			return n;
+		}
+		case 'boolean':
+			return value === true || value === 'true';
+		case 'options':
+			return isEmpty(value) ? undefined : value;
+		case 'multiOptions':
+			return isEmpty(value) ? undefined : splitList(value);
+		case 'dateTime': {
+			if (isEmpty(value)) return undefined;
+			const converted = field.dateOnly
+				? toDateOnly(value, source.timeZone)
+				: toIsoUtc(value, source.timeZone);
+			if (!converted) source.fail(`"${field.displayName}" is not a date: "${String(value)}".`);
+			return converted;
+		}
+		case 'stringList': {
+			const list = splitList(value).map(String);
+			return list.length ? list : undefined;
+		}
+		case 'numberList': {
+			const list = splitList(value).map((part) => {
+				const n = Number(part);
+				if (!Number.isFinite(n)) {
+					source.fail(`"${field.displayName}" must list numbers, got "${String(part)}".`);
+				}
+				return n;
+			});
+			return list.length ? list : undefined;
+		}
+		case 'json': {
+			if (isEmpty(value)) return undefined;
+			let parsed: unknown = value;
+			if (typeof value === 'string') {
+				try {
+					parsed = JSON.parse(value);
+				} catch {
+					source.fail(`"${field.displayName}" is not valid JSON.`);
+				}
+			}
+			if (field.jsonKind === 'array' && !Array.isArray(parsed)) parsed = [parsed];
+			if (Array.isArray(parsed) && parsed.length === 0) return undefined;
+			if (isEmptyObject(parsed)) return undefined;
+			return parsed;
+		}
+		case 'fixedCollection': {
+			const rows = ((value as IDataObject | undefined)?.items ?? []) as IDataObject[];
+			const list = rows
+				.map((row) => {
+					const item: IDataObject = {};
+					for (const child of field.children ?? []) {
+						const converted = convertValue(child, row[child.name], source);
+						if (
+							converted !== undefined &&
+							!(child.type === 'boolean' && converted === false && row[child.name] === undefined)
+						) {
+							setPath(item, child.path, converted);
+						}
+					}
+					return item;
+				})
+				.filter((item) => Object.keys(item).length > 0);
+			return list.length ? list : undefined;
+		}
+		case 'binary':
+			return isEmpty(value) ? undefined : String(value);
+	}
+}
+
+const isEmptyObject = (value: unknown) =>
+	!!value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0;
+
+/** The request body of a catalog operation from the node parameters. */
+export function buildBody(op: CatalogOperation, source: ParameterSource): IDataObject {
+	const body: IDataObject = {};
+	const groups = new Map<string, IDataObject>();
+	for (const field of op.fields) {
+		if (field.type === 'binary') continue;
+		let value: unknown;
+		if (field.group) {
+			if (!groups.has(field.group))
+				groups.set(field.group, (source.get(field.group, {}) ?? {}) as IDataObject);
+			const group = groups.get(field.group) as IDataObject;
+			if (!(field.name in group)) continue;
+			value = group[field.name];
+		} else {
+			value = source.get(field.name, field.default);
+		}
+		const converted = convertValue(field, value, source);
+		if (converted === undefined) {
+			if (field.required && field.type !== 'boolean') {
+				source.fail(`"${field.displayName}" is required.`);
+			}
+			continue;
+		}
+		setPath(body, field.path, converted);
+	}
+	return body;
+}
