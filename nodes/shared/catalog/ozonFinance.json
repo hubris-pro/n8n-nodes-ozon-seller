@@ -1232,6 +1232,7 @@
 			"path": "/v1/analytics/data",
 			"write": false,
 			"premium": "Premium Plus or Premium Pro",
+			"premiumPartial": true,
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1957,6 +1958,7 @@
 			"path": "/v1/analytics/product-queries",
 			"write": false,
 			"premium": "Premium Plus or Premium Pro",
+			"premiumPartial": true,
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -2372,6 +2374,7 @@
 			"path": "/v1/analytics/product-queries/details",
 			"write": false,
 			"premium": "Premium Plus or Premium Pro",
+			"premiumPartial": true,
 			"groups": [
 				{
 					"name": "additionalFields",

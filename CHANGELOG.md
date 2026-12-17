@@ -9,4 +9,6 @@ First release.
 - Files as binary data: labels, acts, receipts, barcodes, documents; linked files downloaded on request; reports wait for generation and download.
 - Ozon Seller Trigger: push notifications, registers and removes its URL through the API, answers the connection check, refuses to take events from another URL unless asked.
 - Ozon Seller Poll Trigger: new reviews, questions, chat messages, FBS and FBO shipments, returns, rFBS cancellation requests, discount requests.
+- Operations that need a Premium subscription are marked "(Premium)" in the operation list, name the subscription first in their description and show a notice; analytics that only return limited data without it say so.
 - Errors in plain words: key roles, blocked account, subscriptions, rate limits.
+- Every operation and both triggers run against a live seller account through n8n (`scripts/e2e-*.mjs`); requests follow what Ozon actually validates where it differs from its documents.

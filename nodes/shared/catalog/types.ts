@@ -97,6 +97,8 @@ export interface CatalogOperation {
 	beta?: boolean;
 	/** Subscription the method needs, e.g. "Premium Plus or Premium Pro". */
 	premium?: string;
+	/** Without the subscription the method still works, with limited data. */
+	premiumPartial?: boolean;
 	contentType?: 'multipart';
 	groups?: CatalogGroup[];
 	fields: CatalogField[];

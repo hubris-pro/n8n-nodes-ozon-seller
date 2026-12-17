@@ -63,16 +63,21 @@ The node descriptions come from the official Ozon Seller API documents (OpenAPI,
 
 ## Subscriptions and limits
 
-Some Ozon methods work only with a paid subscription in the seller account:
+Some Ozon methods work only with a paid subscription in the seller account. In n8n such an operation has "(Premium)" after its name, its description starts with the subscription, and a notice under it repeats it; the Review and Question resources name their subscription in the resource list.
 
-| Method group | Needs |
-| --- | --- |
-| Reviews | "Review management" or Premium Pro |
-| Questions | Premium Plus |
-| Chat: send a message or file, start a chat, mark as read | Premium Plus or Premium Pro |
-| Some analytics, search queries, price details, daily realization report | Premium Plus or Premium Pro |
+| Node | Resource | Operations | Needs |
+| --- | --- | --- | --- |
+| Ozon Seller | Review | all: Get Many, Get, Count by Status, Reply, Get Comments, Delete Comment, Change Status | "Review management" or Premium Pro |
+| Ozon Seller | Question | all: Get Many, Get, Count by Status, Answer, Get Answers, Delete Answer, Change Status, Get Top Products | Premium Plus |
+| Ozon Seller | Chat | Send Message, Send File, Start, Mark as Read | Premium Plus or Premium Pro |
+| Ozon Seller | Price | Get Details on Product Prices | Premium Pro |
+| Ozon Finance | Finance | Sales Report per Day | Premium Plus or Premium Pro |
+| Ozon Finance | Analytics | Get Category Comparison Information | Premium Pro |
+| Ozon Finance | Search Query | Get List of Popular Search Queries, Get List of Search Queries by Text | Premium Pro |
 
-The operation description in n8n names the subscription it needs. Without it Ozon answers "access denied", and the node says which subscription to get.
+Three analytics operations work without a subscription but return limited data: Analytics Data (most metrics and groupings need Premium Plus or Premium Pro), Get Details on Your Product Queries, Get Query Details by Product. Their notice says so; they have no "(Premium)" mark.
+
+Without the subscription Ozon refuses the request, and the node says which subscription to connect.
 
 Ozon allows 50 requests per second per Client ID; some methods have lower limits. Chat rules from Ozon: for FBO you can write within 48 hours after the buyer's last message; for FBS and rFBS after payment and up to 72 hours after delivery.
 

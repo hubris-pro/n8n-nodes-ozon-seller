@@ -200,3 +200,55 @@ describe('fieldProperty', () => {
 		expect(p.default).toBe('[]');
 	});
 });
+
+describe('subscription notes', () => {
+	const seller = catalogProperties(ozonSeller as unknown as Catalog, sellerExtra);
+	const finance = catalogProperties(ozonFinance as unknown as Catalog, financeExtra);
+	const operationOption = (props: INodeProperties[], resource: string, value: string) =>
+		(
+			props.find(
+				(p) => p.name === 'operation' && p.displayOptions?.show?.resource?.[0] === resource,
+			)?.options as INodePropertyOptions[]
+		).find((o) => o.value === value) as INodePropertyOptions;
+	const noticeOf = (props: INodeProperties[], resource: string, value: string) =>
+		props.find(
+			(p) =>
+				p.name === 'subscriptionNotice' &&
+				p.displayOptions?.show?.resource?.[0] === resource &&
+				p.displayOptions?.show?.operation?.[0] === value,
+		);
+
+	it('marks a method that needs a subscription in its name and starts its description with it', () => {
+		const option = operationOption(seller, 'question', 'getAll');
+
+		expect(option.name).toMatch(/\(Premium\)$/);
+		expect(option.description).toMatch(/^Works only with the Premium Plus subscription\./);
+	});
+
+	it('shows a notice when such an operation is chosen', () => {
+		expect(noticeOf(seller, 'review', 'getAll')?.displayName).toContain(
+			'Works only with the Review Management or Premium Pro subscription.',
+		);
+	});
+
+	it('tells about limited data, without the name mark, for a method that works without it', () => {
+		const option = operationOption(finance, 'analytics', 'analyticsData');
+
+		expect(option.name).not.toContain('(Premium)');
+		expect(noticeOf(finance, 'analytics', 'analyticsData')?.displayName).toContain('limited data');
+	});
+
+	it('names the subscription of a resource whose every operation needs it', () => {
+		const resources = seller.find((p) => p.name === 'resource')?.options as INodePropertyOptions[];
+
+		expect(resources.find((r) => r.value === 'question')?.description).toBe(
+			'Works only with the Premium Plus subscription',
+		);
+		expect(resources.find((r) => r.value === 'product')?.description).toBeUndefined();
+	});
+
+	it('leaves operations any account can use without a mark or notice', () => {
+		expect(operationOption(seller, 'product', 'getAll').name).not.toContain('Premium');
+		expect(noticeOf(seller, 'product', 'getAll')).toBeUndefined();
+	});
+});

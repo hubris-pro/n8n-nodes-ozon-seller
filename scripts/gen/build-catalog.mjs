@@ -599,6 +599,11 @@ function premiumOf(op) {
 	return found.length ? found.join(' or ') : undefined;
 }
 
+/** The method works without the subscription, with limited data ("для продавцов без подписки…"). */
+function premiumPartialOf(op) {
+	return /без подписки|Полная аналитика доступна/i.test(op.description ?? '') || undefined;
+}
+
 function buildOperation(p) {
 	const { method, op } = opsRu.get(p);
 	const enEntry = opsEn.get(p);
@@ -685,6 +690,7 @@ function buildOperation(p) {
 		write: fix.write ?? isWrite(p, opEn?.summary ?? t.summary ?? ''),
 		beta: (op.tags ?? []).includes('BetaMethod') || undefined,
 		premium: premiumOf(op),
+		premiumPartial: premiumOf(op) ? premiumPartialOf(op) : undefined,
 		contentType: requestContentType(op) === 'multipart' && !fix.json ? 'multipart' : undefined,
 		groups: [...ctx.groups]
 			.filter(([name]) => fields.some((f) => f.group === name))

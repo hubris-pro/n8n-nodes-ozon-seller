@@ -110,11 +110,30 @@ export function fieldProperty(field: CatalogField): INodeProperties {
 
 const byName = <T extends { name: string }>(a: T, b: T) => a.name.localeCompare(b.name);
 
+/** What the operation needs from the seller's subscription, or undefined when any account can use it. */
+export function premiumNote(op: CatalogOperation): string | undefined {
+	if (!op.premium) return undefined;
+	return op.premiumPartial
+		? `Without the ${op.premium} subscription Ozon returns limited data.`
+		: `Works only with the ${op.premium} subscription.`;
+}
+
 function operationDescription(op: CatalogOperation): string {
-	const notes = [op.description];
-	if (op.premium) notes.push(`Needs the ${op.premium} subscription.`);
+	// The subscription comes first: the operation list shows only the start of the description.
+	const notes = [premiumNote(op), op.description];
 	if (op.beta) notes.push('Beta method: Ozon may change it without notice.');
-	return notes.join(' ');
+	return notes.filter(Boolean).join(' ');
+}
+
+/** Name in the operation list: "(Premium)" marks methods that refuse to work without a subscription. */
+const operationName = (op: CatalogOperation) =>
+	op.premium && !op.premiumPartial ? `${op.name} (Premium)` : op.name;
+
+/** A subscription every operation of the resource needs, named in the resource list. */
+function resourceSubscription(catalog: Catalog, resource: string): string | undefined {
+	const ops = catalog.operations.filter((o) => o.resource === resource);
+	const levels = new Set(ops.map((o) => (o.premiumPartial ? undefined : o.premium)));
+	return levels.size === 1 ? [...levels][0] : undefined;
 }
 
 /** Parameters of one operation: required fields, collections, pagination, file output. */
@@ -124,6 +143,18 @@ export function operationProperties(
 ): INodeProperties[] {
 	const show = { resource: [op.resource], operation: [op.value] };
 	const props: INodeProperties[] = [];
+	const note = premiumNote(op);
+	if (note) {
+		props.push({
+			displayName: op.premiumPartial
+				? `${note} Connect it in the seller account to get all of it.`
+				: `${note} Without it Ozon refuses the request. Connect it in the seller account.`,
+			name: 'subscriptionNotice',
+			type: 'notice',
+			default: '',
+			displayOptions: { show },
+		});
+	}
 	for (const field of op.fields.filter((f) => !f.group)) {
 		props.push({ ...fieldProperty(field), displayOptions: { show } });
 	}
@@ -208,7 +239,16 @@ export function catalogProperties(
 			name: 'resource',
 			type: 'options',
 			noDataExpression: true,
-			options: resources.map((r) => ({ name: r.name, value: r.value })),
+			options: resources.map((r) => {
+				const subscription = resourceSubscription(catalog, r.value);
+				return subscription
+					? {
+							name: r.name,
+							value: r.value,
+							description: `Works only with the ${subscription} subscription`,
+						}
+					: { name: r.name, value: r.value };
+			}),
 			default: firstResource,
 		},
 	];
@@ -216,7 +256,7 @@ export function catalogProperties(
 		const ops = catalog.operations.filter((o) => o.resource === resource.value);
 		const options = ops
 			.map((o) => ({
-				name: o.name,
+				name: operationName(o),
 				value: o.value,
 				action: o.action,
 				description: operationDescription(o),

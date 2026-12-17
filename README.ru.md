@@ -63,16 +63,21 @@
 
 ## Подписки и лимиты
 
-Часть методов Ozon работает только с платной подпиской в кабинете продавца:
+Часть методов Ozon работает только с платной подпиской в кабинете продавца. В n8n у такой операции после названия стоит «(Premium)», описание начинается с нужной подписки, а под операцией появляется заметка о ней; ресурсы «Review» и «Question» называют подписку прямо в списке ресурсов.
 
-| Группа методов | Нужно |
-| --- | --- |
-| Отзывы | «Управление отзывами» или Premium Pro |
-| Вопросы | Premium Plus |
-| Чат: отправить сообщение или файл, начать чат, отметить прочитанным | Premium Plus или Premium Pro |
-| Часть аналитики, поисковые запросы, детали цен, отчёт о реализации за день | Premium Plus или Premium Pro |
+| Нода | Ресурс | Операции | Нужно |
+| --- | --- | --- | --- |
+| Ozon Seller | Review | все: Get Many, Get, Count by Status, Reply, Get Comments, Delete Comment, Change Status | «Управление отзывами» или Premium Pro |
+| Ozon Seller | Question | все: Get Many, Get, Count by Status, Answer, Get Answers, Delete Answer, Change Status, Get Top Products | Premium Plus |
+| Ozon Seller | Chat | Send Message, Send File, Start, Mark as Read | Premium Plus или Premium Pro |
+| Ozon Seller | Price | Get Details on Product Prices | Premium Pro |
+| Ozon Finance | Finance | Sales Report per Day | Premium Plus или Premium Pro |
+| Ozon Finance | Analytics | Get Category Comparison Information | Premium Pro |
+| Ozon Finance | Search Query | Get List of Popular Search Queries, Get List of Search Queries by Text | Premium Pro |
 
-Описание операции в n8n называет нужную подписку. Без неё Ozon отвечает отказом в доступе, а нода подсказывает, какую подписку подключить.
+Три операции аналитики работают и без подписки, но отдают урезанные данные: Analytics Data (большинство метрик и группировок требуют Premium Plus или Premium Pro), Get Details on Your Product Queries, Get Query Details by Product. Об этом говорит их заметка; пометки «(Premium)» у них нет.
+
+Без подписки Ozon отказывает в запросе, а нода подсказывает, какую подписку подключить.
 
 Ozon разрешает 50 запросов в секунду на Client ID, у некоторых методов лимиты ниже. Правила чата от Ozon: по FBO писать можно в течение 48 часов после последнего сообщения покупателя; по FBS и rFBS — после оплаты и до 72 часов после доставки.
 
