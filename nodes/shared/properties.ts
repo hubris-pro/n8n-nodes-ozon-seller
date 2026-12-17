@@ -1,7 +1,7 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 import type { Catalog, CatalogField, CatalogOperation } from './catalog/types';
 
-/** Extra parameters a hand-written handler adds to a catalog operation. */
+/** Extra parameters of hand-written handlers, by `custom` name or by "resource.operation". */
 export type ExtraProperties = Record<string, INodeProperties[]>;
 
 const LIST_HINT = 'Separate several values with commas.';
@@ -165,6 +165,17 @@ export function operationProperties(
 		});
 	}
 	if (op.output?.kind === 'binary') {
+		const download = !!op.output.urlPath;
+		if (download) {
+			props.push({
+				displayName: 'Download File',
+				name: 'downloadFile',
+				type: 'boolean',
+				default: true,
+				description: 'Whether to download the file Ozon links to and put it in a binary field',
+				displayOptions: { show },
+			});
+		}
 		props.push({
 			displayName: 'Put Output File in Field',
 			name: 'binaryPropertyName',
@@ -172,7 +183,7 @@ export function operationProperties(
 			default: 'data',
 			required: true,
 			description: 'Name of the output binary field to put the file in',
-			displayOptions: { show },
+			displayOptions: { show: download ? { ...show, downloadFile: [true] } : show },
 		});
 	}
 	for (const property of extra) {
@@ -223,7 +234,12 @@ export function catalogProperties(
 		});
 	}
 	for (const op of catalog.operations) {
-		props.push(...operationProperties(op, extra[`${op.resource}.${op.value}`]));
+		props.push(
+			...operationProperties(op, [
+				...((op.custom && extra[op.custom]) || []),
+				...(extra[`${op.resource}.${op.value}`] ?? []),
+			]),
+		);
 	}
 	return props;
 }

@@ -104,7 +104,60 @@ export async function runOperation(
 		}
 		return [await fileItem(ctx, itemIndex, op, Buffer.from(content, 'base64'), answer)];
 	}
+	if (op.output?.kind === 'binary' && op.output.urlPath) {
+		const download = ctx.getNodeParameter('downloadFile', itemIndex, true) as boolean;
+		const url = getPath(answer, op.output.urlPath);
+		const items = answerItems(op, answer);
+		if (!download || typeof url !== 'string' || !url) {
+			if (download && items[0]) items[0].fileReady = false;
+			return paired(itemIndex, items);
+		}
+		return [await downloadItem(ctx, itemIndex, op, url, items[0] ?? {})];
+	}
 	return paired(itemIndex, answerItems(op, answer));
+}
+
+/** File name from the last part of a link, without the query. */
+export function fileNameFromUrl(url: string, fallback: string): string {
+	try {
+		const last = decodeURIComponent(new URL(url).pathname.split('/').pop() ?? '');
+		return last && /\.[a-z0-9]{2,5}$/i.test(last) ? last : fallback;
+	} catch {
+		return fallback;
+	}
+}
+
+/** Download a file Ozon links to (its CDN links need no credentials). */
+export async function downloadItem(
+	ctx: IExecuteFunctions,
+	itemIndex: number,
+	op: CatalogOperation,
+	url: string,
+	json: IDataObject,
+): Promise<INodeExecutionData> {
+	const response = (await ctx.helpers.httpRequest({
+		method: 'GET',
+		url,
+		encoding: 'arraybuffer',
+		returnFullResponse: true,
+		timeout: 120_000,
+	})) as { body: ArrayBuffer | Buffer; headers?: IDataObject };
+	const buffer = Buffer.from(response.body as Buffer);
+	const headerType = String(response.headers?.['content-type'] ?? '')
+		.split(';')[0]
+		.trim();
+	const mime =
+		headerType && headerType !== 'application/octet-stream'
+			? headerType
+			: (op.output?.mime ?? 'application/octet-stream');
+	const fileName = fileNameFromUrl(url, op.output?.fileName ?? 'file');
+	const property = ctx.getNodeParameter('binaryPropertyName', itemIndex, 'data') as string;
+	const binary = await ctx.helpers.prepareBinaryData(buffer, fileName, mime);
+	return {
+		json: { ...json, fileName, mimeType: mime, fileSize: buffer.length },
+		binary: { [property]: binary },
+		pairedItem: { item: itemIndex },
+	};
 }
 
 /** An output item with a file in the binary field the user chose. */
@@ -129,7 +182,10 @@ export async function fileItem(
 	return { json, binary: { [property]: binary }, pairedItem: { item: itemIndex } };
 }
 
-/** `execute` of a catalog node: one handler per operation, generic unless hand-written. */
+/**
+ * `execute` of a catalog node: one handler per operation, generic unless hand-written. Handlers are
+ * found by the catalog's `custom` name, then by "resource.operation".
+ */
 export async function executeCatalog(
 	ctx: IExecuteFunctions,
 	catalog: Catalog,
@@ -142,7 +198,8 @@ export async function executeCatalog(
 	if (!op) {
 		throw new NodeOperationError(ctx.getNode(), `Unsupported operation: ${resource}.${operation}`);
 	}
-	const handler = handlers[`${resource}.${operation}`];
+	const handler =
+		(op.custom ? handlers[op.custom] : undefined) ?? handlers[`${resource}.${operation}`];
 	const returnData: INodeExecutionData[] = [];
 	for (let i = 0; i < items.length; i++) {
 		try {
