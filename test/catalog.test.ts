@@ -152,3 +152,90 @@ describe('catalog generator', () => {
 		120_000,
 	);
 });
+
+describe('catalog pagination settings', () => {
+	const all = catalogs.flatMap(([, c]) => c.operations);
+	const byPath = (path: string) => {
+		const found = all.find((o) => o.path === path);
+		expect(found, path).toBeDefined();
+		return found as (typeof all)[number];
+	};
+
+	it.each([
+		'/v1/receipts/seller/list',
+		'/v1/analytics/product-queries',
+		'/v1/analytics/product-queries/details',
+	])('starts %s at page 0', (path) => {
+		expect(byPath(path).page?.firstPage).toBe(0);
+	});
+
+	it.each([
+		['/v2/returns/rfbs/list', 'return_id'],
+		['/v1/return/giveout/list', 'giveout_id'],
+		['/v2/product/certificate/products/list', 'sku'],
+		['/v1/returns/list', 'id'],
+	])('reads the next last_id of %s from %s', (path, key) => {
+		expect(byPath(path).page?.lastIdFrom).toBe(key);
+	});
+
+	it('waits a minute between pages of /v1/analytics/data', () => {
+		expect(byPath('/v1/analytics/data').page?.minIntervalMs).toBe(60_000);
+	});
+
+	it('gives every page-kind list a first page of 0 or 1', () => {
+		const bad = all.filter(
+			(o) => o.page?.kind === 'page' && ![0, 1].includes(o.page.firstPage ?? 1),
+		);
+		expect(bad.map(label)).toEqual([]);
+	});
+
+	it('gives every lastId list either a next token path or lastIdFrom', () => {
+		const bad = all.filter((o) => o.page?.kind === 'lastId' && !o.page.next && !o.page.lastIdFrom);
+		expect(bad.map((o) => o.path)).toEqual([]);
+	});
+});
+
+describe('catalog write flags', () => {
+	const all = catalogs.flatMap(([, c]) => c.operations);
+
+	it('marks every /create path as a write', () => {
+		const bad = all.filter((o) => /\/create$/.test(o.path) && !o.write);
+		expect(bad.map((o) => o.path)).toEqual([]);
+	});
+
+	it('marks every report creation as a write, but not report info or list', () => {
+		const reports = all.filter((o) => o.path.startsWith('/v1/report/'));
+		const reading = (o: (typeof all)[number]) => /\/(info|list)$/.test(o.path);
+		expect(reports.filter((o) => !reading(o) && !o.write).map((o) => o.path)).toEqual([]);
+		expect(reports.filter((o) => reading(o) && o.write).map((o) => o.path)).toEqual([]);
+	});
+});
+
+describe.each(catalogs)('catalog %s field signatures', (_name, catalog) => {
+	const signature = (f: CatalogField): string =>
+		JSON.stringify([
+			f.type,
+			(f.options ?? []).map((o) => o.value),
+			(f.children ?? []).map((c) => `${c.name}=${signature(c)}`),
+			f.jsonKind ?? null,
+		]);
+
+	it('gives a field name one signature across the node', () => {
+		const seen = new Map<string, Set<string>>();
+		for (const op of catalog.operations) {
+			for (const f of op.fields) {
+				seen.set(f.name, (seen.get(f.name) ?? new Set()).add(signature(f)));
+			}
+		}
+		const bad = [...seen].filter(([, sigs]) => sigs.size > 1).map(([name]) => name);
+		expect(bad).toEqual([]);
+	});
+
+	it('never names a field like a collection (group)', () => {
+		const groups = new Set(catalog.operations.flatMap((o) => (o.groups ?? []).map((g) => g.name)));
+		const bad = catalog.operations.flatMap((o) =>
+			o.fields.filter((f) => groups.has(f.name)).map((f) => `${label(o)}:${f.name}`),
+		);
+		expect(bad).toEqual([]);
+	});
+});

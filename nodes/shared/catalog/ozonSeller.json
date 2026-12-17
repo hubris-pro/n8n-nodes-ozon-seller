@@ -1287,7 +1287,8 @@
 				"sizeKey": "page_size",
 				"max": 1000,
 				"sizeRequired": true,
-				"pageCount": "result.page_count"
+				"pageCount": "result.page_count",
+				"firstPage": 1
 			},
 			"list": "result.certificates"
 		},
@@ -1998,7 +1999,8 @@
 				"kind": "page",
 				"sizeKey": "page_size",
 				"sizeRequired": true,
-				"total": "result.total"
+				"total": "result.total",
+				"firstPage": 1
 			},
 			"list": "result.brand_certification"
 		},
@@ -2017,7 +2019,8 @@
 				"sizeKey": "page_size",
 				"max": 1000,
 				"sizeRequired": true,
-				"total": "total"
+				"total": "total",
+				"firstPage": 1
 			},
 			"list": "certification"
 		},
@@ -2062,7 +2065,8 @@
 				"sizeKey": "limit",
 				"max": 1000,
 				"sizeRequired": true,
-				"total": "total"
+				"total": "total",
+				"lastIdFrom": "sku"
 			},
 			"list": "products"
 		},
@@ -2129,7 +2133,7 @@
 					"integer": true
 				},
 				{
-					"name": "productId",
+					"name": "productIdStringList",
 					"displayName": "Product ID",
 					"path": "product_id",
 					"group": "additionalFields",
@@ -2453,7 +2457,7 @@
 					"default": ""
 				},
 				{
-					"name": "filterVisibility",
+					"name": "filterVisibilityOptions2",
 					"displayName": "Visibility",
 					"path": "filter.visibility",
 					"group": "filters",
@@ -2658,7 +2662,7 @@
 					"integer": true
 				},
 				{
-					"name": "productId",
+					"name": "productIdNumber",
 					"displayName": "Product ID",
 					"path": "product_id",
 					"required": true,
@@ -2946,7 +2950,7 @@
 			],
 			"fields": [
 				{
-					"name": "offerId",
+					"name": "offerIdStringList",
 					"displayName": "Offer ID",
 					"path": "offer_id",
 					"group": "additionalFields",
@@ -2955,7 +2959,7 @@
 					"default": ""
 				},
 				{
-					"name": "sku",
+					"name": "skuStringList",
 					"displayName": "SKU",
 					"path": "sku",
 					"group": "additionalFields",
@@ -3040,7 +3044,7 @@
 					"default": ""
 				},
 				{
-					"name": "filterVisibility",
+					"name": "filterVisibilityOptions",
 					"displayName": "Visibility",
 					"path": "filter.visibility",
 					"group": "filters",
@@ -3292,7 +3296,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "stocks",
+					"name": "stocksItems",
 					"displayName": "Stocks",
 					"path": "stocks",
 					"type": "fixedCollection",
@@ -3398,7 +3402,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "items",
+					"name": "itemsItems",
 					"displayName": "Items",
 					"path": "items",
 					"type": "fixedCollection",
@@ -3586,7 +3590,7 @@
 					"default": ""
 				},
 				{
-					"name": "filterSku",
+					"name": "filterSkuStringList",
 					"displayName": "SKU",
 					"path": "filter.sku",
 					"group": "filters",
@@ -3755,7 +3759,7 @@
 					"default": ""
 				},
 				{
-					"name": "sortDir",
+					"name": "sortDirString",
 					"displayName": "Sort Direction",
 					"path": "sort_dir",
 					"group": "additionalFields",
@@ -3822,7 +3826,7 @@
 					"default": ""
 				},
 				{
-					"name": "productId",
+					"name": "productIdNumber",
 					"displayName": "Product ID",
 					"path": "product_id",
 					"group": "additionalFields",
@@ -3851,7 +3855,7 @@
 			],
 			"fields": [
 				{
-					"name": "offerId",
+					"name": "offerIdStringList",
 					"displayName": "Offer ID",
 					"path": "offer_id",
 					"group": "additionalFields",
@@ -3860,7 +3864,7 @@
 					"default": ""
 				},
 				{
-					"name": "productId",
+					"name": "productIdStringList",
 					"displayName": "Product ID",
 					"path": "product_id",
 					"group": "additionalFields",
@@ -3869,7 +3873,7 @@
 					"default": ""
 				},
 				{
-					"name": "sku",
+					"name": "skuStringList",
 					"displayName": "SKU",
 					"path": "sku",
 					"group": "additionalFields",
@@ -3891,7 +3895,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "productId",
+					"name": "productIdStringList",
 					"displayName": "Product ID",
 					"path": "product_id",
 					"required": true,
@@ -4204,7 +4208,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "sku",
+					"name": "skuStringList",
 					"displayName": "SKU",
 					"path": "sku",
 					"required": true,
@@ -4387,7 +4391,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "items",
+					"name": "itemsItems2",
 					"displayName": "Items",
 					"path": "items",
 					"type": "fixedCollection",
@@ -4514,7 +4518,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "tasks",
+					"name": "tasksItems",
 					"displayName": "Tasks",
 					"path": "tasks",
 					"type": "fixedCollection",
@@ -4563,7 +4567,7 @@
 			],
 			"fields": [
 				{
-					"name": "status",
+					"name": "statusOptions3",
 					"displayName": "Status",
 					"path": "status",
 					"group": "additionalFields",
@@ -4602,7 +4606,8 @@
 					30,
 					50
 				],
-				"sizeRequired": false
+				"sizeRequired": false,
+				"lastIdFrom": "id"
 			},
 			"list": "tasks"
 		},
@@ -4636,7 +4641,7 @@
 					"default": ""
 				},
 				{
-					"name": "products",
+					"name": "productsJson",
 					"displayName": "Products",
 					"path": "products",
 					"type": "json",
@@ -4678,7 +4683,7 @@
 					"integer": true
 				},
 				{
-					"name": "products",
+					"name": "productsJson",
 					"displayName": "Products",
 					"path": "products",
 					"type": "json",
@@ -4949,7 +4954,7 @@
 					"integer": true
 				},
 				{
-					"name": "products",
+					"name": "productsItems",
 					"displayName": "Products",
 					"path": "products",
 					"type": "fixedCollection",
@@ -5644,7 +5649,7 @@
 					"default": ""
 				},
 				{
-					"name": "status",
+					"name": "statusMultiOptions",
 					"displayName": "Status",
 					"path": "status",
 					"group": "additionalFields",
@@ -6072,7 +6077,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "productId",
+					"name": "productIdStringList",
 					"displayName": "Product ID",
 					"path": "product_id",
 					"required": true,
@@ -6139,7 +6144,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "productId",
+					"name": "productIdNumber",
 					"displayName": "Product ID",
 					"path": "product_id",
 					"required": true,
@@ -6239,7 +6244,8 @@
 				"sizeKey": "limit",
 				"max": 50,
 				"sizeRequired": true,
-				"total": "total"
+				"total": "total",
+				"firstPage": 1
 			},
 			"list": "competitor"
 		},
@@ -6280,7 +6286,8 @@
 				"sizeKey": "limit",
 				"max": 50,
 				"sizeRequired": true,
-				"total": "total"
+				"total": "total",
+				"firstPage": 1
 			},
 			"list": "strategies"
 		},
@@ -6295,7 +6302,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "productId",
+					"name": "productIdStringList",
 					"displayName": "Product ID",
 					"path": "product_id",
 					"required": true,
@@ -6317,7 +6324,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "productId",
+					"name": "productIdStringList",
 					"displayName": "Product ID",
 					"path": "product_id",
 					"required": true,
@@ -6489,7 +6496,7 @@
 			],
 			"fields": [
 				{
-					"name": "status",
+					"name": "statusOptions2",
 					"displayName": "Status",
 					"path": "status",
 					"group": "additionalFields",
@@ -6680,7 +6687,7 @@
 					"default": ""
 				},
 				{
-					"name": "status",
+					"name": "statusOptions",
 					"displayName": "Status",
 					"path": "status",
 					"required": true,

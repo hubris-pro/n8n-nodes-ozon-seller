@@ -427,6 +427,16 @@ function findKeyPath(schema, names, depth = 0) {
 	return undefined;
 }
 
+/** Schema of one element of the list at `listPath` of an answer. */
+function listItemSchema(respSchema, listPath) {
+	let node = derefRu(respSchema);
+	for (const key of (listPath ?? '').split('.').filter(Boolean)) {
+		node = derefRu(node?.properties?.[key]);
+		if (node?.items) node = derefRu(node.items);
+	}
+	return node;
+}
+
 function listPathOf(respSchema) {
 	const s = derefRu(respSchema);
 	if (!s?.properties) return undefined;
@@ -483,8 +493,25 @@ function paginationOf(rootRu, rootEn, respSchema) {
 		hasNext: findKeyPath(respSchema, ['has_next']),
 		total: findKeyPath(respSchema, ['total', 'total_count', 'count']),
 		pageCount: kind === 'page' ? findKeyPath(respSchema, ['page_count']) : undefined,
+		firstPage: kind === 'page' ? firstPageOf(s.properties.page) : undefined,
+		lastIdFrom: kind === 'lastId' ? lastIdSourceOf(s.properties.last_id) : undefined,
 	};
 	return page;
+}
+
+/** 0 when the method counts pages from zero (or takes the number of pages to skip), else 1. */
+function firstPageOf(schemaRu) {
+	const s = derefRu(schemaRu);
+	const text = `${schemaRu?.description ?? ''} ${s?.description ?? ''}`;
+	if (s?.minimum === 0 || s?.default === 0 || /(Минимум|минимальное значение)\s*—\s*`?0|пропустить/i.test(text)) return 0;
+	return 1;
+}
+
+/** Element key whose last value is the next `last_id`, when Ozon says so ("последнее значение `products.sku`"). */
+function lastIdSourceOf(schemaRu) {
+	const text = `${schemaRu?.description ?? ''} ${derefRu(schemaRu)?.description ?? ''}`;
+	const m = /(?:последнее значение|на странице\s*—)\s*`([a-z_.]+)`/i.exec(text);
+	return m ? m[1].split('.').pop() : undefined;
 }
 
 // ---------- operations ----------
@@ -498,6 +525,8 @@ const READ_LAST = /^(list|get|info|search|count|status|tree|values|attribute|his
 /** Changes data: never repeated after a server error. Decided by the English name first. */
 function isWrite(p, summaryEn) {
 	const summary = (summaryEn ?? '').trim();
+	// Creating a task (a report, labels, a draft) is a write even when its name reads like "Get … report".
+	if (/\/create$|^\/v\d\/report\//.test(p) && !/\/(info|list)$/.test(p)) return true;
 	if (WRITE_VERBS.test(summary)) return !/^check\b(?! and save)/i.test(summary);
 	if (READ_VERBS.test(summary)) return false;
 	return !READ_LAST.test(p.split('/').pop());
@@ -538,6 +567,14 @@ function buildOperation(p) {
 	const resp = responseInfo(op);
 	const detected = fix.page === false ? undefined : paginationOf(rootRu, rootEn, resp.schema);
 	const page = detected && fix.page ? { ...detected, ...fix.page } : detected;
+	if (page?.kind === 'lastId' && !page.next && !page.lastIdFrom) {
+		// Without a token in the answer, the next last_id is the "id" of the last element.
+		const keys = Object.keys(listItemSchema(resp.schema, fix.list ?? listPathOf(resp.schema))?.properties ?? {});
+		if (keys.includes('id')) page.lastIdFrom = 'id';
+	}
+	if (page?.kind === 'lastId' && !page.next && !page.lastIdFrom) {
+		warnings.push(`${p}: no way to find the next last_id, Return All reads one page`);
+	}
 	const ctx = {
 		apiPath: p,
 		enRoot: rootEn,
@@ -627,8 +664,42 @@ for (const p of selected) {
 	byNode[rule.node].operations.push(operation);
 }
 
+/**
+ * n8n keeps the value of a parameter when the user switches to another operation that has a
+ * parameter of the same name. Make sure one name always means one kind of parameter in a node.
+ */
+function signature(field) {
+	if (field.type === 'options' || field.type === 'multiOptions') {
+		return `${field.type}:${(field.options ?? []).map((o) => o.value).sort().join('|')}`;
+	}
+	if (field.type === 'fixedCollection') return `fixedCollection:${(field.children ?? []).map(signature).join(',')}`;
+	if (field.type === 'json') return `json:${field.jsonKind}`;
+	return field.type;
+}
+function separateNames(operations) {
+	const owner = new Map();
+	// Named operations (the ones people use most) claim plain names first.
+	const ordered = [...operations].sort((a, b) => Number(!OPERATIONS[a.path]?.name) - Number(!OPERATIONS[b.path]?.name));
+	const claim = (name, sig) => {
+		if (!owner.has(name)) owner.set(name, sig);
+		return owner.get(name) === sig;
+	};
+	// Collections first: a field never takes the name of a collection of another operation.
+	for (const op of ordered) for (const group of op.groups ?? []) claim(group.name, 'collection');
+	for (const op of ordered) {
+		for (const field of op.fields) {
+			if (claim(field.name, signature(field))) continue;
+			const suffix = field.type === 'fixedCollection' ? 'Items' : field.type === 'json' ? 'Json' : field.type[0].toUpperCase() + field.type.slice(1);
+			let name = `${field.name}${suffix}`;
+			for (let n = 2; !claim(name, signature(field)); n++) name = `${field.name}${suffix}${n}`;
+			field.name = name;
+		}
+	}
+}
+
 // unique values inside a resource
 for (const { operations } of Object.values(byNode)) {
+	separateNames(operations);
 	const seen = new Map();
 	for (const o of operations) {
 		const key = `${o.resource}.${o.value}`;

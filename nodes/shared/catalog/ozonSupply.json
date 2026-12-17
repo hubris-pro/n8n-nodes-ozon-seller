@@ -1801,7 +1801,7 @@
 					"default": ""
 				},
 				{
-					"name": "deliveryMethodReturnSettingsReturnMethod",
+					"name": "deliveryMethodReturnSettingsReturnMethodOptions",
 					"displayName": "Return Settings Return Method",
 					"path": "delivery_method.return_settings.return_method",
 					"required": true,
@@ -1901,7 +1901,7 @@
 					]
 				},
 				{
-					"name": "timetableWarehouseWorkingDays",
+					"name": "timetableWarehouseWorkingDaysItems",
 					"displayName": "Working Days",
 					"path": "timetable_warehouse.working_days",
 					"type": "fixedCollection",
@@ -2066,7 +2066,8 @@
 				"kind": "lastId",
 				"sizeKey": "limit",
 				"max": 1000,
-				"sizeRequired": true
+				"sizeRequired": true,
+				"lastIdFrom": "id"
 			},
 			"list": "points"
 		},
@@ -2820,7 +2821,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "coordinates",
+					"name": "coordinatesString",
 					"displayName": "Coordinates",
 					"path": "coordinates",
 					"required": true,
@@ -3036,7 +3037,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "coordinates",
+					"name": "coordinatesString",
 					"displayName": "Coordinates",
 					"path": "coordinates",
 					"required": true,
@@ -3522,7 +3523,7 @@
 					"default": ""
 				},
 				{
-					"name": "sortBy",
+					"name": "sortByOptions",
 					"displayName": "Sort By",
 					"path": "sort_by",
 					"required": true,
@@ -4368,7 +4369,7 @@
 					"default": []
 				},
 				{
-					"name": "search",
+					"name": "searchString",
 					"displayName": "Search",
 					"path": "search",
 					"required": true,
@@ -5168,7 +5169,7 @@
 			],
 			"fields": [
 				{
-					"name": "cargoes",
+					"name": "cargoesJson",
 					"displayName": "Cargoes",
 					"path": "cargoes",
 					"type": "json",
@@ -5220,7 +5221,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -5644,7 +5645,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -5665,7 +5666,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -5696,7 +5697,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -5773,7 +5774,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -5804,7 +5805,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -5876,7 +5877,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6039,7 +6040,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "count",
+					"name": "countNumber",
 					"displayName": "Count",
 					"path": "count",
 					"required": true,
@@ -6077,7 +6078,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6108,7 +6109,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6139,7 +6140,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6179,7 +6180,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6273,7 +6274,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6400,7 +6401,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6421,7 +6422,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6442,7 +6443,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6463,7 +6464,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6503,7 +6504,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6552,7 +6553,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6583,7 +6584,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6613,7 +6614,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6634,7 +6635,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6655,7 +6656,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6718,7 +6719,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -6766,7 +6767,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "count",
+					"name": "countNumber",
 					"displayName": "Count",
 					"path": "count",
 					"required": true,
@@ -6812,7 +6813,7 @@
 					"default": ""
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -7005,7 +7006,7 @@
 					"default": ""
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -7041,7 +7042,7 @@
 					"default": ""
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -7078,7 +7079,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,
@@ -7136,7 +7137,7 @@
 					"integer": true
 				},
 				{
-					"name": "supplyId",
+					"name": "supplyIdString",
 					"displayName": "Supply ID",
 					"path": "supply_id",
 					"required": true,

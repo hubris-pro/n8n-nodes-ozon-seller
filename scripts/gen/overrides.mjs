@@ -192,6 +192,9 @@ export const OPERATIONS = {
 	// lists the detection cannot pick: the answer has other data next to the list
 	'/v1/rating/index/fbs/posting/list': { list: 'errors' },
 	'/v1/notification/list': { list: 'urls' },
+	'/v1/return/giveout/list': { page: { lastIdFrom: 'giveout_id' } },
+	// Ozon allows one request per minute here: wait between pages instead of failing on 429.
+	'/v1/analytics/data': { list: 'result.data', page: { minIntervalMs: 60_000 } },
 	'/v1/review/first-reviews-collection/product/list': { list: 'items' },
 	'/v1/product/certificate/list': { list: 'result.certificates' },
 	'/v1/assembly/fbs/posting/list': { list: 'postings' },
@@ -201,7 +204,6 @@ export const OPERATIONS = {
 	'/v1/warehouse/fbs/create/return-point/list': { list: 'points' },
 	'/v3/supply-order/list': { list: 'order_ids', listKey: 'order_id' },
 	'/v1/warehouse/invalid-products/get': { list: 'validation_results' },
-	'/v1/analytics/data': { list: 'result.data' },
 	'/v1/analytics/product-queries': { list: 'items' },
 	'/v1/analytics/product-queries/details': { list: 'queries' },
 };

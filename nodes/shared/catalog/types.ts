@@ -64,6 +64,12 @@ export interface CatalogPage {
 	hasNext?: string;
 	total?: string;
 	pageCount?: string;
+	/** Number of the first page for kind "page": 0 or 1. */
+	firstPage?: number;
+	/** Element key whose last value is the next `last_id` when the answer has no token. */
+	lastIdFrom?: string;
+	/** Pause between pages, for methods with a per-minute limit. */
+	minIntervalMs?: number;
 }
 
 export interface CatalogOutput {

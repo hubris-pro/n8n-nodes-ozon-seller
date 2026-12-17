@@ -98,7 +98,7 @@
 			"description": "You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
 			"method": "POST",
 			"path": "/v1/report/finance/realization/number/posting/create",
-			"write": false,
+			"write": true,
 			"beta": true,
 			"groups": [
 				{
@@ -182,7 +182,8 @@
 				"sizeKey": "page_size",
 				"max": 1000,
 				"sizeRequired": true,
-				"total": "result.total"
+				"total": "result.total",
+				"firstPage": 1
 			},
 			"list": "result.reports"
 		},
@@ -194,7 +195,7 @@
 			"description": "Corresponds to the FBO → Storage cost section in the personal account. You can get the report no more than 5 times per day.",
 			"method": "POST",
 			"path": "/v1/report/placement/by-products/create",
-			"write": false,
+			"write": true,
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -225,7 +226,7 @@
 			"description": "Corresponds to the FBO → Storage cost section in the personal account. You can get the report no more than 5 times per day.",
 			"method": "POST",
 			"path": "/v1/report/placement/by-supplies/create",
-			"write": false,
+			"write": true,
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -256,7 +257,7 @@
 			"description": "You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
 			"method": "POST",
 			"path": "/v1/report/finance/realization/number/create",
-			"write": false,
+			"write": true,
 			"beta": true,
 			"groups": [
 				{
@@ -321,7 +322,7 @@
 					"default": ""
 				},
 				{
-					"name": "sku",
+					"name": "skuNumberList",
 					"displayName": "SKU",
 					"path": "sku",
 					"group": "additionalFields",
@@ -402,7 +403,7 @@
 			"description": "Report with information about the number of available and reserved products in stock. Matches the FBS → Logistics management → Stock management → Download in XLS action in your personal account. The method returns a report identifier. To get the report, send the identifier in the request of the /v1/report/info method.",
 			"method": "POST",
 			"path": "/v1/report/warehouse/stock",
-			"write": false,
+			"write": true,
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -440,7 +441,7 @@
 			"description": "Generates a report on markdown products at Ozon warehouses. For example, Ozon can markdown a product due to damage when delivering. The method returns a report identifier. To get the report, send the identifier in the request of the /v1/report/info method.",
 			"method": "POST",
 			"path": "/v1/report/discounted/create",
-			"write": false,
+			"write": true,
 			"fields": [],
 			"custom": "createReport"
 		},
@@ -452,7 +453,7 @@
 			"description": "Method for getting a report on FBO and FBS returns.",
 			"method": "POST",
 			"path": "/v2/report/returns/create",
-			"write": false,
+			"write": true,
 			"groups": [
 				{
 					"name": "filters",
@@ -483,7 +484,7 @@
 					"default": ""
 				},
 				{
-					"name": "filterDeliverySchema",
+					"name": "filterDeliverySchemaOptions",
 					"displayName": "Delivery Schema",
 					"path": "filter.delivery_schema",
 					"group": "filters",
@@ -745,7 +746,7 @@
 					"default": ""
 				},
 				{
-					"name": "filterDeliverySchema",
+					"name": "filterDeliverySchemaStringList",
 					"displayName": "Delivery Schema",
 					"path": "filter.delivery_schema",
 					"required": true,
@@ -900,7 +901,7 @@
 			],
 			"fields": [
 				{
-					"name": "date",
+					"name": "dateString",
 					"displayName": "Date",
 					"path": "date",
 					"required": true,
@@ -937,7 +938,7 @@
 			],
 			"fields": [
 				{
-					"name": "date",
+					"name": "dateString",
 					"displayName": "Date",
 					"path": "date",
 					"required": true,
@@ -982,7 +983,7 @@
 			"beta": true,
 			"fields": [
 				{
-					"name": "date",
+					"name": "dateString",
 					"displayName": "Date",
 					"path": "date",
 					"required": true,
@@ -1031,7 +1032,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "dateFrom",
+					"name": "dateFromDateTime",
 					"displayName": "Date From",
 					"path": "date_from",
 					"required": true,
@@ -1040,7 +1041,7 @@
 					"default": ""
 				},
 				{
-					"name": "dateTo",
+					"name": "dateToDateTime",
 					"displayName": "Date To",
 					"path": "date_to",
 					"required": true,
@@ -1067,7 +1068,7 @@
 			],
 			"fields": [
 				{
-					"name": "date",
+					"name": "dateString",
 					"displayName": "Date",
 					"path": "date",
 					"required": true,
@@ -1098,7 +1099,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "date",
+					"name": "dateString",
 					"displayName": "Date",
 					"path": "date",
 					"required": true,
@@ -1125,7 +1126,7 @@
 			],
 			"fields": [
 				{
-					"name": "date",
+					"name": "dateString",
 					"displayName": "Date",
 					"path": "date",
 					"required": true,
@@ -1327,7 +1328,7 @@
 					"default": []
 				},
 				{
-					"name": "filters",
+					"name": "filtersItems",
 					"displayName": "Filters",
 					"path": "filters",
 					"type": "fixedCollection",
@@ -1371,7 +1372,7 @@
 					"default": ""
 				},
 				{
-					"name": "sort",
+					"name": "sortItems",
 					"displayName": "Sort",
 					"path": "sort",
 					"type": "fixedCollection",
@@ -1402,7 +1403,8 @@
 				"kind": "offset",
 				"sizeKey": "limit",
 				"max": 1000,
-				"sizeRequired": true
+				"sizeRequired": true,
+				"minIntervalMs": 60000
 			},
 			"list": "result.data"
 		},
@@ -1871,7 +1873,7 @@
 					"default": "GMV"
 				},
 				{
-					"name": "period",
+					"name": "periodOptions",
 					"displayName": "Period",
 					"path": "period",
 					"required": true,
@@ -1944,7 +1946,7 @@
 			],
 			"fields": [
 				{
-					"name": "dateFrom",
+					"name": "dateFromDateTime",
 					"displayName": "Date From",
 					"path": "date_from",
 					"required": true,
@@ -1953,7 +1955,7 @@
 					"default": ""
 				},
 				{
-					"name": "dateTo",
+					"name": "dateToDateTime",
 					"displayName": "Date To",
 					"path": "date_to",
 					"group": "additionalFields",
@@ -1971,7 +1973,7 @@
 					"default": ""
 				},
 				{
-					"name": "sortBy",
+					"name": "sortByOptions2",
 					"displayName": "Sort By",
 					"path": "sort_by",
 					"group": "additionalFields",
@@ -2007,7 +2009,7 @@
 					"default": "BY_SEARCHES"
 				},
 				{
-					"name": "sortDir",
+					"name": "sortDirOptions",
 					"displayName": "Sort Direction",
 					"path": "sort_dir",
 					"group": "additionalFields",
@@ -2034,7 +2036,8 @@
 				"max": 1000,
 				"sizeRequired": true,
 				"total": "total",
-				"pageCount": "page_count"
+				"pageCount": "page_count",
+				"firstPage": 0
 			},
 			"list": "items"
 		},
@@ -2120,7 +2123,7 @@
 			],
 			"fields": [
 				{
-					"name": "filterDeliverySchema",
+					"name": "filterDeliverySchemaOptions",
 					"displayName": "Delivery Schema",
 					"path": "filter.delivery_schema",
 					"group": "filters",
@@ -2277,7 +2280,7 @@
 					"default": "ONE_WEEK"
 				},
 				{
-					"name": "sortBy",
+					"name": "sortByOptions",
 					"displayName": "Sort By",
 					"path": "sort_by",
 					"group": "additionalFields",
@@ -2354,7 +2357,7 @@
 			],
 			"fields": [
 				{
-					"name": "dateFrom",
+					"name": "dateFromDateTime",
 					"displayName": "Date From",
 					"path": "date_from",
 					"required": true,
@@ -2363,7 +2366,7 @@
 					"default": ""
 				},
 				{
-					"name": "dateTo",
+					"name": "dateToDateTime",
 					"displayName": "Date To",
 					"path": "date_to",
 					"group": "additionalFields",
@@ -2391,7 +2394,7 @@
 					"default": ""
 				},
 				{
-					"name": "sortBy",
+					"name": "sortByOptions2",
 					"displayName": "Sort By",
 					"path": "sort_by",
 					"group": "additionalFields",
@@ -2427,7 +2430,7 @@
 					"default": "BY_SEARCHES"
 				},
 				{
-					"name": "sortDir",
+					"name": "sortDirOptions",
 					"displayName": "Sort Direction",
 					"path": "sort_dir",
 					"group": "additionalFields",
@@ -2454,7 +2457,8 @@
 				"max": 100,
 				"sizeRequired": true,
 				"total": "total",
-				"pageCount": "page_count"
+				"pageCount": "page_count",
+				"firstPage": 0
 			},
 			"list": "queries"
 		},
@@ -2716,7 +2720,8 @@
 				"sizeKey": "page_size",
 				"max": 99,
 				"sizeRequired": true,
-				"total": "total_count"
+				"total": "total_count",
+				"firstPage": 1
 			},
 			"list": "items"
 		},
@@ -2742,7 +2747,7 @@
 			],
 			"fields": [
 				{
-					"name": "filterDeliverySchema",
+					"name": "filterDeliverySchemaOptions",
 					"displayName": "Delivery Schema",
 					"path": "filter.delivery_schema",
 					"group": "filters",
@@ -2899,7 +2904,7 @@
 					"default": "ONE_WEEK"
 				},
 				{
-					"name": "sortBy",
+					"name": "sortByOptions",
 					"displayName": "Sort By",
 					"path": "sort_by",
 					"group": "additionalFields",
@@ -3105,7 +3110,7 @@
 			],
 			"fields": [
 				{
-					"name": "sortBy",
+					"name": "sortByOptions3",
 					"displayName": "Sort By",
 					"path": "sort_by",
 					"group": "additionalFields",
@@ -3192,7 +3197,7 @@
 			],
 			"fields": [
 				{
-					"name": "date",
+					"name": "dateDateTime",
 					"displayName": "Date",
 					"path": "date",
 					"required": true,

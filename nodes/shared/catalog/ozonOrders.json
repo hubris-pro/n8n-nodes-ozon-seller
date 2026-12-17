@@ -152,7 +152,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "arrivalPasses",
+					"name": "arrivalPassesItems2",
 					"displayName": "Arrival Passes",
 					"path": "arrival_passes",
 					"type": "fixedCollection",
@@ -363,7 +363,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "arrivalPasses",
+					"name": "arrivalPassesItems",
 					"displayName": "Arrival Passes",
 					"path": "arrival_passes",
 					"type": "fixedCollection",
@@ -450,7 +450,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "arrivalPasses",
+					"name": "arrivalPassesItems3",
 					"displayName": "Arrival Passes",
 					"path": "arrival_passes",
 					"type": "fixedCollection",
@@ -1005,7 +1005,7 @@
 					"default": ""
 				},
 				{
-					"name": "products",
+					"name": "productsJson",
 					"displayName": "Products",
 					"path": "products",
 					"type": "json",
@@ -1392,7 +1392,7 @@
 					"default": ""
 				},
 				{
-					"name": "products",
+					"name": "productsJson",
 					"displayName": "Products",
 					"path": "products",
 					"type": "json",
@@ -1960,7 +1960,7 @@
 			"write": false,
 			"fields": [
 				{
-					"name": "id",
+					"name": "idString",
 					"displayName": "ID",
 					"path": "id",
 					"required": true,
@@ -2184,7 +2184,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "postingNumber",
+					"name": "postingNumberStringList",
 					"displayName": "Posting Number",
 					"path": "posting_number",
 					"required": true,
@@ -2206,7 +2206,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "postingNumber",
+					"name": "postingNumberStringList",
 					"displayName": "Posting Number",
 					"path": "posting_number",
 					"required": true,
@@ -2228,7 +2228,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "postingNumber",
+					"name": "postingNumberStringList",
 					"displayName": "Posting Number",
 					"path": "posting_number",
 					"required": true,
@@ -2377,7 +2377,7 @@
 					"default": ""
 				},
 				{
-					"name": "items",
+					"name": "itemsItems",
 					"displayName": "Items",
 					"path": "items",
 					"type": "fixedCollection",
@@ -2658,7 +2658,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "postingNumber",
+					"name": "postingNumberStringList",
 					"displayName": "Posting Number",
 					"path": "posting_number",
 					"required": true,
@@ -3155,7 +3155,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "postingNumber",
+					"name": "postingNumberStringList",
 					"displayName": "Posting Number",
 					"path": "posting_number",
 					"required": true,
@@ -3177,7 +3177,7 @@
 			"write": true,
 			"fields": [
 				{
-					"name": "postingNumber",
+					"name": "postingNumberStringList",
 					"displayName": "Posting Number",
 					"path": "posting_number",
 					"required": true,
@@ -3657,7 +3657,8 @@
 			"page": {
 				"kind": "lastId",
 				"sizeKey": "limit",
-				"sizeRequired": true
+				"sizeRequired": true,
+				"lastIdFrom": "return_id"
 			},
 			"list": "returns"
 		},
@@ -3882,7 +3883,7 @@
 			"beta": true,
 			"fields": [
 				{
-					"name": "barcode",
+					"name": "barcodeNumber",
 					"displayName": "Barcode",
 					"path": "barcode",
 					"required": true,
@@ -3928,7 +3929,8 @@
 			"page": {
 				"kind": "lastId",
 				"sizeKey": "limit",
-				"sizeRequired": true
+				"sizeRequired": true,
+				"lastIdFrom": "giveout_id"
 			},
 			"list": "giveouts"
 		},
@@ -4126,7 +4128,8 @@
 				"sizeKey": "limit",
 				"max": 500,
 				"sizeRequired": true,
-				"hasNext": "has_next"
+				"hasNext": "has_next",
+				"lastIdFrom": "id"
 			},
 			"list": "returns"
 		},
@@ -4601,7 +4604,8 @@
 				"sizeKey": "page_size",
 				"max": 100,
 				"sizeRequired": false,
-				"hasNext": "has_next"
+				"hasNext": "has_next",
+				"firstPage": 0
 			},
 			"list": "receipts"
 		},
