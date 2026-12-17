@@ -89,6 +89,9 @@ export function errorHint({ statusCode, message = '', premium }: HintContext): s
 	if (m.includes('restricted to specific ip')) {
 		return 'The API key works only from certain IP addresses. Add the IP address of your n8n server to the key or remove the restriction.';
 	}
+	if (m.includes('chat disabled')) {
+		return `Chats with buyers are switched off for this seller account. Ozon allows them only with the ${premium ?? 'Premium Plus or Premium Pro'} subscription and for some kinds of sellers; check the subscription and the chat settings in the seller account.`;
+	}
 	if (m.includes('subscription') || m.includes('premium')) {
 		return premium
 			? `This method needs the ${premium} subscription in the seller account.`

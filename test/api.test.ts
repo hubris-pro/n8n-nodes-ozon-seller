@@ -105,7 +105,9 @@ describe('ozonRequest rate limit', () => {
 		const error = await fail(ozonRequest(ctx, { path: '/v1/x' }));
 
 		expect(calls).toHaveLength(7);
-		expect(vi.mocked(sleep).mock.calls.map((c) => c[0])).toEqual([1000, 2000, 4000, 8000, 15000, 30000]);
+		expect(vi.mocked(sleep).mock.calls.map((c) => c[0])).toEqual([
+			1000, 2000, 4000, 8000, 15000, 30000,
+		]);
 		expect(error.message).toContain('rate limit');
 	});
 
@@ -309,6 +311,16 @@ describe('describeOzonError', () => {
 
 		expect(info.message).toBe('first');
 		expect(info.details).toEqual(['second']);
+	});
+
+	it('explains "chat disabled" as chats switched off for the account', () => {
+		expect(
+			errorHint({
+				statusCode: 403,
+				message: 'CheckChatEnabled failed: chat disabled',
+				premium: 'Premium Plus',
+			}),
+		).toMatch(/^Chats with buyers are switched off for this seller account\. .*Premium Plus/);
 	});
 
 	it('drops details that repeat the message', () => {
