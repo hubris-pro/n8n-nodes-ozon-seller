@@ -59,7 +59,36 @@
 					"default": ""
 				}
 			],
-			"unwrap": "result"
+			"unwrap": "result",
+			"custom": "createReport"
+		},
+		{
+			"resource": "report",
+			"value": "get",
+			"name": "Get",
+			"action": "Get a report and its file",
+			"description": "Returns information about a created report by its identifier.",
+			"method": "POST",
+			"path": "/v1/report/info",
+			"write": false,
+			"fields": [
+				{
+					"name": "code",
+					"displayName": "Code",
+					"path": "code",
+					"required": true,
+					"description": "Unique report identifier.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"unwrap": "result",
+			"output": {
+				"kind": "binary",
+				"urlPath": "result.file",
+				"mime": "application/octet-stream",
+				"fileName": "report"
+			}
 		},
 		{
 			"resource": "report",
@@ -87,7 +116,8 @@
 					"type": "string",
 					"default": ""
 				}
-			]
+			],
+			"custom": "createReport"
 		},
 		{
 			"resource": "report",
@@ -123,6 +153,41 @@
 		},
 		{
 			"resource": "report",
+			"value": "getAll",
+			"name": "Get Many",
+			"action": "Get many reports",
+			"description": "Returns the list of reports that have been generated before.",
+			"method": "POST",
+			"path": "/v1/report/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "reportType",
+					"displayName": "Report Type",
+					"path": "report_type",
+					"group": "additionalFields",
+					"description": "Report type: - ALL: all reports; - SELLER_PRODUCTS: products report; - SELLER_STOCK: stocks report; - SELLER_RETURNS: returns report; - SELLER_POSTINGS: shipments report; - SELLER_DISCOUNTED: report on markdown products; - MUTUAL_SETTLEMENT: settlement report; - DOCUMENT_B2B_SALES: report on sales t.",
+					"type": "string",
+					"default": "ALL"
+				}
+			],
+			"page": {
+				"kind": "page",
+				"sizeKey": "page_size",
+				"max": 1000,
+				"sizeRequired": true,
+				"total": "result.total"
+			},
+			"list": "result.reports"
+		},
+		{
+			"resource": "report",
 			"value": "reportPlacementByProductsCreate",
 			"name": "Get Report on Storage Cost by Products",
 			"action": "Get report on storage cost by products",
@@ -149,7 +214,8 @@
 					"type": "string",
 					"default": ""
 				}
-			]
+			],
+			"custom": "createReport"
 		},
 		{
 			"resource": "report",
@@ -179,7 +245,8 @@
 					"type": "string",
 					"default": ""
 				}
-			]
+			],
+			"custom": "createReport"
 		},
 		{
 			"resource": "report",
@@ -207,7 +274,8 @@
 					"type": "string",
 					"default": ""
 				}
-			]
+			],
+			"custom": "createReport"
 		},
 		{
 			"resource": "report",
@@ -323,29 +391,8 @@
 					"default": "ALL"
 				}
 			],
-			"unwrap": "result"
-		},
-		{
-			"resource": "report",
-			"value": "reportInfo",
-			"name": "Report Details",
-			"action": "Report details",
-			"description": "Returns information about a created report by its identifier.",
-			"method": "POST",
-			"path": "/v1/report/info",
-			"write": false,
-			"fields": [
-				{
-					"name": "code",
-					"displayName": "Code",
-					"path": "code",
-					"required": true,
-					"description": "Unique report identifier.",
-					"type": "string",
-					"default": ""
-				}
-			],
-			"unwrap": "result"
+			"unwrap": "result",
+			"custom": "createReport"
 		},
 		{
 			"resource": "report",
@@ -382,7 +429,8 @@
 					"default": ""
 				}
 			],
-			"unwrap": "result"
+			"unwrap": "result",
+			"custom": "createReport"
 		},
 		{
 			"resource": "report",
@@ -393,7 +441,8 @@
 			"method": "POST",
 			"path": "/v1/report/discounted/create",
 			"write": false,
-			"fields": []
+			"fields": [],
+			"custom": "createReport"
 		},
 		{
 			"resource": "report",
@@ -650,42 +699,8 @@
 					"default": "DEFAULT"
 				}
 			],
-			"unwrap": "result"
-		},
-		{
-			"resource": "report",
-			"value": "reportList",
-			"name": "Reports List",
-			"action": "Reports list",
-			"description": "Returns the list of reports that have been generated before.",
-			"method": "POST",
-			"path": "/v1/report/list",
-			"write": false,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
-			"fields": [
-				{
-					"name": "reportType",
-					"displayName": "Report Type",
-					"path": "report_type",
-					"group": "additionalFields",
-					"description": "Report type: - ALL: all reports; - SELLER_PRODUCTS: products report; - SELLER_STOCK: stocks report; - SELLER_RETURNS: returns report; - SELLER_POSTINGS: shipments report; - SELLER_DISCOUNTED: report on markdown products; - MUTUAL_SETTLEMENT: settlement report; - DOCUMENT_B2B_SALES: report on sales t.",
-					"type": "string",
-					"default": "ALL"
-				}
-			],
-			"page": {
-				"kind": "page",
-				"sizeKey": "page_size",
-				"max": 1000,
-				"sizeRequired": true,
-				"total": "result.total"
-			},
-			"list": "result.reports"
+			"unwrap": "result",
+			"custom": "createReport"
 		},
 		{
 			"resource": "report",
@@ -865,7 +880,8 @@
 					"default": false
 				}
 			],
-			"unwrap": "result"
+			"unwrap": "result",
+			"custom": "createReport"
 		},
 		{
 			"resource": "finance",
@@ -1036,6 +1052,136 @@
 		},
 		{
 			"resource": "finance",
+			"value": "getTotals",
+			"name": "Get Totals",
+			"action": "Get transaction totals for a period",
+			"description": "Returns the transaction totals for the specified period.",
+			"method": "POST",
+			"path": "/v3/finance/transaction/totals",
+			"write": false,
+			"groups": [
+				{
+					"name": "date",
+					"displayName": "Date"
+				},
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "dateFrom",
+					"displayName": "From",
+					"path": "date.from",
+					"group": "date",
+					"description": "Period start. sssZ. 51.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "dateTo",
+					"displayName": "To",
+					"path": "date.to",
+					"group": "date",
+					"description": "Period end. sssZ. 51.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"group": "additionalFields",
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "transactionType",
+					"displayName": "Transaction Type",
+					"path": "transaction_type",
+					"group": "additionalFields",
+					"description": "Transaction type: - all—all, - orders—orders, - returns—returns and cancellations, - services—service fees, - compensation—compensation, - transferDelivery—delivery cost, - other—other.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "finance",
+			"value": "getTransactions",
+			"name": "Get Transactions",
+			"action": "Get many transactions",
+			"description": "Returns detailed information on all accruals. The maximum period for which you can get information in one request is 1 month. If you don't specify the posting_number in request, the response contains all shipments for the specified period or shipments of a certain type.",
+			"method": "POST",
+			"path": "/v3/finance/transaction/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterDateFrom",
+					"displayName": "Date From",
+					"path": "filter.date.from",
+					"group": "filters",
+					"description": "Period start. sssZ. 51.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterDateTo",
+					"displayName": "Date To",
+					"path": "filter.date.to",
+					"group": "filters",
+					"description": "Period end. sssZ. 51.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterOperationType",
+					"displayName": "Operation Type",
+					"path": "filter.operation_type",
+					"group": "filters",
+					"description": "Operation type: - ClientReturnAgentOperation—getting a returned, cancelled, or unredeemed order from the customer; - MarketplaceMarketingActionCostOperation—products promotion service; - MarketplaceSaleReviewsOperation—buying reviews on the platform; - MarketplaceSellerCompensationOperation—other co.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterPostingNumber",
+					"displayName": "Posting Number",
+					"path": "filter.posting_number",
+					"group": "filters",
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterTransactionType",
+					"displayName": "Transaction Type",
+					"path": "filter.transaction_type",
+					"group": "filters",
+					"description": "Transaction type: - all—all, - orders—orders, - returns—returns and cancellations, - services—service fees, - compensation—compensation, - transferDelivery—delivery cost, - other—other.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"page": {
+				"kind": "page",
+				"sizeKey": "page_size",
+				"max": 1000,
+				"sizeRequired": true,
+				"pageCount": "result.page_count"
+			},
+			"list": "result.operations"
+		},
+		{
+			"resource": "finance",
 			"value": "financeDocumentB2bSales",
 			"name": "Legal Entities Sales Register",
 			"action": "Legal entities sales register",
@@ -1203,136 +1349,6 @@
 				}
 			],
 			"list": "rows"
-		},
-		{
-			"resource": "finance",
-			"value": "financeTransactionTotals",
-			"name": "Total Transactions Sum",
-			"action": "Total transactions sum",
-			"description": "Returns the transaction totals for the specified period.",
-			"method": "POST",
-			"path": "/v3/finance/transaction/totals",
-			"write": false,
-			"groups": [
-				{
-					"name": "date",
-					"displayName": "Date"
-				},
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
-			"fields": [
-				{
-					"name": "dateFrom",
-					"displayName": "From",
-					"path": "date.from",
-					"group": "date",
-					"description": "Period start. sssZ. 51.",
-					"type": "dateTime",
-					"default": ""
-				},
-				{
-					"name": "dateTo",
-					"displayName": "To",
-					"path": "date.to",
-					"group": "date",
-					"description": "Period end. sssZ. 51.",
-					"type": "dateTime",
-					"default": ""
-				},
-				{
-					"name": "postingNumber",
-					"displayName": "Posting Number",
-					"path": "posting_number",
-					"group": "additionalFields",
-					"description": "Shipment number.",
-					"type": "string",
-					"default": ""
-				},
-				{
-					"name": "transactionType",
-					"displayName": "Transaction Type",
-					"path": "transaction_type",
-					"group": "additionalFields",
-					"description": "Transaction type: - all—all, - orders—orders, - returns—returns and cancellations, - services—service fees, - compensation—compensation, - transferDelivery—delivery cost, - other—other.",
-					"type": "string",
-					"default": ""
-				}
-			],
-			"unwrap": "result"
-		},
-		{
-			"resource": "finance",
-			"value": "financeTransactionList",
-			"name": "Transactions List",
-			"action": "Transactions list",
-			"description": "Returns detailed information on all accruals. The maximum period for which you can get information in one request is 1 month. If you don't specify the posting_number in request, the response contains all shipments for the specified period or shipments of a certain type.",
-			"method": "POST",
-			"path": "/v3/finance/transaction/list",
-			"write": false,
-			"groups": [
-				{
-					"name": "filters",
-					"displayName": "Filters"
-				}
-			],
-			"fields": [
-				{
-					"name": "filterDateFrom",
-					"displayName": "Date From",
-					"path": "filter.date.from",
-					"group": "filters",
-					"description": "Period start. sssZ. 51.",
-					"type": "dateTime",
-					"default": ""
-				},
-				{
-					"name": "filterDateTo",
-					"displayName": "Date To",
-					"path": "filter.date.to",
-					"group": "filters",
-					"description": "Period end. sssZ. 51.",
-					"type": "dateTime",
-					"default": ""
-				},
-				{
-					"name": "filterOperationType",
-					"displayName": "Operation Type",
-					"path": "filter.operation_type",
-					"group": "filters",
-					"description": "Operation type: - ClientReturnAgentOperation—getting a returned, cancelled, or unredeemed order from the customer; - MarketplaceMarketingActionCostOperation—products promotion service; - MarketplaceSaleReviewsOperation—buying reviews on the platform; - MarketplaceSellerCompensationOperation—other co.",
-					"type": "stringList",
-					"default": ""
-				},
-				{
-					"name": "filterPostingNumber",
-					"displayName": "Posting Number",
-					"path": "filter.posting_number",
-					"group": "filters",
-					"description": "Shipment number.",
-					"type": "string",
-					"default": ""
-				},
-				{
-					"name": "filterTransactionType",
-					"displayName": "Transaction Type",
-					"path": "filter.transaction_type",
-					"group": "filters",
-					"description": "Transaction type: - all—all, - orders—orders, - returns—returns and cancellations, - services—service fees, - compensation—compensation, - transferDelivery—delivery cost, - other—other.",
-					"type": "string",
-					"default": ""
-				}
-			],
-			"page": {
-				"kind": "page",
-				"sizeKey": "page_size",
-				"max": 1000,
-				"sizeRequired": true,
-				"pageCount": "result.page_count"
-			},
-			"list": "result.operations"
 		},
 		{
 			"resource": "analytics",

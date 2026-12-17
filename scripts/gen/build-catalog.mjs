@@ -518,6 +518,7 @@ function buildOperation(p) {
 	};
 	const fields = [];
 	if (rootRu) objectFields(ctx, rootRu, [], true, 'additionalFields', 0, fields);
+	if (fix.omit) fields.splice(0, fields.length, ...fields.filter((f) => !fix.omit.includes(f.path)));
 	if (fields.some((f) => f.group === 'additionalFields')) ctx.groups.set('additionalFields', 'Additional Fields');
 
 	const binaryTypes = resp.types.filter((x) => x !== 'application/json' && x !== 'example');

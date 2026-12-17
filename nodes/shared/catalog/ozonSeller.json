@@ -78,12 +78,12 @@
 	"operations": [
 		{
 			"resource": "account",
-			"value": "roles",
-			"name": "Get a List of Roles and Methods Based on the API Key",
-			"action": "Get a list of roles and methods based on the API key",
-			"description": "Method for getting information about roles and methods available for your API key.",
+			"value": "getInfo",
+			"name": "Get Info",
+			"action": "Get seller account info",
+			"description": "Get information about seller account.",
 			"method": "POST",
-			"path": "/v1/roles",
+			"path": "/v1/seller/info",
 			"write": false,
 			"fields": []
 		},
@@ -100,12 +100,12 @@
 		},
 		{
 			"resource": "account",
-			"value": "sellerInfo",
-			"name": "Get Information About Seller Account",
-			"action": "Get information about seller account",
-			"description": "Get information about seller account.",
+			"value": "getRoles",
+			"name": "Get Key Roles",
+			"action": "Get the roles and expiry of the API key",
+			"description": "Method for getting information about roles and methods available for your API key.",
 			"method": "POST",
-			"path": "/v1/seller/info",
+			"path": "/v1/roles",
 			"write": false,
 			"fields": []
 		},
@@ -2399,9 +2399,9 @@
 		},
 		{
 			"resource": "price",
-			"value": "productInfoPrices",
-			"name": "Get Product Price Information",
-			"action": "Get product price information",
+			"value": "getAll",
+			"name": "Get Many",
+			"action": "Get many product prices",
 			"description": "Get product price information.",
 			"method": "POST",
 			"path": "/v5/product/info/prices",
@@ -2672,9 +2672,9 @@
 		},
 		{
 			"resource": "price",
-			"value": "productImportPrices",
-			"name": "Update Prices",
-			"action": "Update prices",
+			"value": "update",
+			"name": "Update",
+			"action": "Update product prices",
 			"description": "Allows you to change a price of one or more products. The price of each product can be updated no more than 10 times per hour. To reset old_price, set 0 for this parameter. If the request contains both the offer_id and product_id parameters, the changes will be applied to the product with the offer_id.",
 			"method": "POST",
 			"path": "/v1/product/import/prices",
@@ -2898,9 +2898,9 @@
 		},
 		{
 			"resource": "stock",
-			"value": "productInfoStocksByWarehouseFbo",
-			"name": "Get Information About Stocks in FBO Warehouses",
-			"action": "Get information about stocks in FBO warehouses",
+			"value": "getByFboWarehouse",
+			"name": "Get by FBO Warehouse",
+			"action": "Get stocks by Ozon warehouse",
 			"description": "Pass offer_ids or skus in the request.",
 			"method": "POST",
 			"path": "/v1/product/info/stocks-by-warehouse/fbo",
@@ -2925,6 +2925,51 @@
 					"name": "skus",
 					"displayName": "SKUs",
 					"path": "skus",
+					"group": "additionalFields",
+					"description": "Product identifiers in the Ozon system, SKU.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 1000,
+				"sizeRequired": true,
+				"next": "cursor",
+				"hasNext": "has_next"
+			},
+			"list": "products"
+		},
+		{
+			"resource": "stock",
+			"value": "getByFbsWarehouse",
+			"name": "Get by FBS Warehouse",
+			"action": "Get stocks by FBS and rFBS warehouse",
+			"description": "Get stocks in seller warehouses.",
+			"method": "POST",
+			"path": "/v2/product/info/stocks-by-warehouse/fbs",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "offerId",
+					"displayName": "Offer ID",
+					"path": "offer_id",
+					"group": "additionalFields",
+					"description": "Product identifier in the seller system.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "sku",
+					"displayName": "SKU",
+					"path": "sku",
 					"group": "additionalFields",
 					"description": "Product identifiers in the Ozon system, SKU.",
 					"type": "stringList",
@@ -2974,54 +3019,9 @@
 		},
 		{
 			"resource": "stock",
-			"value": "productInfoStocksByWarehouseFbs",
-			"name": "Get Stocks in Seller Warehouses",
-			"action": "Get stocks in seller warehouses",
-			"description": "Get stocks in seller warehouses.",
-			"method": "POST",
-			"path": "/v2/product/info/stocks-by-warehouse/fbs",
-			"write": false,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
-			"fields": [
-				{
-					"name": "offerId",
-					"displayName": "Offer ID",
-					"path": "offer_id",
-					"group": "additionalFields",
-					"description": "Product identifier in the seller system.",
-					"type": "stringList",
-					"default": ""
-				},
-				{
-					"name": "sku",
-					"displayName": "SKU",
-					"path": "sku",
-					"group": "additionalFields",
-					"description": "Product identifiers in the Ozon system, SKU.",
-					"type": "stringList",
-					"default": ""
-				}
-			],
-			"page": {
-				"kind": "cursor",
-				"sizeKey": "limit",
-				"max": 1000,
-				"sizeRequired": true,
-				"next": "cursor",
-				"hasNext": "has_next"
-			},
-			"list": "products"
-		},
-		{
-			"resource": "stock",
-			"value": "productInfoStocks",
-			"name": "Information About Product Quantity",
-			"action": "Information about product quantity",
+			"value": "getAll",
+			"name": "Get Many",
+			"action": "Get many product stocks",
 			"description": "Returns information about the quantity of products under the FBO, FBS, rFBS, and FBP schemes: - how many items are available, - how many are reserved by customers. To get analytics on stock under the FBO scheme, use the /v1/analytics/stocks method.",
 			"method": "POST",
 			"path": "/v4/product/info/stocks",
@@ -3233,58 +3233,9 @@
 		},
 		{
 			"resource": "stock",
-			"value": "productDigitalStocksImport",
-			"name": "Update Quantity of Digital Products",
-			"action": "Update quantity of digital products",
-			"description": "Method is available only to sellers working with digital products. Allows you to change the product stock quantity.",
-			"method": "POST",
-			"path": "/v1/product/digital/stocks/import",
-			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
-			"fields": [
-				{
-					"name": "stocks",
-					"displayName": "Stocks",
-					"path": "stocks",
-					"type": "fixedCollection",
-					"group": "additionalFields",
-					"description": "Information about products in stock.",
-					"default": {},
-					"children": [
-						{
-							"name": "offerId",
-							"displayName": "Offer ID",
-							"path": "offer_id",
-							"description": "Product identifier in the seller's system, article code.",
-							"type": "string",
-							"default": "",
-							"itemRequired": true
-						},
-						{
-							"name": "stock",
-							"displayName": "Stock",
-							"path": "stock",
-							"description": "Product stock quantity.",
-							"type": "number",
-							"default": 0,
-							"integer": true,
-							"itemRequired": true
-						}
-					]
-				}
-			],
-			"list": "status"
-		},
-		{
-			"resource": "stock",
-			"value": "productsStocks",
-			"name": "Update the Quantity of Products in Stock",
-			"action": "Update the quantity of products in stock",
+			"value": "update",
+			"name": "Update",
+			"action": "Update stocks in FBS and rFBS warehouses",
 			"description": "Allows you to change the products in stock quantity. With one request you can change the availability for 100 product-warehouse pairs. You can send up to 80 requests per minute in one account. You can set the availability of an item only after the product status is changed to price_sent.",
 			"method": "POST",
 			"path": "/v2/products/stocks",
@@ -3343,10 +3294,59 @@
 			"list": "result"
 		},
 		{
+			"resource": "stock",
+			"value": "productDigitalStocksImport",
+			"name": "Update Quantity of Digital Products",
+			"action": "Update quantity of digital products",
+			"description": "Method is available only to sellers working with digital products. Allows you to change the product stock quantity.",
+			"method": "POST",
+			"path": "/v1/product/digital/stocks/import",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "stocks",
+					"displayName": "Stocks",
+					"path": "stocks",
+					"type": "fixedCollection",
+					"group": "additionalFields",
+					"description": "Information about products in stock.",
+					"default": {},
+					"children": [
+						{
+							"name": "offerId",
+							"displayName": "Offer ID",
+							"path": "offer_id",
+							"description": "Product identifier in the seller's system, article code.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "stock",
+							"displayName": "Stock",
+							"path": "stock",
+							"description": "Product stock quantity.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						}
+					]
+				}
+			],
+			"list": "status"
+		},
+		{
 			"resource": "product",
-			"value": "productArchive",
-			"name": "Archive a Product",
-			"action": "Archive a product",
+			"value": "archive",
+			"name": "Archive",
+			"action": "Move products to the archive",
 			"description": "Returns the status of the archive request. To check the actual product status after archiving, use the /v3/product/info/list method.",
 			"method": "POST",
 			"path": "/v1/product/archive",
@@ -3366,9 +3366,9 @@
 		},
 		{
 			"resource": "product",
-			"value": "productUpdateOfferId",
-			"name": "Change Product Identifiers from the Seller's System",
-			"action": "Change product identifiers from the seller's system",
+			"value": "changeOfferIds",
+			"name": "Change Offer IDs",
+			"action": "Change the offer IDs of products",
 			"description": "Method for changing the offer_id linked to products. You can change multiple offer_id in this method. If the offer_id is already used for another product, the OFFER_ID_ALREADY_EXISTS error is returned. Learn more about article code requirements in the Seller knowledge base The method has a limit on the number of actions with products per minute and per day.",
 			"method": "POST",
 			"path": "/v1/product/update/offer-id",
@@ -3407,9 +3407,9 @@
 		},
 		{
 			"resource": "product",
-			"value": "productImportBySku",
-			"name": "Create a Product by SKU",
-			"action": "Create a product by SKU",
+			"value": "createBySku",
+			"name": "Create by SKU",
+			"action": "Create products by Ozon SKU",
 			"description": "The method creates a copy of the product description page with the specified SKU. The method creates a copy of PDP from other seller. You can't create a copy of your product. You can't create a copy if the seller has prohibited the copying of their PDPs.",
 			"method": "POST",
 			"path": "/v1/product/import-by-sku",
@@ -3495,9 +3495,9 @@
 		},
 		{
 			"resource": "product",
-			"value": "productImport",
-			"name": "Create or Update a Product",
-			"action": "Create or update a product",
+			"value": "upsert",
+			"name": "Create or Update",
+			"action": "Create or update products",
 			"description": "This method allows you to create products and update their details. You can add or update a certain number of products per day. To find out the limit, use /v4/product/info/limit. If the number of product creations and updates exceeds the limit, an item_limit_exceeded error will appear.",
 			"method": "POST",
 			"path": "/v3/product/import",
@@ -3546,9 +3546,42 @@
 		},
 		{
 			"resource": "product",
-			"value": "productInfoAttributes",
-			"name": "Get a Description of the Product Characteristics",
-			"action": "Get a description of the product characteristics",
+			"value": "delete",
+			"name": "Delete",
+			"action": "Delete archived products that have no SKU",
+			"description": "You can pass up to 500 identifiers in one request.",
+			"method": "POST",
+			"path": "/v2/products/delete",
+			"write": true,
+			"fields": [
+				{
+					"name": "products",
+					"displayName": "Products",
+					"path": "products",
+					"type": "fixedCollection",
+					"required": true,
+					"description": "Product identifier.",
+					"default": {},
+					"children": [
+						{
+							"name": "offerId",
+							"displayName": "Offer ID",
+							"path": "offer_id",
+							"description": "Product identifier in the seller's system.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						}
+					]
+				}
+			],
+			"list": "status"
+		},
+		{
+			"resource": "product",
+			"value": "getAttributes",
+			"name": "Get Attributes",
+			"action": "Get product attributes",
 			"description": "Returns a product characteristics description by product identifier or visibility. You can search for the product by offer_id, product_id or sku.",
 			"method": "POST",
 			"path": "/v4/product/info/attributes",
@@ -3773,9 +3806,69 @@
 		},
 		{
 			"resource": "product",
-			"value": "productInfoList",
-			"name": "Get a List of Products by Identifiers",
-			"action": "Get a list of products by identifiers",
+			"value": "getContentRating",
+			"name": "Get Content Rating",
+			"action": "Get the content rating of products",
+			"description": "Method for getting products' content rating and recommendations on how to increase it.",
+			"method": "POST",
+			"path": "/v1/product/rating-by-sku",
+			"write": false,
+			"fields": [
+				{
+					"name": "skus",
+					"displayName": "SKUs",
+					"path": "skus",
+					"required": true,
+					"description": "Product identifiers in the Ozon system, SKUs, for which content rating should be returned.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "products"
+		},
+		{
+			"resource": "product",
+			"value": "getDescription",
+			"name": "Get Description",
+			"action": "Get a product description",
+			"description": "Get product description.",
+			"method": "POST",
+			"path": "/v1/product/info/description",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "offerId",
+					"displayName": "Offer ID",
+					"path": "offer_id",
+					"group": "additionalFields",
+					"description": "Product identifier in the seller's system.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "productId",
+					"displayName": "Product ID",
+					"path": "product_id",
+					"group": "additionalFields",
+					"description": "Product identifier in the Ozon system, product_id.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "product",
+			"value": "getDetails",
+			"name": "Get Details",
+			"action": "Get product details by IDs",
 			"description": "Method for getting an array of products by their identifiers. Request body must contain an array of identifiers of the same type. The response contains an items array. In one request, you can pass up to 1,000 products by offer_id, product_id, and sku parameters in total.",
 			"method": "POST",
 			"path": "/v3/product/info/list",
@@ -3819,99 +3912,9 @@
 		},
 		{
 			"resource": "product",
-			"value": "productMismatchesList",
-			"name": "Get Product Characteristic Mismatches",
-			"action": "Get product characteristic mismatches",
-			"description": "Returns information about product characteristic mismatches. Learn more about mismatches in the Seller knowledge base You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
-			"method": "POST",
-			"path": "/v1/product/mismatches/list",
-			"write": false,
-			"beta": true,
-			"fields": [
-				{
-					"name": "skus",
-					"displayName": "SKUs",
-					"path": "skus",
-					"required": true,
-					"description": "List of product identifiers in the Ozon system, SKU.",
-					"type": "stringList",
-					"default": ""
-				}
-			],
-			"list": "result"
-		},
-		{
-			"resource": "product",
-			"value": "productInfoDescription",
-			"name": "Get Product Description",
-			"action": "Get product description",
-			"description": "Get product description.",
-			"method": "POST",
-			"path": "/v1/product/info/description",
-			"write": false,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
-			"fields": [
-				{
-					"name": "offerId",
-					"displayName": "Offer ID",
-					"path": "offer_id",
-					"group": "additionalFields",
-					"description": "Product identifier in the seller's system.",
-					"type": "string",
-					"default": ""
-				},
-				{
-					"name": "productId",
-					"displayName": "Product ID",
-					"path": "product_id",
-					"group": "additionalFields",
-					"description": "Product identifier in the Ozon system, product_id.",
-					"type": "number",
-					"default": 0,
-					"integer": true
-				}
-			],
-			"unwrap": "result"
-		},
-		{
-			"resource": "product",
-			"value": "productVisibilityInfo",
-			"name": "Get Product Visibility Details",
-			"action": "Get product visibility details",
-			"description": "You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
-			"method": "POST",
-			"path": "/v1/product/visibility/info",
-			"write": false,
-			"beta": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
-			"fields": [
-				{
-					"name": "skus",
-					"displayName": "SKUs",
-					"path": "skus",
-					"group": "additionalFields",
-					"description": "Product identifiers in the Ozon system, SKU.",
-					"type": "stringList",
-					"default": ""
-				}
-			],
-			"list": "items"
-		},
-		{
-			"resource": "product",
-			"value": "productPicturesInfo",
-			"name": "Get Products Images",
-			"action": "Get products images",
+			"value": "getImages",
+			"name": "Get Images",
+			"action": "Get product images",
 			"description": "Get products images.",
 			"method": "POST",
 			"path": "/v2/product/pictures/info",
@@ -3931,52 +3934,9 @@
 		},
 		{
 			"resource": "product",
-			"value": "productRatingBySku",
-			"name": "Get Products' Content Rating by SKU",
-			"action": "Get products' content rating by SKU",
-			"description": "Method for getting products' content rating and recommendations on how to increase it.",
-			"method": "POST",
-			"path": "/v1/product/rating-by-sku",
-			"write": false,
-			"fields": [
-				{
-					"name": "skus",
-					"displayName": "SKUs",
-					"path": "skus",
-					"required": true,
-					"description": "Product identifiers in the Ozon system, SKUs, for which content rating should be returned.",
-					"type": "stringList",
-					"default": ""
-				}
-			],
-			"list": "products"
-		},
-		{
-			"resource": "product",
-			"value": "productRelatedSkuGet",
-			"name": "Get Related SKUs",
-			"action": "Get related SKUs",
-			"description": "Method for getting a single SKU based on the old SKU FBS and SKU FBO identifiers. The response will contain all SKUs related to the passed ones. The method can handle any SKU, even hidden or deleted. In one request, you can pass up to 200 SKUs.",
-			"method": "POST",
-			"path": "/v1/product/related-sku/get",
-			"write": false,
-			"fields": [
-				{
-					"name": "sku",
-					"displayName": "SKU",
-					"path": "sku",
-					"required": true,
-					"description": "List of SKUs.",
-					"type": "stringList",
-					"default": ""
-				}
-			]
-		},
-		{
-			"resource": "product",
-			"value": "productImportInfo",
-			"name": "Get the Product Import Status",
-			"action": "Get the product import status",
+			"value": "getImportStatus",
+			"name": "Get Import Status",
+			"action": "Get the status of a product import",
 			"description": "Allows you to get the status of a product description page creation or update process. status parameter for this image or video.",
 			"method": "POST",
 			"path": "/v1/product/import/info",
@@ -3997,9 +3957,20 @@
 		},
 		{
 			"resource": "product",
-			"value": "productList",
-			"name": "List of Products",
-			"action": "List of products",
+			"value": "getLimits",
+			"name": "Get Limits",
+			"action": "Get product range and update limits",
+			"description": "Method for getting information about the following limits: - Product range limit: how many products you can create in your personal account. - Products creation limit: how many products you can create per day. - Products update limit: how many products you can update per day.",
+			"method": "POST",
+			"path": "/v4/product/info/limit",
+			"write": false,
+			"fields": []
+		},
+		{
+			"resource": "product",
+			"value": "getAll",
+			"name": "Get Many",
+			"action": "Get many products",
 			"description": "Method for getting a list of all products. When using the filter by offer_id or product_id identifiers, other parameters aren't required. All products with the specified identifiers are returned, regardless of their visibility. At a time you can use only one identifier group with 1000 products or less.",
 			"method": "POST",
 			"path": "/v3/product/list",
@@ -4202,6 +4173,79 @@
 		},
 		{
 			"resource": "product",
+			"value": "productMismatchesList",
+			"name": "Get Product Characteristic Mismatches",
+			"action": "Get product characteristic mismatches",
+			"description": "Returns information about product characteristic mismatches. Learn more about mismatches in the Seller knowledge base You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
+			"method": "POST",
+			"path": "/v1/product/mismatches/list",
+			"write": false,
+			"beta": true,
+			"fields": [
+				{
+					"name": "skus",
+					"displayName": "SKUs",
+					"path": "skus",
+					"required": true,
+					"description": "List of product identifiers in the Ozon system, SKU.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "product",
+			"value": "productVisibilityInfo",
+			"name": "Get Product Visibility Details",
+			"action": "Get product visibility details",
+			"description": "You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
+			"method": "POST",
+			"path": "/v1/product/visibility/info",
+			"write": false,
+			"beta": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "skus",
+					"displayName": "SKUs",
+					"path": "skus",
+					"group": "additionalFields",
+					"description": "Product identifiers in the Ozon system, SKU.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "items"
+		},
+		{
+			"resource": "product",
+			"value": "productRelatedSkuGet",
+			"name": "Get Related SKUs",
+			"action": "Get related SKUs",
+			"description": "Method for getting a single SKU based on the old SKU FBS and SKU FBO identifiers. The response will contain all SKUs related to the passed ones. The method can handle any SKU, even hidden or deleted. In one request, you can pass up to 200 SKUs.",
+			"method": "POST",
+			"path": "/v1/product/related-sku/get",
+			"write": false,
+			"fields": [
+				{
+					"name": "sku",
+					"displayName": "SKU",
+					"path": "sku",
+					"required": true,
+					"description": "List of SKUs.",
+					"type": "stringList",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "product",
 			"value": "productInfoWrongVolume",
 			"name": "List of Products with Incorrect VWC",
 			"action": "List of products with incorrect VWC",
@@ -4240,50 +4284,6 @@
 				}
 			],
 			"list": "result"
-		},
-		{
-			"resource": "product",
-			"value": "productInfoLimit",
-			"name": "Product Range Limit, Limits on Product Creation and Update",
-			"action": "Product range limit, limits on product creation and update",
-			"description": "Method for getting information about the following limits: - Product range limit: how many products you can create in your personal account. - Products creation limit: how many products you can create per day. - Products update limit: how many products you can update per day.",
-			"method": "POST",
-			"path": "/v4/product/info/limit",
-			"write": false,
-			"fields": []
-		},
-		{
-			"resource": "product",
-			"value": "productsDelete",
-			"name": "Remove a Product Without an SKU from the Archive",
-			"action": "Remove a product without an SKU from the archive",
-			"description": "You can pass up to 500 identifiers in one request.",
-			"method": "POST",
-			"path": "/v2/products/delete",
-			"write": true,
-			"fields": [
-				{
-					"name": "products",
-					"displayName": "Products",
-					"path": "products",
-					"type": "fixedCollection",
-					"required": true,
-					"description": "Product identifier.",
-					"default": {},
-					"children": [
-						{
-							"name": "offerId",
-							"displayName": "Offer ID",
-							"path": "offer_id",
-							"description": "Product identifier in the seller's system.",
-							"type": "string",
-							"default": "",
-							"itemRequired": true
-						}
-					]
-				}
-			],
-			"list": "status"
 		},
 		{
 			"resource": "product",
@@ -4352,9 +4352,9 @@
 		},
 		{
 			"resource": "product",
-			"value": "productUnarchive",
-			"name": "Unarchive a Product",
-			"action": "Unarchive a product",
+			"value": "unarchive",
+			"name": "Unarchive",
+			"action": "Return products from the archive",
 			"description": "Method is available to sellers from China and Turkey. If you exceed the restore limit, the autoarchive_restore_failed error is returned. Learn more about inventory archive in the seller knowledge base The method has a limit on the number of actions with products per minute and per day.",
 			"method": "POST",
 			"path": "/v1/product/unarchive",
@@ -4374,9 +4374,9 @@
 		},
 		{
 			"resource": "product",
-			"value": "productAttributesUpdate",
-			"name": "Update Product Characteristics",
-			"action": "Update product characteristics",
+			"value": "updateAttributes",
+			"name": "Update Attributes",
+			"action": "Update product attributes",
 			"description": "Allows you to add characteristics and change their values. Only the characteristics that you specified in the request change. You can't delete characteristics that are already filled out. To completely update characteristics, use /v3/product/import .",
 			"method": "POST",
 			"path": "/v1/product/attributes/update",
@@ -4414,9 +4414,9 @@
 		},
 		{
 			"resource": "product",
-			"value": "productPicturesImport",
-			"name": "Upload and Update Product Images",
-			"action": "Upload and update product images",
+			"value": "updateImages",
+			"name": "Update Images",
+			"action": "Upload or update product images",
 			"description": "Each time you call the method, pass all the images that should be on the product description page. For example, if you call a method and upload 10 images, and then call the method a second time and load one image, then all 10 previous ones will be erased.",
 			"method": "POST",
 			"path": "/v2/product/pictures/import",
@@ -5531,7 +5531,13 @@
 					"default": 0,
 					"integer": true
 				}
-			]
+			],
+			"output": {
+				"kind": "binary",
+				"urlPath": "file",
+				"mime": "text/csv",
+				"fileName": "promo-codes.csv"
+			}
 		},
 		{
 			"resource": "sellerPromotion",
@@ -6713,9 +6719,9 @@
 		},
 		{
 			"resource": "review",
-			"value": "reviewChangeStatus",
-			"name": "Change Review Status",
-			"action": "Change review status",
+			"value": "changeStatus",
+			"name": "Change Status",
+			"action": "Change the status of reviews",
 			"description": "Available to sellers with a Review Management or Premium Pro subscription.",
 			"method": "POST",
 			"path": "/v2/review/change-status",
@@ -6764,8 +6770,20 @@
 		},
 		{
 			"resource": "review",
-			"value": "reviewCommentDelete",
-			"name": "Delete a Review Comment",
+			"value": "count",
+			"name": "Count by Status",
+			"action": "Count reviews by status",
+			"description": "Available to sellers with a Review Management or Premium Pro subscription.",
+			"method": "POST",
+			"path": "/v2/review/count",
+			"write": false,
+			"premium": "Review Management or Premium Pro",
+			"fields": []
+		},
+		{
+			"resource": "review",
+			"value": "deleteComment",
+			"name": "Delete Comment",
 			"action": "Delete a review comment",
 			"description": "Available to sellers with a Review Management or Premium Pro subscription.",
 			"method": "POST",
@@ -6796,9 +6814,119 @@
 		},
 		{
 			"resource": "review",
-			"value": "reviewList",
-			"name": "Get List of Reviews",
-			"action": "Get list of reviews",
+			"value": "get",
+			"name": "Get",
+			"action": "Get a review",
+			"description": "Available to sellers with a Review Management or Premium Pro subscription.",
+			"method": "POST",
+			"path": "/v2/review/info",
+			"write": false,
+			"premium": "Review Management or Premium Pro",
+			"fields": [
+				{
+					"name": "reviewId",
+					"displayName": "Review ID",
+					"path": "review_id",
+					"required": true,
+					"description": "Review identifier.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "review",
+			"value": "getComments",
+			"name": "Get Comments",
+			"action": "Get the comments of a review",
+			"description": "Available to sellers with the Review Management or Premium Pro subscription. Method returns information about comments on reviews that have passed moderation.",
+			"method": "POST",
+			"path": "/v1/review/comment/list",
+			"write": false,
+			"premium": "Review Management or Premium Pro",
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				},
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterPublishedFrom",
+					"displayName": "Published From",
+					"path": "filter.published_from",
+					"group": "filters",
+					"description": "Start of the period. Reviews created after this date are returned.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterPublishedTo",
+					"displayName": "Published To",
+					"path": "filter.published_to",
+					"group": "filters",
+					"description": "End of the period. Reviews created before this date are returned.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterSku",
+					"displayName": "SKU",
+					"path": "filter.sku",
+					"group": "filters",
+					"description": "Product identifier in the Ozon system, SKU.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "reviewId",
+					"displayName": "Review ID",
+					"path": "review_id",
+					"group": "additionalFields",
+					"description": "Review identifier.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "sortDir",
+					"displayName": "Sort Direction",
+					"path": "sort_dir",
+					"group": "additionalFields",
+					"description": "Sorting direction.",
+					"type": "options",
+					"options": [
+						{
+							"name": "Ascending",
+							"value": "ASC",
+							"description": "Ascending"
+						},
+						{
+							"name": "Descending",
+							"value": "DESC",
+							"description": "Descending"
+						}
+					],
+					"default": "ASC"
+				}
+			],
+			"page": {
+				"kind": "offset",
+				"sizeKey": "limit",
+				"max": 100,
+				"sizeRequired": true
+			},
+			"list": "comments"
+		},
+		{
+			"resource": "review",
+			"value": "getAll",
+			"name": "Get Many",
+			"action": "Get many reviews",
 			"description": "Available to sellers with the Review Management or Premium Pro subscription.",
 			"method": "POST",
 			"path": "/v2/review/list",
@@ -6926,43 +7054,9 @@
 		},
 		{
 			"resource": "review",
-			"value": "reviewInfo",
-			"name": "Get Review Information",
-			"action": "Get review information",
-			"description": "Available to sellers with a Review Management or Premium Pro subscription.",
-			"method": "POST",
-			"path": "/v2/review/info",
-			"write": false,
-			"premium": "Review Management or Premium Pro",
-			"fields": [
-				{
-					"name": "reviewId",
-					"displayName": "Review ID",
-					"path": "review_id",
-					"required": true,
-					"description": "Review identifier.",
-					"type": "string",
-					"default": ""
-				}
-			]
-		},
-		{
-			"resource": "review",
-			"value": "reviewCount",
-			"name": "Get the Number of Reviews by Status",
-			"action": "Get the number of reviews by status",
-			"description": "Available to sellers with a Review Management or Premium Pro subscription.",
-			"method": "POST",
-			"path": "/v2/review/count",
-			"write": false,
-			"premium": "Review Management or Premium Pro",
-			"fields": []
-		},
-		{
-			"resource": "review",
-			"value": "reviewCommentCreate",
-			"name": "Leave a Comment on the Review",
-			"action": "Leave a comment on the review",
+			"value": "reply",
+			"name": "Reply",
+			"action": "Reply to a review",
 			"description": "Available to sellers with the Review Management or Premium Pro subscription.",
 			"method": "POST",
 			"path": "/v1/review/comment/create",
@@ -7014,129 +7108,10 @@
 			]
 		},
 		{
-			"resource": "review",
-			"value": "reviewCommentList",
-			"name": "List of Comments for the Review",
-			"action": "List of comments for the review",
-			"description": "Available to sellers with the Review Management or Premium Pro subscription. Method returns information about comments on reviews that have passed moderation.",
-			"method": "POST",
-			"path": "/v1/review/comment/list",
-			"write": false,
-			"premium": "Review Management or Premium Pro",
-			"groups": [
-				{
-					"name": "filters",
-					"displayName": "Filters"
-				},
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
-			"fields": [
-				{
-					"name": "filterPublishedFrom",
-					"displayName": "Published From",
-					"path": "filter.published_from",
-					"group": "filters",
-					"description": "Start of the period. Reviews created after this date are returned.",
-					"type": "dateTime",
-					"default": ""
-				},
-				{
-					"name": "filterPublishedTo",
-					"displayName": "Published To",
-					"path": "filter.published_to",
-					"group": "filters",
-					"description": "End of the period. Reviews created before this date are returned.",
-					"type": "dateTime",
-					"default": ""
-				},
-				{
-					"name": "filterSku",
-					"displayName": "SKU",
-					"path": "filter.sku",
-					"group": "filters",
-					"description": "Product identifier in the Ozon system, SKU.",
-					"type": "number",
-					"default": 0,
-					"integer": true
-				},
-				{
-					"name": "reviewId",
-					"displayName": "Review ID",
-					"path": "review_id",
-					"group": "additionalFields",
-					"description": "Review identifier.",
-					"type": "string",
-					"default": ""
-				},
-				{
-					"name": "sortDir",
-					"displayName": "Sort Direction",
-					"path": "sort_dir",
-					"group": "additionalFields",
-					"description": "Sorting direction.",
-					"type": "options",
-					"options": [
-						{
-							"name": "Ascending",
-							"value": "ASC",
-							"description": "Ascending"
-						},
-						{
-							"name": "Descending",
-							"value": "DESC",
-							"description": "Descending"
-						}
-					],
-					"default": "ASC"
-				}
-			],
-			"page": {
-				"kind": "offset",
-				"sizeKey": "limit",
-				"max": 100,
-				"sizeRequired": true
-			},
-			"list": "comments"
-		},
-		{
 			"resource": "question",
-			"value": "questionChangeStatus",
-			"name": "Change Question Statuses",
-			"action": "Change question statuses",
-			"description": "Available to sellers with the Premium Plus subscription.",
-			"method": "POST",
-			"path": "/v1/question/change-status",
-			"write": true,
-			"premium": "Premium Plus",
-			"fields": [
-				{
-					"name": "questionIds",
-					"displayName": "Question IDs",
-					"path": "question_ids",
-					"required": true,
-					"description": "Question identifiers.",
-					"type": "stringList",
-					"default": ""
-				},
-				{
-					"name": "status",
-					"displayName": "Status",
-					"path": "status",
-					"required": true,
-					"description": "Question statuses: - NEW, - VIEWED, - PROCESSED.",
-					"type": "string",
-					"default": ""
-				}
-			]
-		},
-		{
-			"resource": "question",
-			"value": "questionAnswerCreate",
-			"name": "Create Answer to Question",
-			"action": "Create answer to question",
+			"value": "answer",
+			"name": "Answer",
+			"action": "Answer a question",
 			"description": "Available to sellers with the Premium Plus subscription.",
 			"method": "POST",
 			"path": "/v1/question/answer/create",
@@ -7175,9 +7150,52 @@
 		},
 		{
 			"resource": "question",
-			"value": "questionAnswerDelete",
-			"name": "Delete Answer to Question",
-			"action": "Delete answer to question",
+			"value": "changeStatus",
+			"name": "Change Status",
+			"action": "Change the status of questions",
+			"description": "Available to sellers with the Premium Plus subscription.",
+			"method": "POST",
+			"path": "/v1/question/change-status",
+			"write": true,
+			"premium": "Premium Plus",
+			"fields": [
+				{
+					"name": "questionIds",
+					"displayName": "Question IDs",
+					"path": "question_ids",
+					"required": true,
+					"description": "Question identifiers.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "status",
+					"displayName": "Status",
+					"path": "status",
+					"required": true,
+					"description": "Question statuses: - NEW, - VIEWED, - PROCESSED.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "question",
+			"value": "count",
+			"name": "Count by Status",
+			"action": "Count questions by status",
+			"description": "Available to sellers with the Premium Plus subscription.",
+			"method": "POST",
+			"path": "/v1/question/count",
+			"write": false,
+			"premium": "Premium Plus",
+			"fields": []
+		},
+		{
+			"resource": "question",
+			"value": "deleteAnswer",
+			"name": "Delete Answer",
+			"action": "Delete an answer to a question",
 			"description": "Available to sellers with the Premium Plus subscription.",
 			"method": "POST",
 			"path": "/v1/question/answer/delete",
@@ -7207,9 +7225,31 @@
 		},
 		{
 			"resource": "question",
-			"value": "questionAnswerList",
-			"name": "List of Answers to Question",
-			"action": "List of answers to question",
+			"value": "get",
+			"name": "Get",
+			"action": "Get a question",
+			"description": "Available to sellers with the Premium Plus subscription.",
+			"method": "POST",
+			"path": "/v1/question/info",
+			"write": false,
+			"premium": "Premium Plus",
+			"fields": [
+				{
+					"name": "questionId",
+					"displayName": "Question ID",
+					"path": "question_id",
+					"required": true,
+					"description": "Question identifier.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "question",
+			"value": "getAnswers",
+			"name": "Get Answers",
+			"action": "Get the answers to a question",
 			"description": "Available to sellers with the Premium Plus subscription.",
 			"method": "POST",
 			"path": "/v1/question/answer/list",
@@ -7244,66 +7284,9 @@
 		},
 		{
 			"resource": "question",
-			"value": "questionCount",
-			"name": "Number of Questions by Statuses",
-			"action": "Number of questions by statuses",
-			"description": "Available to sellers with the Premium Plus subscription.",
-			"method": "POST",
-			"path": "/v1/question/count",
-			"write": false,
-			"premium": "Premium Plus",
-			"fields": []
-		},
-		{
-			"resource": "question",
-			"value": "questionTopSku",
-			"name": "Products with the Most Questions",
-			"action": "Products with the most questions",
-			"description": "Available to sellers with the Premium Plus subscription.",
-			"method": "POST",
-			"path": "/v1/question/top-sku",
-			"write": false,
-			"premium": "Premium Plus",
-			"fields": [
-				{
-					"name": "limit",
-					"displayName": "Limit",
-					"path": "limit",
-					"required": true,
-					"description": "Number of values in the response.",
-					"type": "number",
-					"default": 0,
-					"integer": true
-				}
-			]
-		},
-		{
-			"resource": "question",
-			"value": "questionInfo",
-			"name": "Question Details",
-			"action": "Question details",
-			"description": "Available to sellers with the Premium Plus subscription.",
-			"method": "POST",
-			"path": "/v1/question/info",
-			"write": false,
-			"premium": "Premium Plus",
-			"fields": [
-				{
-					"name": "questionId",
-					"displayName": "Question ID",
-					"path": "question_id",
-					"required": true,
-					"description": "Question identifier.",
-					"type": "string",
-					"default": ""
-				}
-			]
-		},
-		{
-			"resource": "question",
-			"value": "questionList",
-			"name": "Question List",
-			"action": "Question list",
+			"value": "getAll",
+			"name": "Get Many",
+			"action": "Get many questions",
 			"description": "Available to sellers with the Premium Plus subscription.",
 			"method": "POST",
 			"path": "/v1/question/list",
@@ -7380,10 +7363,33 @@
 			"list": "questions"
 		},
 		{
+			"resource": "question",
+			"value": "getTopProducts",
+			"name": "Get Top Products",
+			"action": "Get products with the most questions",
+			"description": "Available to sellers with the Premium Plus subscription.",
+			"method": "POST",
+			"path": "/v1/question/top-sku",
+			"write": false,
+			"premium": "Premium Plus",
+			"fields": [
+				{
+					"name": "limit",
+					"displayName": "Limit",
+					"path": "limit",
+					"required": true,
+					"description": "Number of values in the response.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
 			"resource": "chat",
-			"value": "chatHistory",
-			"name": "Chat History",
-			"action": "Chat history",
+			"value": "getHistory",
+			"name": "Get History",
+			"action": "Get the message history of a chat",
 			"description": "Returns the history of chat messages. By default messages are shown from newest to oldest.",
 			"method": "POST",
 			"path": "/v3/chat/history",
@@ -7451,9 +7457,9 @@
 		},
 		{
 			"resource": "chat",
-			"value": "chatList",
-			"name": "Chats List",
-			"action": "Chats list",
+			"value": "getAll",
+			"name": "Get Many",
+			"action": "Get many chats",
 			"description": "Returns information about chats by specified filters.",
 			"method": "POST",
 			"path": "/v3/chat/list",
@@ -7510,32 +7516,9 @@
 		},
 		{
 			"resource": "chat",
-			"value": "chatStart",
-			"name": "Create a New Chat",
-			"action": "Create a new chat",
-			"description": "Available to sellers with the Premium Plus or Premium Pro subscription. Creates a new chat on the shipment with the customer. For example, to clarify the address or the product model.",
-			"method": "POST",
-			"path": "/v1/chat/start",
-			"write": true,
-			"premium": "Premium Plus or Premium Pro",
-			"fields": [
-				{
-					"name": "postingNumber",
-					"displayName": "Posting Number",
-					"path": "posting_number",
-					"required": true,
-					"description": "Shipment identifier.",
-					"type": "string",
-					"default": ""
-				}
-			],
-			"unwrap": "result"
-		},
-		{
-			"resource": "chat",
-			"value": "chatRead",
-			"name": "Mark Messages as Read",
-			"action": "Mark messages as read",
+			"value": "markAsRead",
+			"name": "Mark as Read",
+			"action": "Mark chat messages as read",
 			"description": "Available to sellers with the Premium Plus or Premium Pro subscription. A method for marking the selected message and messages before it as read.",
 			"method": "POST",
 			"path": "/v2/chat/read",
@@ -7571,24 +7554,15 @@
 		},
 		{
 			"resource": "chat",
-			"value": "chatSendFile",
+			"value": "sendFile",
 			"name": "Send File",
-			"action": "Send file",
+			"action": "Send a file to a chat",
 			"description": "Sends a file to an existing chat by its identifier. Only sellers with the Premium Plus or Premium Pro subscription can send files to chats with customers.",
 			"method": "POST",
 			"path": "/v1/chat/send/file",
 			"write": true,
 			"premium": "Premium Plus or Premium Pro",
 			"fields": [
-				{
-					"name": "base64Content",
-					"displayName": "Base64 Content",
-					"path": "base64_content",
-					"required": true,
-					"description": "File as a base64 string.",
-					"type": "string",
-					"default": ""
-				},
 				{
 					"name": "chatId",
 					"displayName": "Chat ID",
@@ -7597,24 +7571,16 @@
 					"description": "Chat identifier.",
 					"type": "string",
 					"default": ""
-				},
-				{
-					"name": "name",
-					"displayName": "Name",
-					"path": "name",
-					"required": true,
-					"description": "File name with extension.",
-					"type": "string",
-					"default": ""
 				}
 			],
-			"unwrap": "result"
+			"unwrap": "result",
+			"custom": "sendFile"
 		},
 		{
 			"resource": "chat",
-			"value": "chatSendMessage",
+			"value": "sendMessage",
 			"name": "Send Message",
-			"action": "Send message",
+			"action": "Send a message to a chat",
 			"description": "Available to sellers with the Premium Plus or Premium Pro subscription. Sends a message to an existing chat by its identifier.",
 			"method": "POST",
 			"path": "/v1/chat/send/message",
@@ -7636,6 +7602,29 @@
 					"path": "text",
 					"required": true,
 					"description": "Message text in the plain text format from 1 to 1000 symbols.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "chat",
+			"value": "start",
+			"name": "Start",
+			"action": "Start a chat with a buyer",
+			"description": "Available to sellers with the Premium Plus or Premium Pro subscription. Creates a new chat on the shipment with the customer. For example, to clarify the address or the product model.",
+			"method": "POST",
+			"path": "/v1/chat/start",
+			"write": true,
+			"premium": "Premium Plus or Premium Pro",
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment identifier.",
 					"type": "string",
 					"default": ""
 				}

@@ -4951,7 +4951,13 @@
 					"type": "string",
 					"default": ""
 				}
-			]
+			],
+			"output": {
+				"kind": "binary",
+				"urlPath": "result.file_url",
+				"mime": "application/pdf",
+				"fileName": "transport-labels.pdf"
+			}
 		},
 		{
 			"resource": "fboTransportCargo",
@@ -4972,7 +4978,13 @@
 					"type": "string",
 					"default": ""
 				}
-			]
+			],
+			"output": {
+				"kind": "binary",
+				"urlPath": "result.file_url",
+				"mime": "application/pdf",
+				"fileName": "transport-labels.pdf"
+			}
 		},
 		{
 			"resource": "fboCargo",
@@ -5171,7 +5183,13 @@
 					"type": "string",
 					"default": ""
 				}
-			]
+			],
+			"output": {
+				"kind": "binary",
+				"urlPath": "result.file_url",
+				"mime": "application/pdf",
+				"fileName": "cargo-labels.pdf"
+			}
 		},
 		{
 			"resource": "fboCargo",
@@ -7081,7 +7099,13 @@
 					"type": "string",
 					"default": ""
 				}
-			]
+			],
+			"output": {
+				"kind": "binary",
+				"urlPath": "cdn_url",
+				"mime": "application/pdf",
+				"fileName": "acceptance-act.pdf"
+			}
 		},
 		{
 			"resource": "fbpSupply",
@@ -7111,7 +7135,13 @@
 					"type": "string",
 					"default": ""
 				}
-			]
+			],
+			"output": {
+				"kind": "binary",
+				"urlPath": "label_url",
+				"mime": "application/pdf",
+				"fileName": "supply-labels.pdf"
+			}
 		},
 		{
 			"resource": "fbpSupply",
@@ -7141,7 +7171,13 @@
 					"type": "string",
 					"default": ""
 				}
-			]
+			],
+			"output": {
+				"kind": "binary",
+				"urlPath": "label_url",
+				"mime": "application/pdf",
+				"fileName": "waybill.pdf"
+			}
 		},
 		{
 			"resource": "fbpSupply",
@@ -7494,6 +7530,42 @@
 		},
 		{
 			"resource": "warehouse",
+			"value": "getAll",
+			"name": "Get Many",
+			"action": "Get many FBS and rFBS warehouses",
+			"description": "Method returns a list of FBS and rFBS warehouses. To get a list of FBO warehouses, use the /v1/warehouse/fbo/list method.",
+			"method": "POST",
+			"path": "/v2/warehouse/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "warehouseIds",
+					"displayName": "Warehouse IDs",
+					"path": "warehouse_ids",
+					"group": "additionalFields",
+					"description": "Warehouse identifiers.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 200,
+				"sizeRequired": true,
+				"next": "cursor",
+				"hasNext": "has_next"
+			},
+			"list": "warehouses"
+		},
+		{
+			"resource": "warehouse",
 			"value": "warehouseOperationStatus",
 			"name": "Get Operation Status",
 			"action": "Get operation status",
@@ -7654,42 +7726,6 @@
 				"hasNext": "has_next"
 			},
 			"list": "delivery_methods"
-		},
-		{
-			"resource": "warehouse",
-			"value": "warehouseList",
-			"name": "List of Warehouses",
-			"action": "List of warehouses",
-			"description": "Method returns a list of FBS and rFBS warehouses. To get a list of FBO warehouses, use the /v1/warehouse/fbo/list method.",
-			"method": "POST",
-			"path": "/v2/warehouse/list",
-			"write": false,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
-			"fields": [
-				{
-					"name": "warehouseIds",
-					"displayName": "Warehouse IDs",
-					"path": "warehouse_ids",
-					"group": "additionalFields",
-					"description": "Warehouse identifiers.",
-					"type": "stringList",
-					"default": ""
-				}
-			],
-			"page": {
-				"kind": "cursor",
-				"sizeKey": "limit",
-				"max": 200,
-				"sizeRequired": true,
-				"next": "cursor",
-				"hasNext": "has_next"
-			},
-			"list": "warehouses"
 		},
 		{
 			"resource": "warehouse",
