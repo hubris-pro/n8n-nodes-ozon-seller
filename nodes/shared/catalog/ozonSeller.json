@@ -1933,7 +1933,7 @@
 					"name": "certificateId",
 					"displayName": "Certificate ID",
 					"path": "certificate_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Certificate identifier that was assigned when it was uploaded.",
 					"type": "number",
 					"default": 0,
@@ -2122,7 +2122,7 @@
 					"name": "certificateId",
 					"displayName": "Certificate ID",
 					"path": "certificate_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Certificate identifier.",
 					"type": "number",
 					"default": 0,
@@ -2679,19 +2679,13 @@
 			"method": "POST",
 			"path": "/v1/product/import/prices",
 			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "prices",
 					"displayName": "Prices",
 					"path": "prices",
 					"type": "fixedCollection",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Product prices details.",
 					"default": {},
 					"children": [
@@ -2878,18 +2872,12 @@
 			"method": "POST",
 			"path": "/v1/product/action/timer/update",
 			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "productIds",
 					"displayName": "Product IDs",
 					"path": "product_ids",
-					"group": "additionalFields",
+					"required": true,
 					"description": "List of product identifiers.",
 					"type": "stringList",
 					"default": ""
@@ -3302,19 +3290,13 @@
 			"method": "POST",
 			"path": "/v1/product/digital/stocks/import",
 			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "stocks",
 					"displayName": "Stocks",
 					"path": "stocks",
 					"type": "fixedCollection",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Information about products in stock.",
 					"default": {},
 					"children": [
@@ -3414,19 +3396,13 @@
 			"method": "POST",
 			"path": "/v1/product/import-by-sku",
 			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "items",
 					"displayName": "Items",
 					"path": "items",
 					"type": "fixedCollection",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Products details.",
 					"default": {},
 					"children": [
@@ -3502,12 +3478,6 @@
 			"method": "POST",
 			"path": "/v3/product/import",
 			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "items",
@@ -3515,7 +3485,7 @@
 					"path": "items",
 					"type": "json",
 					"jsonKind": "array",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Data array.",
 					"default": "[]",
 					"example": [
@@ -4381,12 +4351,6 @@
 			"method": "POST",
 			"path": "/v1/product/attributes/update",
 			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "items",
@@ -4394,7 +4358,7 @@
 					"path": "items",
 					"type": "json",
 					"jsonKind": "array",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Products and characteristics to be updated.",
 					"default": "[]",
 					"example": [
@@ -4421,19 +4385,13 @@
 			"method": "POST",
 			"path": "/v2/product/pictures/import",
 			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "items",
 					"displayName": "Items",
 					"path": "items",
 					"type": "fixedCollection",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Product information.",
 					"default": {},
 					"children": [
@@ -5102,10 +5060,6 @@
 			"write": true,
 			"groups": [
 				{
-					"name": "voucherParameters",
-					"displayName": "Voucher Parameters"
-				},
-				{
 					"name": "additionalFields",
 					"displayName": "Additional Fields"
 				}
@@ -5770,10 +5724,6 @@
 				{
 					"name": "actionParameters",
 					"displayName": "Action Parameters"
-				},
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
 				}
 			],
 			"fields": [
@@ -5781,7 +5731,7 @@
 					"name": "actionId",
 					"displayName": "Action ID",
 					"path": "action_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Special offer identifier. Get the parameter value using the /v1/seller-actions/list method.",
 					"type": "number",
 					"default": 0,
@@ -5857,10 +5807,6 @@
 				{
 					"name": "actionParameters",
 					"displayName": "Action Parameters"
-				},
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
 				}
 			],
 			"fields": [
@@ -5868,7 +5814,7 @@
 					"name": "actionId",
 					"displayName": "Action ID",
 					"path": "action_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Special offer identifier. Get the parameter value using the /v1/seller-actions/list method.",
 					"type": "number",
 					"default": 0,
@@ -5934,10 +5880,6 @@
 				{
 					"name": "actionParameters",
 					"displayName": "Action Parameters"
-				},
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
 				}
 			],
 			"fields": [
@@ -5945,7 +5887,7 @@
 					"name": "actionId",
 					"displayName": "Action ID",
 					"path": "action_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Special offer identifier. Get the parameter value using the /v1/seller-actions/list method.",
 					"type": "number",
 					"default": 0,
@@ -5993,10 +5935,6 @@
 				{
 					"name": "actionParameters",
 					"displayName": "Action Parameters"
-				},
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
 				}
 			],
 			"fields": [
@@ -6004,7 +5942,7 @@
 					"name": "actionId",
 					"displayName": "Action ID",
 					"path": "action_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Special offer identifier. Get the parameter value using the /v1/seller-actions/list method.",
 					"type": "number",
 					"default": 0,
@@ -6043,10 +5981,6 @@
 				{
 					"name": "actionParameters",
 					"displayName": "Action Parameters"
-				},
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
 				}
 			],
 			"fields": [
@@ -6054,7 +5988,7 @@
 					"name": "actionId",
 					"displayName": "Action ID",
 					"path": "action_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Special offer identifier. Get the parameter value using the /v1/seller-actions/list method.",
 					"type": "number",
 					"default": 0,
@@ -6735,18 +6669,12 @@
 			"path": "/v2/review/change-status",
 			"write": true,
 			"premium": "Review Management or Premium Pro",
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "reviewIds",
 					"displayName": "Review IDs",
 					"path": "review_ids",
-					"group": "additionalFields",
+					"required": true,
 					"description": "List of review identifiers.",
 					"type": "stringList",
 					"default": ""
@@ -6755,7 +6683,7 @@
 					"name": "status",
 					"displayName": "Status",
 					"path": "status",
-					"group": "additionalFields",
+					"required": true,
 					"description": "New review status.",
 					"type": "options",
 					"options": [

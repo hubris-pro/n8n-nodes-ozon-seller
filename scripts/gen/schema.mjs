@@ -25,13 +25,28 @@ export function makeDeref(spec) {
 	};
 }
 
-/** The POST (or GET) operation of every path, with its HTTP method. */
+/** Resolve `#/components/requestBodies/...` and `#/components/responses/...` references. */
+function resolveComponent(spec, value) {
+	if (!value?.$ref) return value;
+	const [, , kind, name] = value.$ref.split('/');
+	return spec.components?.[kind]?.[name] ?? value;
+}
+
+/** The POST (or GET) operation of every path, with its HTTP method and references resolved. */
 export function operationsOf(spec) {
 	const result = new Map();
 	for (const [path, item] of Object.entries(spec.paths ?? {})) {
 		for (const method of ['post', 'get']) {
 			if (item[method]) {
-				result.set(path, { method: method.toUpperCase(), op: item[method] });
+				const raw = item[method];
+				const op = {
+					...raw,
+					requestBody: resolveComponent(spec, raw.requestBody),
+					responses: Object.fromEntries(
+						Object.entries(raw.responses ?? {}).map(([code, r]) => [code, resolveComponent(spec, r)]),
+					),
+				};
+				result.set(path, { method: method.toUpperCase(), op });
 				break;
 			}
 		}

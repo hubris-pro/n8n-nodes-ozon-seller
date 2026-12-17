@@ -2269,12 +2269,6 @@
 			"method": "POST",
 			"path": "/v1/posting/fbs/timeslot/set",
 			"write": true,
-			"groups": [
-				{
-					"name": "newTimeslot",
-					"displayName": "New Timeslot"
-				}
-			],
 			"fields": [
 				{
 					"name": "newTimeslotFrom",
@@ -2456,12 +2450,6 @@
 			"method": "POST",
 			"path": "/v1/posting/global/etgb",
 			"write": true,
-			"groups": [
-				{
-					"name": "date",
-					"displayName": "Date"
-				}
-			],
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -3325,7 +3313,37 @@
 			"method": "POST",
 			"path": "/v1/posting/fbs/split",
 			"write": true,
-			"fields": []
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "postings",
+					"displayName": "Postings",
+					"path": "postings",
+					"type": "json",
+					"jsonKind": "array",
+					"required": true,
+					"description": "Shipment list the order is split into. You can split one order per one request.",
+					"default": "[]",
+					"example": [
+						{
+							"products": [
+								{
+									"product_id": 0,
+									"quantity": 0
+								}
+							]
+						}
+					]
+				}
+			]
 		},
 		{
 			"resource": "fbsPosting",
@@ -4181,7 +4199,33 @@
 			"method": "POST",
 			"path": "/v2/conditional-cancellation/approve",
 			"write": true,
-			"fields": []
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "cancellationId",
+					"displayName": "Cancellation ID",
+					"path": "cancellation_id",
+					"required": true,
+					"description": "Cancellation request identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "comment",
+					"displayName": "Comment",
+					"path": "comment",
+					"group": "additionalFields",
+					"description": "Comment.",
+					"type": "string",
+					"default": ""
+				}
+			]
 		},
 		{
 			"resource": "cancellation",
@@ -4307,7 +4351,33 @@
 			"method": "POST",
 			"path": "/v2/conditional-cancellation/reject",
 			"write": true,
-			"fields": []
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "cancellationId",
+					"displayName": "Cancellation ID",
+					"path": "cancellation_id",
+					"required": true,
+					"description": "Cancellation request identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "comment",
+					"displayName": "Comment",
+					"path": "comment",
+					"group": "additionalFields",
+					"description": "Comment.",
+					"type": "string",
+					"default": ""
+				}
+			]
 		},
 		{
 			"resource": "digitalPosting",
@@ -4438,19 +4508,13 @@
 			"method": "POST",
 			"path": "/v1/posting/digital/codes/upload",
 			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "exemplarsBySku",
 					"displayName": "Exemplars By SKU",
 					"path": "exemplars_by_sku",
 					"type": "fixedCollection",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Data on digital product codes by SKU.",
 					"default": {},
 					"children": [
@@ -4498,7 +4562,7 @@
 					"name": "postingNumber",
 					"displayName": "Posting Number",
 					"path": "posting_number",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Shipment number.",
 					"type": "string",
 					"default": ""

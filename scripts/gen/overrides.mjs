@@ -323,3 +323,33 @@ for (const path of [
 ]) {
 	OPERATIONS[path] = { ...(OPERATIONS[path] ?? {}), custom: 'createReport' };
 }
+
+/**
+ * Fields Ozon does not mark as required although the method does nothing without them: shown at
+ * once instead of hidden in Additional Fields.
+ */
+const REQUIRE = {
+	'/v1/product/import/prices': ['prices'],
+	'/v1/product/digital/stocks/import': ['stocks'],
+	'/v1/product/import-by-sku': ['items'],
+	'/v3/product/import': ['items'],
+	'/v1/product/attributes/update': ['items'],
+	'/v2/product/pictures/import': ['items'],
+	'/v2/review/change-status': ['review_ids', 'status'],
+	'/v1/product/action/timer/update': ['product_ids'],
+	'/v1/product/certificate/bind': ['certificate_id'],
+	'/v1/product/certificate/unbind': ['certificate_id'],
+	'/v1/seller-actions/update/voucher': ['action_id'],
+	'/v1/seller-actions/update/discount-with-condition': ['action_id'],
+	'/v1/seller-actions/update/discount': ['action_id'],
+	'/v1/seller-actions/update/installment': ['action_id'],
+	'/v1/seller-actions/update/multi-level-discount': ['action_id'],
+	'/v1/warehouse/rfbs/pause': ['warehouse_id'],
+	'/v1/warehouse/rfbs/unpause': ['warehouse_id'],
+	'/v1/posting/digital/codes/upload': ['posting_number', 'exemplars_by_sku'],
+	'/v1/cargoes/delete': ['supply_id'],
+	'/v1/cargoes/transport/bind': ['supply_id'],
+};
+for (const [path, fields] of Object.entries(REQUIRE)) {
+	OPERATIONS[path] = { ...(OPERATIONS[path] ?? {}), require: fields };
+}

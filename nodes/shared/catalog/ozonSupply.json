@@ -150,10 +150,6 @@
 			"write": true,
 			"groups": [
 				{
-					"name": "addressCoordinates",
-					"displayName": "Address Coordinates"
-				},
-				{
 					"name": "courierReturnWarehouseInfo",
 					"displayName": "Courier Return Warehouse Info"
 				},
@@ -567,10 +563,6 @@
 			"write": false,
 			"groups": [
 				{
-					"name": "coordinates",
-					"displayName": "Coordinates"
-				},
-				{
 					"name": "search",
 					"displayName": "Search"
 				},
@@ -838,12 +830,6 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/create/pick-up/timeslot/list",
 			"write": false,
-			"groups": [
-				{
-					"name": "addressCoordinates",
-					"displayName": "Address Coordinates"
-				}
-			],
 			"fields": [
 				{
 					"name": "addressCoordinatesLatitude",
@@ -1096,10 +1082,6 @@
 			"write": true,
 			"groups": [
 				{
-					"name": "addressCoordinates",
-					"displayName": "Address Coordinates"
-				},
-				{
 					"name": "options",
 					"displayName": "Options"
 				},
@@ -1242,10 +1224,6 @@
 			"path": "/v1/warehouse/erfbs/aggregator/create",
 			"write": true,
 			"groups": [
-				{
-					"name": "addressCoordinates",
-					"displayName": "Address Coordinates"
-				},
 				{
 					"name": "deliveryMethod",
 					"displayName": "Delivery Method"
@@ -1641,10 +1619,6 @@
 			"path": "/v1/warehouse/erfbs/non-integrated/create",
 			"write": true,
 			"groups": [
-				{
-					"name": "addressCoordinates",
-					"displayName": "Address Coordinates"
-				},
 				{
 					"name": "deliveryMethod",
 					"displayName": "Delivery Method"
@@ -2105,18 +2079,12 @@
 			"method": "POST",
 			"path": "/v1/warehouse/rfbs/pause",
 			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "warehouseId",
 					"displayName": "Warehouse ID",
 					"path": "warehouse_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Warehouse identifier.",
 					"type": "number",
 					"default": 0,
@@ -2133,18 +2101,12 @@
 			"method": "POST",
 			"path": "/v1/warehouse/rfbs/unpause",
 			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "warehouseId",
 					"displayName": "Warehouse ID",
 					"path": "warehouse_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Warehouse identifier.",
 					"type": "number",
 					"default": 0,
@@ -3655,12 +3617,6 @@
 			"method": "POST",
 			"path": "/v1/supply-order/pass/create",
 			"write": true,
-			"groups": [
-				{
-					"name": "vehicle",
-					"displayName": "Vehicle"
-				}
-			],
 			"fields": [
 				{
 					"name": "supplyOrderId",
@@ -3870,12 +3826,6 @@
 			"method": "POST",
 			"path": "/v1/supply-order/timeslot/update",
 			"write": true,
-			"groups": [
-				{
-					"name": "timeslot",
-					"displayName": "Timeslot"
-				}
-			],
 			"fields": [
 				{
 					"name": "supplyOrderId",
@@ -3948,10 +3898,6 @@
 			"path": "/v1/draft/crossdock/create",
 			"write": true,
 			"groups": [
-				{
-					"name": "clusterInfo",
-					"displayName": "Cluster Info"
-				},
 				{
 					"name": "deliveryInfo",
 					"displayName": "Delivery Info"
@@ -4099,12 +4045,6 @@
 			"method": "POST",
 			"path": "/v1/draft/direct/create",
 			"write": true,
-			"groups": [
-				{
-					"name": "clusterInfo",
-					"displayName": "Cluster Info"
-				}
-			],
 			"fields": [
 				{
 					"name": "clusterInfoItems",
@@ -4628,7 +4568,7 @@
 					"name": "supplyId",
 					"displayName": "Supply ID",
 					"path": "supply_id",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Supply identifier. Get the parameter value with the /v3/supply-order/get method.",
 					"type": "number",
 					"default": 0,
@@ -5352,12 +5292,6 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/drop-off/create",
 			"write": true,
-			"groups": [
-				{
-					"name": "deliveryDetails",
-					"displayName": "Delivery Details"
-				}
-			],
 			"fields": [
 				{
 					"name": "bundleId",
@@ -5427,12 +5361,6 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/seller-dlv/create",
 			"write": true,
-			"groups": [
-				{
-					"name": "deliveryDetails",
-					"displayName": "Delivery Details"
-				}
-			],
 			"fields": [
 				{
 					"name": "bundleId",
@@ -5510,12 +5438,6 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/pick-up/create",
 			"write": true,
-			"groups": [
-				{
-					"name": "deliveryDetails",
-					"displayName": "Delivery Details"
-				}
-			],
 			"fields": [
 				{
 					"name": "bundleId",
@@ -5602,12 +5524,6 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/create",
 			"write": true,
-			"groups": [
-				{
-					"name": "deliveryDetails",
-					"displayName": "Delivery Details"
-				}
-			],
 			"fields": [
 				{
 					"name": "bundleId",
@@ -5658,12 +5574,6 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/tpl-dlv/create",
 			"write": true,
-			"groups": [
-				{
-					"name": "deliveryDetails",
-					"displayName": "Delivery Details"
-				}
-			],
 			"fields": [
 				{
 					"name": "bundleId",
@@ -6306,12 +6216,6 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/pick-up/dlv/edit",
 			"write": true,
-			"groups": [
-				{
-					"name": "pickupDetails",
-					"displayName": "Pickup Details"
-				}
-			],
 			"fields": [
 				{
 					"name": "pickupDetailsAddress",
@@ -6618,12 +6522,6 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/pick-up/dlv/edit",
 			"write": true,
-			"groups": [
-				{
-					"name": "pickupDetails",
-					"displayName": "Pickup Details"
-				}
-			],
 			"fields": [
 				{
 					"name": "pickupDetailsSenderName",

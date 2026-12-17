@@ -548,6 +548,14 @@ function buildOperation(p) {
 	const fields = [];
 	if (rootRu) objectFields(ctx, rootRu, [], true, 'additionalFields', 0, fields);
 	if (fix.omit) fields.splice(0, fields.length, ...fields.filter((f) => !fix.omit.includes(f.path)));
+	for (const f of fields) {
+		if (fix.require?.includes(f.path)) {
+			f.required = true;
+			delete f.group;
+		}
+	}
+	const missingRequired = (fix.require ?? []).filter((path) => !fields.some((f) => f.path === path));
+	if (missingRequired.length) throw new Error(`${p}: require names unknown fields ${missingRequired.join(', ')}`);
 	if (fields.some((f) => f.group === 'additionalFields')) ctx.groups.set('additionalFields', 'Additional Fields');
 
 	const binaryTypes = resp.types.filter((x) => x !== 'application/json' && x !== 'example');
@@ -573,7 +581,9 @@ function buildOperation(p) {
 		beta: (op.tags ?? []).includes('BetaMethod') || undefined,
 		premium: premiumOf(op),
 		contentType: requestContentType(op) === 'multipart' ? 'multipart' : undefined,
-		groups: [...ctx.groups].map(([name, displayName]) => ({ name, displayName })),
+		groups: [...ctx.groups]
+			.filter(([name]) => fields.some((f) => f.group === name))
+			.map(([name, displayName]) => ({ name, displayName })),
 		fields,
 		page,
 		list: page || fix.list !== undefined || list ? list : undefined,
