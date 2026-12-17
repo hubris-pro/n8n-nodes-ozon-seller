@@ -208,12 +208,14 @@ describe('catalog fields Ozon validates beyond its documents', () => {
 		return found as CatalogField;
 	};
 
-	it.each(['/v3/product/list', '/v4/product/info/stocks', '/v3/posting/fbo/list', '/v1/carriage/container/list'])(
-		'always sends the filter object of %s',
-		(path) => {
-			expect(byPath(path).objects).toContain('filter');
-		},
-	);
+	it.each([
+		'/v3/product/list',
+		'/v4/product/info/stocks',
+		'/v3/posting/fbo/list',
+		'/v1/carriage/container/list',
+	])('always sends the filter object of %s', (path) => {
+		expect(byPath(path).objects).toContain('filter');
+	});
 
 	it('makes required the fields Ozon requires inside a filter', () => {
 		expect(fieldOf('/v1/carriage/container/list', 'filter.created_from').required).toBe(true);

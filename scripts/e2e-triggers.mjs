@@ -23,15 +23,25 @@ function check(name, ok, info = '') {
 async function ozon(path, body = {}) {
 	const res = await fetch(`https://api-seller.ozon.ru${path}`, {
 		method: 'POST',
-		headers: { 'Client-Id': key.clientId, 'Api-Key': key.apiKey, 'Content-Type': 'application/json' },
+		headers: {
+			'Client-Id': key.clientId,
+			'Api-Key': key.apiKey,
+			'Content-Type': 'application/json',
+		},
 		body: JSON.stringify(body),
 	});
 	return { status: res.status, json: await res.json().catch(() => undefined) };
 }
 
 async function createWorkflow(name, nodes) {
-	const r = await api('POST', '/rest/workflows', { name, nodes, connections: {}, settings: { executionOrder: 'v1' } });
-	if (!r.json?.data?.id) throw new Error(`workflow: ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
+	const r = await api('POST', '/rest/workflows', {
+		name,
+		nodes,
+		connections: {},
+		settings: { executionOrder: 'v1' },
+	});
+	if (!r.json?.data?.id)
+		throw new Error(`workflow: ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
 	return r.json.data;
 }
 
@@ -43,7 +53,8 @@ async function executionsOf(workflowId) {
 async function waitForExecution(workflowId, count) {
 	for (let i = 0; i < 40; i++) {
 		const list = await executionsOf(workflowId);
-		if (list.length >= count && list.every((e) => !['running', 'new'].includes(e.status))) return list;
+		if (list.length >= count && list.every((e) => !['running', 'new'].includes(e.status)))
+			return list;
 		await sleep(1500);
 	}
 	return executionsOf(workflowId);
@@ -57,7 +68,9 @@ async function executionItems(id) {
 	return {
 		status: e?.status,
 		items: (runs[0]?.[0]?.data?.main?.[0] ?? []).map((i) => i.json),
-		error: error ? `${error.message}${error.description ? ` | ${error.description}` : ''}` : undefined,
+		error: error
+			? `${error.message}${error.description ? ` | ${error.description}` : ''}`
+			: undefined,
 	};
 }
 
@@ -66,7 +79,8 @@ function unflat(text) {
 	const input = JSON.parse(text);
 	const seen = new Map();
 	const revive = (value) => {
-		if (typeof value === 'string' && /^\d+$/.test(value) && Number(value) < input.length) return resolve(Number(value));
+		if (typeof value === 'string' && /^\d+$/.test(value) && Number(value) < input.length)
+			return resolve(Number(value));
 		return value;
 	};
 	function resolve(index) {
@@ -85,8 +99,20 @@ function unflat(text) {
 }
 
 // ---------- 1. Poll trigger ----------
-const EVENTS = ['newReview', 'newQuestion', 'newChatMessage', 'newFbsShipment', 'newFboShipment', 'newReturn', 'newCancellationRequest', 'newDiscountRequest'];
-const PREMIUM = { newReview: /subscription|Review Management|Premium/i, newQuestion: /subscription|Premium Plus/i };
+const EVENTS = [
+	'newReview',
+	'newQuestion',
+	'newChatMessage',
+	'newFbsShipment',
+	'newFboShipment',
+	'newReturn',
+	'newCancellationRequest',
+	'newDiscountRequest',
+];
+const PREMIUM = {
+	newReview: /subscription|Review Management|Premium/i,
+	newQuestion: /subscription|Premium Plus/i,
+};
 const pollNode = (event) => ({
 	name: 'Ozon Poll',
 	type: 'n8n-nodes-ozon-seller.ozonSellerPollTrigger',
@@ -127,7 +153,11 @@ for (const event of EVENTS) {
 	const premium = !!PREMIUM[event];
 	// n8n checks a poll trigger once on activation: an account without the subscription cannot activate it.
 	const ok = r.status === 200 || (premium && PREMIUM[event].test(JSON.stringify(r.json)));
-	check(`poll activate ${event}`, ok, `${r.status} ${r.status === 200 ? '' : JSON.stringify(r.json).slice(0, 250)}`);
+	check(
+		`poll activate ${event}`,
+		ok,
+		`${r.status} ${r.status === 200 ? '' : JSON.stringify(r.json).slice(0, 250)}`,
+	);
 	if (r.status === 200) active.push({ event, wf, premium });
 }
 console.log(`waiting ${POLL_WAIT_S} s for the active poll triggers…`);
@@ -136,11 +166,14 @@ for (const { event, wf, premium } of active) {
 	const errors = (await executionsOf(wf.id)).filter((e) => e.status === 'error');
 	const activationError = (await api('GET', `/rest/active-workflows/error/${wf.id}`)).json?.data;
 	// Without the subscription n8n reports the refusal as an activation error: that is the expected answer.
-	const refused = premium && activationError && PREMIUM[event].test(JSON.stringify(activationError));
+	const refused =
+		premium && activationError && PREMIUM[event].test(JSON.stringify(activationError));
 	check(
 		`poll active ${event}: no failed polls`,
 		errors.length === 0 && (!activationError || refused),
-		activationError ? `${refused ? '(needs a subscription: expected) ' : ''}${JSON.stringify(activationError).slice(0, 200)}` : `${errors.length} error execution(s)`,
+		activationError
+			? `${refused ? '(needs a subscription: expected) ' : ''}${JSON.stringify(activationError).slice(0, 200)}`
+			: `${errors.length} error execution(s)`,
 	);
 	await api('POST', `/rest/workflows/${wf.id}/deactivate`, {});
 	await deleteWorkflow(wf.id);
@@ -153,7 +186,8 @@ const otherUrls = async () =>
 		.map((u) => `${u.url}:${[...(u.types ?? []).map((t) => t.type ?? t)].sort().join(',')}`)
 		.sort()
 		.join('|');
-const ourUrls = async () => ((await ozon('/v1/notification/list')).json?.urls ?? []).filter((u) => u.url.startsWith(BASE));
+const ourUrls = async () =>
+	((await ozon('/v1/notification/list')).json?.urls ?? []).filter((u) => u.url.startsWith(BASE));
 /** Ozon lists types as `{ type, description }`. */
 const typeNames = (u) => (u.types ?? []).map((t) => t.type ?? t);
 
@@ -182,7 +216,11 @@ const pushNode = (checkIp) => ({
 });
 const wf = await createWorkflow('e2e ozon push', [pushNode(false)]);
 let r = await api('POST', `/rest/workflows/${wf.id}/activate`, { versionId: wf.versionId });
-check('push activate (Ozon checks the URL with a PING)', r.status === 200, `${r.status} ${r.status === 200 ? '' : JSON.stringify(r.json).slice(0, 300)}`);
+check(
+	'push activate (Ozon checks the URL with a PING)',
+	r.status === 200,
+	`${r.status} ${r.status === 200 ? '' : JSON.stringify(r.json).slice(0, 300)}`,
+);
 let ours = await waitForUrls((l) => l.length === 1);
 check(
 	'push: Ozon has our URL with the chosen types',
@@ -192,19 +230,41 @@ check(
 
 const url = `${BASE}/webhook/${webhookId}/webhook`;
 const post = async (body) => {
-	const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+	const res = await fetch(url, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(body),
+	});
 	return { status: res.status, json: await res.json().catch(() => undefined) };
 };
 const ping = await post({ message_type: 'TYPE_PING', time: new Date().toISOString() });
-check('push: PING answered with version, name and time', ping.status === 200 && !!ping.json?.version && !!ping.json?.name && !!ping.json?.time, JSON.stringify(ping));
-const event = { message_type: 'TYPE_NEW_POSTING', seller_id: 1, posting_number: '12345678-0001-1', products: [{ sku: 1, quantity: 1 }], warehouse_id: 1, in_process_at: new Date().toISOString() };
+check(
+	'push: PING answered with version, name and time',
+	ping.status === 200 && !!ping.json?.version && !!ping.json?.name && !!ping.json?.time,
+	JSON.stringify(ping),
+);
+const event = {
+	message_type: 'TYPE_NEW_POSTING',
+	seller_id: 1,
+	posting_number: '12345678-0001-1',
+	products: [{ sku: 1, quantity: 1 }],
+	warehouse_id: 1,
+	in_process_at: new Date().toISOString(),
+};
 const sent = await post(event);
-check('push: event answered {result: true}', sent.status === 200 && sent.json?.result === true, JSON.stringify(sent));
+check(
+	'push: event answered {result: true}',
+	sent.status === 200 && sent.json?.result === true,
+	JSON.stringify(sent),
+);
 const runs = await waitForExecution(wf.id, 1);
 const last = runs[0] ? await executionItems(runs[0].id) : undefined;
 check(
 	'push: event started the workflow with event and receivedAt',
-	last?.status === 'success' && last.items[0]?.event === 'TYPE_NEW_POSTING' && !!last.items[0]?.receivedAt && last.items[0]?.posting_number === event.posting_number,
+	last?.status === 'success' &&
+		last.items[0]?.event === 'TYPE_NEW_POSTING' &&
+		!!last.items[0]?.receivedAt &&
+		last.items[0]?.posting_number === event.posting_number,
 	JSON.stringify(last?.items?.[0] ?? last).slice(0, 250),
 );
 check('push: PING did not start the workflow', runs.length === 1, `${runs.length} execution(s)`);
@@ -213,20 +273,49 @@ check('push: PING did not start the workflow', runs.length === 1, `${runs.length
 r = await api('POST', `/rest/workflows/${wf.id}/deactivate`, {});
 let full = (await api('GET', `/rest/workflows/${wf.id}`)).json.data;
 ours = await waitForUrls((l) => l.length === 0);
-check('push: deactivation removed our URL at Ozon', ours.length === 0, JSON.stringify(ours.map((u) => u.url.replace(BASE, ''))));
-const patched = await api('PATCH', `/rest/workflows/${wf.id}`, { ...full, nodes: [pushNode(true)] });
-check('push: switch "Only Ozon IP Addresses" on', patched.status === 200 && patched.json?.data?.nodes?.[0]?.parameters?.options?.checkIp === true, `${patched.status} ${patched.status === 200 ? '' : JSON.stringify(patched.json).slice(0, 200)}`);
-r = await api('POST', `/rest/workflows/${wf.id}/activate`, { versionId: patched.json?.data?.versionId ?? full.versionId });
-check('push: activate again with "Only Ozon IP Addresses"', r.status === 200, `${r.status} ${r.status === 200 ? '' : JSON.stringify(r.json).slice(0, 300)}`);
+check(
+	'push: deactivation removed our URL at Ozon',
+	ours.length === 0,
+	JSON.stringify(ours.map((u) => u.url.replace(BASE, ''))),
+);
+const patched = await api('PATCH', `/rest/workflows/${wf.id}`, {
+	...full,
+	nodes: [pushNode(true)],
+});
+check(
+	'push: switch "Only Ozon IP Addresses" on',
+	patched.status === 200 && patched.json?.data?.nodes?.[0]?.parameters?.options?.checkIp === true,
+	`${patched.status} ${patched.status === 200 ? '' : JSON.stringify(patched.json).slice(0, 200)}`,
+);
+r = await api('POST', `/rest/workflows/${wf.id}/activate`, {
+	versionId: patched.json?.data?.versionId ?? full.versionId,
+});
+check(
+	'push: activate again with "Only Ozon IP Addresses"',
+	r.status === 200,
+	`${r.status} ${r.status === 200 ? '' : JSON.stringify(r.json).slice(0, 300)}`,
+);
 const refused = await post(event);
-check('push: a request from a non-Ozon address is refused with 403', refused.status === 403, JSON.stringify(refused));
+check(
+	'push: a request from a non-Ozon address is refused with 403',
+	refused.status === 403,
+	JSON.stringify(refused),
+);
 ours = await waitForUrls((l) => l.length === 1);
-check('push: reactivation registered our URL again', ours.length === 1, JSON.stringify(ours.map((u) => u.url.replace(BASE, ''))));
+check(
+	'push: reactivation registered our URL again',
+	ours.length === 1,
+	JSON.stringify(ours.map((u) => u.url.replace(BASE, ''))),
+);
 
 r = await api('POST', `/rest/workflows/${wf.id}/deactivate`, {});
 check('push deactivate', r.status === 200, String(r.status));
 ours = await waitForUrls((l) => l.length === 0);
-check('push: our URL removed at Ozon', ours.length === 0, JSON.stringify(ours.map((u) => u.url.replace(BASE, ''))));
+check(
+	'push: our URL removed at Ozon',
+	ours.length === 0,
+	JSON.stringify(ours.map((u) => u.url.replace(BASE, ''))),
+);
 check('push: URLs of other services untouched', (await otherUrls()) === before);
 await deleteWorkflow(wf.id);
 

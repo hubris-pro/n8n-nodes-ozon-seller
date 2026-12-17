@@ -13,7 +13,15 @@
 //   FAIL  anything else: a defect to look at.
 // Nothing is ever written to the account.
 import { readFileSync } from 'node:fs';
-import { ensureCredential, login, ozonKeyFrom, ozonNode, runChain, sleep, testCredential } from './lib.mjs';
+import {
+	ensureCredential,
+	login,
+	ozonKeyFrom,
+	ozonNode,
+	runChain,
+	sleep,
+	testCredential,
+} from './lib.mjs';
 
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null;
 // MODE=write runs the operations that change data, with made-up IDs only: Ozon must refuse them with
@@ -30,7 +38,9 @@ const COVERED = new Set([
 	'/v1/pricing-strategy/create',
 	'/v1/returns/settings/utilization/update',
 	'/v1/posting/global/etgb',
-	...['voucher', 'discount-with-condition', 'discount', 'installment', 'multi-level-discount'].map((k) => `/v1/seller-actions/create/${k}`),
+	...['voucher', 'discount-with-condition', 'discount', 'installment', 'multi-level-discount'].map(
+		(k) => `/v1/seller-actions/create/${k}`,
+	),
 	// Not run: a polygon can be deleted only through a warehouse delivery method, which a seller of digital
 	// goods cannot have; a giveout barcode reset and a certificate need the owner's consent.
 	'/v1/polygon/create',
@@ -67,7 +77,10 @@ const CREATES = new Set([
 ]);
 const PAUSE_MS = Number(process.env.PAUSE_MS ?? 400);
 const NODES = ['ozonSeller', 'ozonOrders', 'ozonSupply', 'ozonFinance'];
-const catalog = (node) => JSON.parse(readFileSync(new URL(`../nodes/shared/catalog/${node}.json`, import.meta.url), 'utf8'));
+const catalog = (node) =>
+	JSON.parse(
+		readFileSync(new URL(`../nodes/shared/catalog/${node}.json`, import.meta.url), 'utf8'),
+	);
 
 const key = ozonKeyFrom('OZON_KEY_FILE');
 await login();
@@ -86,7 +99,11 @@ function record(name, verdict, detail) {
 		await sleep(3000);
 		result = await testCredential(cred, key);
 	}
-	record('credential test (/v1/roles)', result?.status === 'OK' ? 'PASS' : 'FAIL', JSON.stringify(result).slice(0, 200));
+	record(
+		'credential test (/v1/roles)',
+		result?.status === 'OK' ? 'PASS' : 'FAIL',
+		JSON.stringify(result).slice(0, 200),
+	);
 }
 
 /** A Code node that outputs a small PDF in the binary field "data", for operations that upload a file. */
@@ -112,7 +129,11 @@ async function ozon(path, body = {}, method = 'POST') {
 	for (let attempt = 0; attempt < 3; attempt++) {
 		const res = await fetch(`https://api-seller.ozon.ru${path}`, {
 			method,
-			headers: { 'Client-Id': key.clientId, 'Api-Key': key.apiKey, 'Content-Type': 'application/json' },
+			headers: {
+				'Client-Id': key.clientId,
+				'Api-Key': key.apiKey,
+				'Content-Type': 'application/json',
+			},
 			body: method === 'GET' ? undefined : JSON.stringify(body),
 		});
 		if (res.status === 429) {
@@ -127,7 +148,8 @@ async function ozon(path, body = {}, method = 'POST') {
 
 const ctx = {};
 const put = (name, value) => {
-	if (value !== undefined && value !== null && value !== '' && ctx[name] === undefined) ctx[name] = value;
+	if (value !== undefined && value !== null && value !== '' && ctx[name] === undefined)
+		ctx[name] = value;
 };
 {
 	const products = await ozon('/v3/product/list', { filter: { visibility: 'ALL' }, limit: 5 });
@@ -152,7 +174,10 @@ const put = (name, value) => {
 	};
 	walk(tree?.result);
 	for (const leaf of leaves.slice(0, 15)) {
-		const attrs = await ozon('/v1/description-category/attribute', { ...leaf, language: 'DEFAULT' });
+		const attrs = await ozon('/v1/description-category/attribute', {
+			...leaf,
+			language: 'DEFAULT',
+		});
 		const attr = attrs?.result?.find((a) => a.dictionary_id > 0);
 		if (attr) {
 			Object.assign(ctx, leaf, { attribute_id: attr.id });
@@ -164,10 +189,15 @@ const put = (name, value) => {
 	const cluster = clusters?.clusters?.[0];
 	put('cluster_id', cluster?.id);
 	put('macrolocal_cluster_id', cluster?.macrolocal_cluster_id ?? cluster?.id);
-	const ozonWarehouses = await ozon('/v1/warehouse/ozon/list', { warehouse_types: ['FULL_FILLMENT'] });
+	const ozonWarehouses = await ozon('/v1/warehouse/ozon/list', {
+		warehouse_types: ['FULL_FILLMENT'],
+	});
 	put('ozon_warehouse_id', ozonWarehouses?.warehouses?.[0]?.warehouse_id);
 	const warehouses = await ozon('/v2/warehouse/list', {});
-	put('warehouse_id', warehouses?.warehouses?.[0]?.warehouse_id ?? warehouses?.result?.[0]?.warehouse_id);
+	put(
+		'warehouse_id',
+		warehouses?.warehouses?.[0]?.warehouse_id ?? warehouses?.result?.[0]?.warehouse_id,
+	);
 	const strategies = await ozon('/v1/pricing-strategy/list', { page: 1, limit: 10 });
 	put('strategy_id', strategies?.strategies?.[0]?.id);
 	const actions = await ozon('/v1/actions', undefined, 'GET');
@@ -259,17 +289,26 @@ const EXTRA = {
 	'/v1/review/comment/list': { review_id: () => idFor('review_id') },
 	'/v1/analytics/data': { dimension: () => ['day'] },
 	...Object.fromEntries(
-		['voucher', 'discount-with-condition', 'discount', 'installment', 'multi-level-discount'].map((kind) => [
-			`/v1/seller-actions/update/${kind}`,
-			{
-				'action_parameters.date_start': () => iso(now + 2 * DAY),
-				'action_parameters.date_end': () => iso(now + 9 * DAY),
-				'action_parameters.title': () => 'Тест',
-				...(kind === 'multi-level-discount'
-					? { 'action_parameters.discount_levels': () => ({ items: [{ orderAmount: 1000, discountValue: 5 }, { orderAmount: 2000, discountValue: 10 }] }) }
-					: {}),
-			},
-		]),
+		['voucher', 'discount-with-condition', 'discount', 'installment', 'multi-level-discount'].map(
+			(kind) => [
+				`/v1/seller-actions/update/${kind}`,
+				{
+					'action_parameters.date_start': () => iso(now + 2 * DAY),
+					'action_parameters.date_end': () => iso(now + 9 * DAY),
+					'action_parameters.title': () => 'Тест',
+					...(kind === 'multi-level-discount'
+						? {
+								'action_parameters.discount_levels': () => ({
+									items: [
+										{ orderAmount: 1000, discountValue: 5 },
+										{ orderAmount: 2000, discountValue: 10 },
+									],
+								}),
+							}
+						: {}),
+				},
+			],
+		),
 	),
 	// writes that need one of several optional fields
 	'/v1/product/certificate/bind': { product_id: () => '100000001' },
@@ -279,48 +318,79 @@ const EXTRA = {
 	'/v1/warehouse/erfbs/update': { name: () => 'Тест' },
 	'/v1/posting/fbs/pick-up-code/verify': { pickup_code: () => '123456' },
 	'/v1/notification/update': { types: () => ['TYPE_NEW_MESSAGE'] },
-	'/v2/product/pictures/import': { color_image: () => 'https://cdn1.ozone.ru/s3/multimedia-1-a/e2e.jpg' },
+	'/v2/product/pictures/import': {
+		color_image: () => 'https://cdn1.ozone.ru/s3/multimedia-1-a/e2e.jpg',
+	},
 	'/v1/question/change-status': { status: () => 'PROCESSED' },
 	'/v1/receipts/upload': { operation_type: () => 'COMMODITY' },
 	'/v1/report/postings/create': { 'filter.delivery_schema': () => 'fbs' },
-	'/v1/product/import/prices': { prices: () => ({ items: [{ offerId: FAKE.offer_id, price: '1000', oldPrice: '1200' }] }) },
+	'/v1/product/import/prices': {
+		prices: () => ({ items: [{ offerId: FAKE.offer_id, price: '1000', oldPrice: '1200' }] }),
+	},
 	'/v2/cargoes/delete': { cargo_ids: () => '100000001' },
 	...Object.fromEntries(
-		['/v1/warehouse/erfbs/aggregator/create', '/v1/warehouse/erfbs/non-integrated/create'].map((path) => [
-			path,
-			{
-				...(path.includes('non-integrated')
-					? { 'delivery_method.return_settings.contact_days': () => 1, 'delivery_method.courier_cutoff': () => 5 }
-					: {}),
-				// Ozon wants five to seven working days.
-				'timetable_warehouse.working_days': () => ({
-					items: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].map((day) => ({ day, from: '10:00', to: '18:00' })),
-				}),
-				'timetable_warehouse.holidays': () => ({ items: [{ day: ymd(now + 30 * DAY), from: '10:00', to: '18:00' }] }),
-				// Ozon wants exactly its 15 weight × price intervals.
-				'delivery_method.delivery_costs': () =>
-					JSON.stringify(
-						[[0, 2000], [2000, 4000], [4000, 7500], [7500, 20000], [20000, 999999999]].flatMap(([minPrice, maxPrice]) =>
-							[[0, 10000], [10000, 30000], [30000, 999999999]].map(([minWeight, maxWeight]) => ({
-								min_weight: minWeight,
-								max_weight: maxWeight,
-								min_order_price: minPrice,
-								max_order_price: maxPrice,
-								seller_payment: 2000,
-							})),
+		['/v1/warehouse/erfbs/aggregator/create', '/v1/warehouse/erfbs/non-integrated/create'].map(
+			(path) => [
+				path,
+				{
+					...(path.includes('non-integrated')
+						? {
+								'delivery_method.return_settings.contact_days': () => 1,
+								'delivery_method.courier_cutoff': () => 5,
+							}
+						: {}),
+					// Ozon wants five to seven working days.
+					'timetable_warehouse.working_days': () => ({
+						items: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'].map((day) => ({
+							day,
+							from: '10:00',
+							to: '18:00',
+						})),
+					}),
+					'timetable_warehouse.holidays': () => ({
+						items: [{ day: ymd(now + 30 * DAY), from: '10:00', to: '18:00' }],
+					}),
+					// Ozon wants exactly its 15 weight × price intervals.
+					'delivery_method.delivery_costs': () =>
+						JSON.stringify(
+							[
+								[0, 2000],
+								[2000, 4000],
+								[4000, 7500],
+								[7500, 20000],
+								[20000, 999999999],
+							].flatMap(([minPrice, maxPrice]) =>
+								[
+									[0, 10000],
+									[10000, 30000],
+									[30000, 999999999],
+								].map(([minWeight, maxWeight]) => ({
+									min_weight: minWeight,
+									max_weight: maxWeight,
+									min_order_price: minPrice,
+									max_order_price: maxPrice,
+									seller_payment: 2000,
+								})),
+							),
 						),
-					),
-				// A return point is a pick-up point: only with delivery to pick-up points.
-				'delivery_method.return_settings.return_point_id': () => OMIT,
-			},
-		]),
+					// A return point is a pick-up point: only with delivery to pick-up points.
+					'delivery_method.return_settings.return_point_id': () => OMIT,
+				},
+			],
+		),
 	),
 	'/v1/carriage/container/create': { cargo_type: () => 'box' },
 	'/v1/actions/products/update': {
-		products: () => JSON.stringify([{ product_id: 100000001, action_price: { amount: '100', currency: 'RUB' }, stock: 1 }]),
+		products: () =>
+			JSON.stringify([
+				{ product_id: 100000001, action_price: { amount: '100', currency: 'RUB' }, stock: 1 },
+			]),
 	},
 	'/v2/actions/auto-add/products/update': {
-		products: () => JSON.stringify([{ id: 100000001, action_price: { amount: '100', currency: 'RUB' }, stock: 1 }]),
+		products: () =>
+			JSON.stringify([
+				{ id: 100000001, action_price: { amount: '100', currency: 'RUB' }, stock: 1 },
+			]),
 	},
 	'/v6/fbs/posting/product/exemplar/set': {
 		products: () =>
@@ -339,22 +409,59 @@ const EXTRA = {
 			]),
 	},
 	'/v5/fbs/posting/product/exemplar/validate': {
-		products: () => JSON.stringify([{ product_id: 100000001, exemplars: [{ marks: [{ mark: '0104600000000000215e2e', mark_type: 'mandatory_mark' }] }] }]),
+		products: () =>
+			JSON.stringify([
+				{
+					product_id: 100000001,
+					exemplars: [{ marks: [{ mark: '0104600000000000215e2e', mark_type: 'mandatory_mark' }] }],
+				},
+			]),
 	},
 	'/v1/cargoes/create': {
-		cargoes: () => JSON.stringify([{ key: 'e2e1', value: { type: 'BOX', items: [{ offer_id: 'e2e-missing-offer', quantity: 1, quant: 1 }] } }]),
+		cargoes: () =>
+			JSON.stringify([
+				{
+					key: 'e2e1',
+					value: { type: 'BOX', items: [{ offer_id: 'e2e-missing-offer', quantity: 1, quant: 1 }] },
+				},
+			]),
 	},
-	'/v1/warehouse/erfbs/non-integrated/delivery-method/update': { 'return_settings.contact_days': () => 1 },
-	'/v1/polygon/time/coordinates/update': { coordinates: () => '[[[37.6173,55.7558],[37.6273,55.7558],[37.6273,55.7658],[37.6173,55.7558]]]' },
+	'/v1/warehouse/erfbs/non-integrated/delivery-method/update': {
+		'return_settings.contact_days': () => 1,
+	},
+	'/v1/polygon/time/coordinates/update': {
+		coordinates: () =>
+			'[[[37.6173,55.7558],[37.6273,55.7558],[37.6273,55.7658],[37.6173,55.7558]]]',
+	},
 	'/v1/posting/digital/codes/upload': {
-		exemplars_by_sku: () => ({ items: [{ sku: 100000001, exemplarQty: 1, notAvailableExemplarQty: 0, exemplarKeys: 'KEY-E2E-1' }] }),
+		exemplars_by_sku: () => ({
+			items: [
+				{ sku: 100000001, exemplarQty: 1, notAvailableExemplarQty: 0, exemplarKeys: 'KEY-E2E-1' },
+			],
+		}),
 	},
-	'/v1/posting/fbs/split': { postings: () => JSON.stringify([{ products: [{ product_id: 100000001, quantity: 1 }] }, { products: [{ product_id: 100000002, quantity: 1 }] }]) },
-	'/v4/posting/fbs/unfulfilled/list': { 'filter.cutoff_from': () => iso(now - 7 * DAY), 'filter.cutoff_to': () => iso(now + 7 * DAY) },
+	'/v1/posting/fbs/split': {
+		postings: () =>
+			JSON.stringify([
+				{ products: [{ product_id: 100000001, quantity: 1 }] },
+				{ products: [{ product_id: 100000002, quantity: 1 }] },
+			]),
+	},
+	'/v4/posting/fbs/unfulfilled/list': {
+		'filter.cutoff_from': () => iso(now - 7 * DAY),
+		'filter.cutoff_to': () => iso(now + 7 * DAY),
+	},
 };
 
 /** Directory IDs (categories, clusters): the same for every seller, safe also when writing. */
-const DIRECTORY = new Set(['description_category_id', 'type_id', 'attribute_id', 'macrolocal_cluster_to_ids', 'cluster_id', 'ratings']);
+const DIRECTORY = new Set([
+	'description_category_id',
+	'type_id',
+	'attribute_id',
+	'macrolocal_cluster_to_ids',
+	'cluster_id',
+	'ratings',
+]);
 
 /**
  * Value by the last key of the body path; ctx (real IDs) wins over FAKE when reading. A write gets only
@@ -398,15 +505,20 @@ function valueFor(field, op) {
 	if (field.type === 'binary') return 'data';
 	if (field.type === 'options') {
 		// A placeholder value ("UNSPECIFIED") is what Ozon refuses as "must not be in list [0]".
-		const real = (field.options ?? []).filter((o) => !/unspecified|unknown|^none$/i.test(String(o.value)));
-		return real.some((o) => o.value === field.default) ? field.default : (real[0]?.value ?? field.default);
+		const real = (field.options ?? []).filter(
+			(o) => !/unspecified|unknown|^none$/i.test(String(o.value)),
+		);
+		return real.some((o) => o.value === field.default)
+			? field.default
+			: (real[0]?.value ?? field.default);
 	}
 	if (field.type === 'multiOptions') return [field.options?.[0]?.value];
 	if (name === 'auto_add_date') return iso(now + DAY);
 	if (field.type === 'dateTime') {
 		if (field.dateOnly) return isEnd ? ymd(now - DAY) : ymd(now - 7 * DAY);
 		// Writes plan something ahead (a drop-off, a timeslot); reads look back.
-		if (WRITE || /interval|timeslot/.test(name)) return isEnd ? iso(now + 7 * DAY) : iso(now + 2 * DAY);
+		if (WRITE || /interval|timeslot/.test(name))
+			return isEnd ? iso(now + 7 * DAY) : iso(now + 2 * DAY);
 		return isEnd ? iso(now) : iso(now - 7 * DAY);
 	}
 	if (name === 'date' && field.type === 'string') return iso(lastMonth.getTime()).slice(0, 7);
@@ -418,7 +530,8 @@ function valueFor(field, op) {
 	if (field.type === 'string' && /(^|_)(from|to)$|^date_(from|to)$/.test(name)) {
 		return isEnd ? ymd(now + 6 * DAY) : ymd(now);
 	}
-	if (/^(limit|count|page_size|limit_by_sku)$/.test(name)) return field.type === 'string' ? '10' : 10;
+	if (/^(limit|count|page_size|limit_by_sku)$/.test(name))
+		return field.type === 'string' ? '10' : 10;
 	if (name === 'latitude') return 55.7558;
 	if (name === 'longitude') return 37.6173;
 	if (name === 'country_code') return 'RU';
@@ -431,17 +544,20 @@ function valueFor(field, op) {
 	if (/(^|_)name$/.test(name)) return 'Тест Тестов';
 	if (name === 'title') return 'Тест';
 	if (name === 'gtin') return FAKE.gtin;
-	if (/(^|_)url$|^images?$|^primary_image$/.test(name)) return 'https://cdn1.ozone.ru/s3/multimedia-1-a/e2e.jpg';
+	if (/(^|_)url$|^images?$|^primary_image$/.test(name))
+		return 'https://cdn1.ozone.ru/s3/multimedia-1-a/e2e.jpg';
 	if (/vehicle_(number|license_plate)|car_number/.test(name)) return 'А000АА77';
 	if (/address$/.test(name)) return 'Москва, ул. Тверская, 1';
 	// The only phone format Ozon's warehouse methods accept.
 	if (/phones?$/.test(name)) return '+7(999)000-00-00';
-	if (/_date$/.test(name)) return field.type === 'dateTime' ? iso(now + 2 * DAY) : ymd(now + 2 * DAY);
+	if (/_date$/.test(name))
+		return field.type === 'dateTime' ? iso(now + 2 * DAY) : ymd(now + 2 * DAY);
 	if (name === 'pickup_code') return '1234';
 	if (name === 'tracking_number') return 'E2E0000001';
 	if (name === 'country_iso_code') return 'RU';
 	if (name === 'cut_in_time') return field.type === 'number' ? 600 : '10:00';
-	if (/^(multi_box_qty|package_units_count|quantity|qty|count)$/.test(name)) return field.type === 'string' ? '1' : 1;
+	if (/^(multi_box_qty|package_units_count|quantity|qty|count)$/.test(name))
+		return field.type === 'string' ? '1' : 1;
 	if (name === 'discount') return field.type === 'string' ? '10' : 10;
 	if (name === 'target') return field.type === 'string' ? '1' : 1;
 	if (name === 'reason') return field.type === 'string' ? 'E2E test' : 1;
@@ -451,14 +567,18 @@ function valueFor(field, op) {
 		const item = {};
 		const children = field.children ?? [];
 		// A write fills every value of the row: Ozon checks more than its documents mark as required.
-		const wanted = WRITE || !children.some((c) => c.itemRequired) ? children : children.filter((c) => c.itemRequired);
+		const wanted =
+			WRITE || !children.some((c) => c.itemRequired)
+				? children
+				: children.filter((c) => c.itemRequired);
 		for (const child of wanted) {
 			const value = valueFor(child, op);
 			if (value !== undefined) item[child.name] = value;
 		}
 		return { items: [item] };
 	}
-	if (field.type === 'json') return JSON.stringify(sample(field.example ?? (field.jsonKind === 'array' ? [] : {})));
+	if (field.type === 'json')
+		return JSON.stringify(sample(field.example ?? (field.jsonKind === 'array' ? [] : {})));
 	const id = idFor(path);
 	if (id === undefined) {
 		// A write fills every other value too: a count of 1, a short text.
@@ -484,13 +604,18 @@ const KNOWN = {
 	'/v2/posting/fbs/package-label': [/INVALID_ARGUMENT/, 'NOTF', 'unknown shipment'],
 	'/v1/report/warehouse/stock': [/Failed to build report/, 'NOTF', 'unknown warehouse'],
 	'/v1/carriage/create': [/no_postings/, 'NODATA', 'no shipments to hand over'],
-	'/v1/warehouse/erfbs/non-integrated/create': [/No polygons contains a warehouse/, 'NODATA', 'needs a delivery polygon around the warehouse'],
+	'/v1/warehouse/erfbs/non-integrated/create': [
+		/No polygons contains a warehouse/,
+		'NODATA',
+		'needs a delivery polygon around the warehouse',
+	],
 };
 
 /** The JSON example of a field with usable values: IDs made up, no zero counts, no empty texts. */
 function sample(value, key = '') {
 	if (Array.isArray(value)) return value.map((v) => sample(v, key));
-	if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sample(v, k)]));
+	if (value && typeof value === 'object')
+		return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sample(v, k)]));
 	if (typeof value === 'number' && value === 0) return /(^|_)id$/.test(key) ? 100000001 : 1;
 	if (typeof value === 'string' && value === '') {
 		if (/(^|_)id$/.test(key)) return FAKE_UUID;
@@ -513,7 +638,9 @@ for (const node of NODES) {
 			? op.custom === 'createReport'
 			: CREATES_MODE
 				? CREATES.has(op.path) && !COVERED.has(op.path)
-				: (!op.custom || (WRITE && op.custom === 'sendFile')) && op.write === WRITE && !(WRITE && CREATES.has(op.path));
+				: (!op.custom || (WRITE && op.custom === 'sendFile')) &&
+					op.write === WRITE &&
+					!(WRITE && CREATES.has(op.path));
 		if (!selected) continue;
 		if (ONLY && !ONLY.test(name)) continue;
 		const params = {};
@@ -530,7 +657,8 @@ for (const node of NODES) {
 			}
 			if (value === OMIT) continue;
 			if (madeUp(field)) fake = true;
-			if (field.group) params[field.group] = { ...(params[field.group] ?? {}), [field.name]: value };
+			if (field.group)
+				params[field.group] = { ...(params[field.group] ?? {}), [field.name]: value };
 			else params[field.name] = value;
 		}
 		if (missing) {
@@ -551,21 +679,29 @@ for (const node of NODES) {
 				: 'PASS'
 			: known && known[0].test(text)
 				? known[1]
-			: /subscription|Premium/i.test(text)
-				? 'PREM'
-				: /role for this method|not allowed|access denied|country|contract not found|by seller is unavailable/i.test(text)
-					? 'ACCT'
-					: NOT_FOUND.test(text)
-						? fake
-							? 'NOTF'
-							: 'NODATA'
-						: 'FAIL';
+				: /subscription|Premium/i.test(text)
+					? 'PREM'
+					: /role for this method|not allowed|access denied|country|contract not found|by seller is unavailable/i.test(
+								text,
+						  )
+						? 'ACCT'
+						: NOT_FOUND.test(text)
+							? fake
+								? 'NOTF'
+								: 'NODATA'
+							: 'FAIL';
 		record(
 			name,
 			verdict,
 			res?.error
 				? `${fake ? '[made-up ID] ' : ''}${known && known[0].test(text) ? `(${known[2]}) ` : ''}${text.slice(0, 300)}`
-				: `${res.items.length} item(s) ${res.items[0]?.binary ? `binary ${Object.values(res.items[0].binary).map((b) => `${b.fileName} ${b.fileSize ?? ''}`).join(', ')} ` : ''}${JSON.stringify(res.items[0]?.json ?? {}).slice(0, 160)}`,
+				: `${res.items.length} item(s) ${
+						res.items[0]?.binary
+							? `binary ${Object.values(res.items[0].binary)
+									.map((b) => `${b.fileName} ${b.fileSize ?? ''}`)
+									.join(', ')} `
+							: ''
+					}${JSON.stringify(res.items[0]?.json ?? {}).slice(0, 160)}`,
 		);
 		await sleep(PAUSE_MS);
 	}

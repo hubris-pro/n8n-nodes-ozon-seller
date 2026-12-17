@@ -77,7 +77,9 @@ export async function runOperation(
 			const file = await inputFile(ctx, itemIndex, field);
 			if (file) setPath(body, field.path, file.buffer.toString('base64'));
 			else if (field.required) {
-				throw new NodeOperationError(ctx.getNode(), `"${field.displayName}" is required.`, { itemIndex });
+				throw new NodeOperationError(ctx.getNode(), `"${field.displayName}" is required.`, {
+					itemIndex,
+				});
 			}
 		}
 	}

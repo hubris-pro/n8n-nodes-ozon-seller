@@ -113,7 +113,8 @@ export function apiError(
 }
 
 function fallbackDescription(statusCode: number): string {
-	if (statusCode === 400) return 'Ozon rejected the request: correct the field the message names and run again.';
+	if (statusCode === 400)
+		return 'Ozon rejected the request: correct the field the message names and run again.';
 	return `Ozon answered with HTTP ${statusCode}.`;
 }
 
@@ -194,7 +195,11 @@ export async function ozonRequest<T = unknown>(
 		const status = response.statusCode;
 		if (status === 429) {
 			const wait = retryAfterSeconds(response.headers) ?? 1;
-			if (retry && wait <= MAX_RATE_LIMIT_WAIT_S && rateLimitRetries < RATE_LIMIT_BACKOFF_S.length) {
+			if (
+				retry &&
+				wait <= MAX_RATE_LIMIT_WAIT_S &&
+				rateLimitRetries < RATE_LIMIT_BACKOFF_S.length
+			) {
 				// Ozon asks for 1 s even when the method's own limit needs longer.
 				const backoff = RATE_LIMIT_BACKOFF_S[rateLimitRetries];
 				rateLimitRetries++;
