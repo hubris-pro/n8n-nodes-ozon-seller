@@ -99,13 +99,13 @@ describe('ozonRequest rate limit', () => {
 		expect(sleep).not.toHaveBeenCalled();
 	});
 
-	it('gives up after five retries, backing off 1, 2, 4, 8 and 10 s', async () => {
+	it('gives up after six retries, backing off 1, 2, 4, 8, 15 and 30 s', async () => {
 		const { ctx, calls } = scripted({ statusCode: 429, headers: { 'Retry-After': '1' }, body: {} });
 
 		const error = await fail(ozonRequest(ctx, { path: '/v1/x' }));
 
-		expect(calls).toHaveLength(6);
-		expect(vi.mocked(sleep).mock.calls.map((c) => c[0])).toEqual([1000, 2000, 4000, 8000, 10000]);
+		expect(calls).toHaveLength(7);
+		expect(vi.mocked(sleep).mock.calls.map((c) => c[0])).toEqual([1000, 2000, 4000, 8000, 15000, 30000]);
 		expect(error.message).toContain('rate limit');
 	});
 

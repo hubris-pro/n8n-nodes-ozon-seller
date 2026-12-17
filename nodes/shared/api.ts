@@ -26,7 +26,8 @@ const REQUEST_TIMEOUT_MS = 120_000;
 /** Retries on 429 when Ozon asks to wait at most this long. */
 export const MAX_RATE_LIMIT_WAIT_S = 10;
 /** Ozon's per-method limits are often lower than 50 per second: a few patient retries are needed. */
-export const MAX_RATE_LIMIT_RETRIES = 5;
+/** Pauses before the retries of a 429: about a minute in all, since some limits count per minute. */
+export const RATE_LIMIT_BACKOFF_S = [1, 2, 4, 8, 15, 30];
 /** Pauses before the retries of a request that only reads and failed with 5xx. */
 export const SERVER_ERROR_DELAYS_MS = [1000, 3000];
 
@@ -176,8 +177,8 @@ const isCircleOpen = (body: unknown) =>
 
 /**
  * Call an Ozon Seller API method:
- * - 429: waits and repeats (up to 5 times, backing off 1–8 s) when Ozon asks for at most 10 s, otherwise
- *   fails at once;
+ * - 429: waits and repeats (6 times, backing off 1–30 s, about a minute in all) when Ozon asks for at
+ *   most 10 s, otherwise fails at once;
  * - 5xx and "Circle is open": repeated twice (after 1 and 3 s) for requests that only read;
  * - other errors: a NodeApiError with Ozon's text and advice on what to do.
  */
@@ -193,9 +194,9 @@ export async function ozonRequest<T = unknown>(
 		const status = response.statusCode;
 		if (status === 429) {
 			const wait = retryAfterSeconds(response.headers) ?? 1;
-			if (retry && wait <= MAX_RATE_LIMIT_WAIT_S && rateLimitRetries < MAX_RATE_LIMIT_RETRIES) {
-				// Ozon asks for 1 s even when the method's own limit needs longer: back off 1, 2, 4, 8 s.
-				const backoff = Math.min(2 ** rateLimitRetries, MAX_RATE_LIMIT_WAIT_S);
+			if (retry && wait <= MAX_RATE_LIMIT_WAIT_S && rateLimitRetries < RATE_LIMIT_BACKOFF_S.length) {
+				// Ozon asks for 1 s even when the method's own limit needs longer.
+				const backoff = RATE_LIMIT_BACKOFF_S[rateLimitRetries];
 				rateLimitRetries++;
 				await sleep(Math.max(wait, backoff) * 1000);
 				continue;
