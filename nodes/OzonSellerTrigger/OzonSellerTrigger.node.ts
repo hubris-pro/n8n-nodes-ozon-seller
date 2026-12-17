@@ -6,7 +6,7 @@ import type {
 	IWebhookFunctions,
 	IWebhookResponseData,
 } from 'n8n-workflow';
-import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 import { version as APP_VERSION } from '../../package.json';
 import { ozonBody } from '../shared/api';
 import { isOzonAddress, requestAddress } from './lib/ip';
@@ -107,6 +107,10 @@ interface Endpoint {
 	id: number;
 	url: string;
 	types: string[];
+	/** False when the seller, Ozon (unavailable URL) or Ozon staff switched the URL off. */
+	enabled?: boolean;
+	disableReason?: string;
+	reasonDetails?: string;
 }
 
 interface PushType {
@@ -133,7 +137,14 @@ export async function listEndpoints(ctx: IHookFunctions): Promise<Endpoint[]> {
 		});
 		const urls = (answer.urls as IDataObject[] | undefined) ?? [];
 		for (const u of urls) {
-			endpoints.push({ id: Number(u.id), url: String(u.url ?? ''), types: typesOf(u.types) });
+			endpoints.push({
+				id: Number(u.id),
+				url: String(u.url ?? ''),
+				types: typesOf(u.types),
+				enabled: u.enable !== false,
+				disableReason: u.disable_reason ? String(u.disable_reason) : undefined,
+				reasonDetails: u.reason_details ? String(u.reason_details) : undefined,
+			});
 		}
 		if (urls.length < 100) break;
 	}
@@ -154,6 +165,13 @@ export async function typeOwners(ctx: IHookFunctions): Promise<Map<string, Endpo
 		}
 	}
 	return owners;
+}
+
+/** The other webhook URL of the same trigger: n8n serves tests at /webhook-test/, production at /webhook/. */
+export function siblingUrl(url: string): string {
+	return url.includes('/webhook-test/')
+		? url.replace('/webhook-test/', '/webhook/')
+		: url.replace('/webhook/', '/webhook-test/');
 }
 
 /** Types of `wanted` that another URL receives now, with that URL. */
@@ -194,7 +212,7 @@ export class OzonSellerTrigger implements INodeType {
 		properties: [
 			{
 				displayName:
-					'Ozon sends each notification type to one URL only. If a type already goes to another service (for example a CRM), activating this trigger fails unless "Take Over Events" is on.',
+					'Ozon sends each notification type to one URL only. If a type already goes to another service (for example a CRM), activating this trigger fails unless "Take Over Events" is on. Events taken over are not given back when the trigger is switched off.',
 				name: 'ownershipNotice',
 				type: 'notice',
 				default: '',
@@ -244,6 +262,8 @@ export class OzonSellerTrigger implements INodeType {
 				const own = (await listEndpoints(this)).find((e) => e.url === url);
 				if (!own) return false;
 				this.getWorkflowStaticData('node').endpointId = own.id;
+				// A URL Ozon switched off (n8n was unreachable, for example) must be set up again.
+				if (own.enabled === false) return false;
 				return JSON.stringify([...own.types].sort()) === JSON.stringify(wanted);
 			},
 
@@ -255,6 +275,18 @@ export class OzonSellerTrigger implements INodeType {
 					throw new NodeOperationError(this.getNode(), 'Choose at least one event');
 				}
 				const taken = conflicts(wanted, await typeOwners(this), url);
+				const ownOther = taken.filter((c) => c.endpoint.url === siblingUrl(url));
+				if (ownOther.length) {
+					// Never move events away from this workflow's own production URL for a test run.
+					throw new NodeOperationError(
+						this.getNode(),
+						'This workflow is active and already receives these events',
+						{
+							description:
+								'Ozon sends each event to one URL, and the production URL of this workflow has them now. Deactivate the workflow to listen for test events, or test with other events.',
+						},
+					);
+				}
 				if (taken.length && options.takeOver !== true) {
 					throw new NodeOperationError(this.getNode(), 'Some events already go to another URL', {
 						description: `${taken
@@ -265,10 +297,29 @@ export class OzonSellerTrigger implements INodeType {
 					});
 				}
 				const endpoints = await listEndpoints(this);
+				const own = endpoints.find((e) => e.url === url);
+				if (own?.enabled === false && own.disableReason === 'ADMIN') {
+					throw new NodeOperationError(
+						this.getNode(),
+						'Ozon staff switched off notifications to this URL',
+						{
+							description:
+								`${own.reasonDetails ?? ''}\nContact Ozon seller support to switch it on again.`.trim(),
+						},
+					);
+				}
+
+				// Take the events from other URLs first: Ozon may refuse an event another URL still has.
+				const touched: Endpoint[] = [];
 				for (const { type, endpoint } of taken) {
 					const other = endpoints.find((e) => e.id === endpoint.id);
 					if (!other) continue;
+					if (!touched.includes(other))
+						touched.push({ ...other, types: [...other.types] } as Endpoint);
 					other.types = other.types.filter((t) => t !== type);
+				}
+				for (const before of touched) {
+					const other = endpoints.find((e) => e.id === before.id) as Endpoint;
 					// A URL left without events is switched off instead of being sent an empty list.
 					await ozonBody(this, {
 						path: other.types.length ? '/v1/notification/update' : '/v1/notification/enable',
@@ -278,22 +329,57 @@ export class OzonSellerTrigger implements INodeType {
 						write: true,
 					});
 				}
-				const own = endpoints.find((e) => e.url === url);
-				if (own) {
-					await ozonBody(this, {
-						path: '/v1/notification/update',
-						body: { id: own.id, url, types: wanted },
-						write: true,
-					});
-					this.getWorkflowStaticData('node').endpointId = own.id;
-				} else {
-					await ozonBody(this, {
-						path: '/v1/notification/set',
-						body: { url, types: wanted },
-						write: true,
-					});
-					const created = (await listEndpoints(this)).find((e) => e.url === url);
-					if (created) this.getWorkflowStaticData('node').endpointId = created.id;
+
+				let failure: Error | undefined;
+				try {
+					if (own) {
+						await ozonBody(this, {
+							path: '/v1/notification/update',
+							body: { id: own.id, url, types: wanted },
+							write: true,
+						});
+						if (own.enabled === false) {
+							await ozonBody(this, {
+								path: '/v1/notification/enable',
+								body: { id: own.id, enabled: true },
+								write: true,
+							});
+						}
+						this.getWorkflowStaticData('node').endpointId = own.id;
+					} else {
+						await ozonBody(this, {
+							path: '/v1/notification/set',
+							body: { url, types: wanted },
+							write: true,
+						});
+						const created = (await listEndpoints(this)).find((e) => e.url === url);
+						if (created) this.getWorkflowStaticData('node').endpointId = created.id;
+					}
+				} catch (error) {
+					failure = error as Error;
+				}
+				if (failure) {
+					// Give the other URLs their events back, so a failed activation takes nothing away.
+					for (const before of touched) {
+						await ozonBody(this, {
+							path: '/v1/notification/update',
+							body: { id: before.id, url: before.url, types: before.types },
+							write: true,
+						}).catch(() => undefined);
+						if (
+							before.enabled !== false &&
+							!(endpoints.find((e) => e.id === before.id) as Endpoint).types.length
+						) {
+							await ozonBody(this, {
+								path: '/v1/notification/enable',
+								body: { id: before.id, enabled: true },
+								write: true,
+							}).catch(() => undefined);
+						}
+					}
+					throw failure instanceof NodeApiError
+						? failure
+						: new NodeOperationError(this.getNode(), failure);
 				}
 				return true;
 			},

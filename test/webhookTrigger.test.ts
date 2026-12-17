@@ -2,7 +2,7 @@ import type { IDataObject } from 'n8n-workflow';
 import { describe, expect, it, vi } from 'vitest';
 import { version } from '../package.json';
 import { isOzonAddress } from '../nodes/OzonSellerTrigger/lib/ip';
-import { OzonSellerTrigger } from '../nodes/OzonSellerTrigger/OzonSellerTrigger.node';
+import { OzonSellerTrigger, siblingUrl } from '../nodes/OzonSellerTrigger/OzonSellerTrigger.node';
 import { callsTo, fakeContext, ok, routes, type Call } from './helpers';
 
 vi.mock('n8n-workflow', async (orig) => ({
@@ -40,10 +40,19 @@ describe('isOzonAddress', () => {
 });
 
 interface Server {
-	/** URLs registered at Ozon: id, url, types. */
-	urls: Array<{ id: number; url: string; types: string[] }>;
+	/** URLs registered at Ozon: id, url, types and the state fields of /v1/notification/list. */
+	urls: Array<{
+		id: number;
+		url: string;
+		types: string[];
+		enable?: boolean;
+		disable_reason?: string;
+		reason_details?: string;
+	}>;
 	/** Which URL gets each type now. */
 	owners?: Record<string, { id: number; url: string }>;
+	/** `/v1/notification/set` answers 500. */
+	failSet?: boolean;
 }
 
 function ozon(server: Server) {
@@ -57,6 +66,7 @@ function ozon(server: Server) {
 				})),
 			}),
 		'POST /v1/notification/set': (call: Call) => {
+			if (server.failSet) return { statusCode: 500, body: { message: 'set failed' } };
 			const body = call.body as { url: string; types: string[] };
 			server.urls.push({ id: 100 + server.urls.length, url: body.url, types: body.types });
 			return ok({ result: true });
@@ -67,8 +77,12 @@ function ozon(server: Server) {
 	});
 }
 
-const hook = (server: Server, params: IDataObject, staticData: IDataObject = {}) =>
-	fakeContext(params, ozon(server), { webhookUrl: OWN, staticData });
+const hook = (
+	server: Server,
+	params: IDataObject,
+	staticData: IDataObject = {},
+	webhookUrl = OWN,
+) => fakeContext(params, ozon(server), { webhookUrl, staticData });
 
 describe('checkExists', () => {
 	it('is true when its URL exists with exactly the chosen types, and remembers the id', async () => {
@@ -231,6 +245,193 @@ describe('create', () => {
 		expect(callsTo(made.calls, '/v1/notification/set')).toHaveLength(1);
 		expect(helpers.httpRequestWithAuthentication).not.toHaveBeenCalled();
 		void ctx;
+	});
+});
+
+describe('disabled URLs', () => {
+	it('checkExists is false when its own URL is disabled, even with the right types', async () => {
+		const { ctx } = hook(
+			{ urls: [{ id: 7, url: OWN, types: ['TYPE_NEW_MESSAGE'], enable: false }] },
+			{ events: ['TYPE_NEW_MESSAGE'] },
+		);
+
+		expect(await hooks.checkExists.call(ctx)).toBe(false);
+	});
+
+	it('create updates a disabled own URL and then switches it on', async () => {
+		const { ctx, calls } = hook(
+			{
+				urls: [
+					{
+						id: 7,
+						url: OWN,
+						types: ['TYPE_NEW_MESSAGE'],
+						enable: false,
+						disable_reason: 'UNAVAILABLE',
+					},
+				],
+			},
+			{ events: ['TYPE_NEW_MESSAGE'], options: {} },
+		);
+
+		await hooks.create.call(ctx);
+
+		const order = calls.map((c) => c.path).filter((p) => /update|enable/.test(p));
+		expect(order).toEqual(['/v1/notification/update', '/v1/notification/enable']);
+		expect(callsTo(calls, '/v1/notification/enable')[0].body).toEqual({ id: 7, enabled: true });
+	});
+
+	it('does not call enable for a URL that is already on', async () => {
+		const { ctx, calls } = hook(
+			{ urls: [{ id: 7, url: OWN, types: ['TYPE_ORDER_NEW'], enable: true }] },
+			{ events: ['TYPE_NEW_MESSAGE'], options: {} },
+		);
+
+		await hooks.create.call(ctx);
+
+		expect(callsTo(calls, '/v1/notification/enable')).toHaveLength(0);
+	});
+
+	it('refuses to switch on a URL Ozon staff disabled (reason ADMIN) and shows the details', async () => {
+		const { ctx, calls } = hook(
+			{
+				urls: [
+					{
+						id: 7,
+						url: OWN,
+						types: [],
+						enable: false,
+						disable_reason: 'ADMIN',
+						reason_details: 'Blocked for abuse',
+					},
+				],
+			},
+			{ events: ['TYPE_NEW_MESSAGE'], options: {} },
+		);
+
+		await expect(hooks.create.call(ctx)).rejects.toMatchObject({
+			message: 'Ozon staff switched off notifications to this URL',
+			description: expect.stringContaining('Blocked for abuse'),
+		});
+		expect(callsTo(calls, '/v1/notification/update')).toHaveLength(0);
+	});
+});
+
+describe('test and production URLs of the same trigger', () => {
+	const TEST_URL = 'https://n8n.example.com/webhook-test/abc/webhook';
+	const server = (): Server => ({
+		urls: [{ id: 1, url: OWN, types: ['TYPE_NEW_MESSAGE'] }],
+		owners: { TYPE_NEW_MESSAGE: { id: 1, url: OWN } },
+	});
+
+	it.each([false, true])(
+		'refuses to take events from the sibling URL (takeOver %s)',
+		async (takeOver) => {
+			const { ctx, calls } = hook(
+				server(),
+				{ events: ['TYPE_NEW_MESSAGE'], options: { takeOver } },
+				{},
+				TEST_URL,
+			);
+
+			await expect(hooks.create.call(ctx)).rejects.toThrow(
+				'This workflow is active and already receives these events',
+			);
+			expect(callsTo(calls, '/v1/notification/update')).toHaveLength(0);
+			expect(callsTo(calls, '/v1/notification/enable')).toHaveLength(0);
+			expect(callsTo(calls, '/v1/notification/set')).toHaveLength(0);
+		},
+	);
+
+	it('siblingUrl maps each URL to the other one', () => {
+		expect(siblingUrl(OWN)).toBe(TEST_URL);
+		expect(siblingUrl(TEST_URL)).toBe(OWN);
+	});
+});
+
+describe('take over with a failing activation', () => {
+	const failing = (urls: Server['urls'], owners: Server['owners']) =>
+		hook(
+			{ urls, owners, failSet: true },
+			{ events: ['TYPE_NEW_MESSAGE'], options: { takeOver: true } },
+		);
+
+	it('strips the other URLs before setting its own', async () => {
+		const { ctx, calls } = hook(
+			{
+				urls: [{ id: 1, url: OTHER, types: ['TYPE_NEW_MESSAGE', 'TYPE_ORDER_NEW'] }],
+				owners: { TYPE_NEW_MESSAGE: { id: 1, url: OTHER } },
+			},
+			{ events: ['TYPE_NEW_MESSAGE'], options: { takeOver: true } },
+		);
+
+		await hooks.create.call(ctx);
+
+		const order = calls.map((c) => c.path).filter((p) => /update|enable|set$/.test(p));
+		expect(order).toEqual(['/v1/notification/update', '/v1/notification/set']);
+	});
+
+	it('gives the other URL its original types back and throws the original API error', async () => {
+		const { ctx, calls } = failing(
+			[{ id: 1, url: OTHER, types: ['TYPE_NEW_MESSAGE', 'TYPE_ORDER_NEW'] }],
+			{ TYPE_NEW_MESSAGE: { id: 1, url: OTHER } },
+		);
+
+		await expect(hooks.create.call(ctx)).rejects.toMatchObject({
+			name: 'NodeApiError',
+			message: 'Ozon (/v1/notification/set): set failed',
+		});
+
+		const updates = callsTo(calls, '/v1/notification/update');
+		expect(updates.map((c) => c.body)).toEqual([
+			{ id: 1, url: OTHER, types: ['TYPE_ORDER_NEW'] },
+			{ id: 1, url: OTHER, types: ['TYPE_NEW_MESSAGE', 'TYPE_ORDER_NEW'] },
+		]);
+		expect(callsTo(calls, '/v1/notification/enable')).toHaveLength(0);
+	});
+
+	it('switches the other URL on again when it was switched off for lack of events', async () => {
+		const { ctx, calls } = failing([{ id: 1, url: OTHER, types: ['TYPE_NEW_MESSAGE'] }], {
+			TYPE_NEW_MESSAGE: { id: 1, url: OTHER },
+		});
+
+		await expect(hooks.create.call(ctx)).rejects.toMatchObject({ name: 'NodeApiError' });
+
+		expect(callsTo(calls, '/v1/notification/enable').map((c) => c.body)).toEqual([
+			{ id: 1, enabled: false },
+			{ id: 1, enabled: true },
+		]);
+		expect(callsTo(calls, '/v1/notification/update').map((c) => c.body)).toEqual([
+			{ id: 1, url: OTHER, types: ['TYPE_NEW_MESSAGE'] },
+		]);
+	});
+
+	it('restores every touched URL when events came from several', async () => {
+		const { ctx, calls } = hook(
+			{
+				urls: [
+					{ id: 1, url: OTHER, types: ['TYPE_NEW_MESSAGE', 'TYPE_ORDER_NEW'] },
+					{ id: 2, url: 'https://b.example.com/x', types: ['TYPE_ORDER_NEW'] },
+				],
+				owners: {
+					TYPE_NEW_MESSAGE: { id: 1, url: OTHER },
+					TYPE_ORDER_NEW: { id: 2, url: 'https://b.example.com/x' },
+				},
+				failSet: true,
+			},
+			{ events: ['TYPE_NEW_MESSAGE', 'TYPE_ORDER_NEW'], options: { takeOver: true } },
+		);
+
+		await expect(hooks.create.call(ctx)).rejects.toBeDefined();
+
+		const restored = callsTo(calls, '/v1/notification/update')
+			.map((c) => c.body as { id: number; types: string[] })
+			.filter((b) => b.types.length > 0 && b.id === 1);
+		expect(restored.at(-1)?.types).toEqual(['TYPE_NEW_MESSAGE', 'TYPE_ORDER_NEW']);
+		expect(callsTo(calls, '/v1/notification/enable').at(-1)?.body).toEqual({
+			id: 2,
+			enabled: true,
+		});
 	});
 });
 
