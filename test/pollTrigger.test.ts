@@ -130,10 +130,10 @@ describe('Ozon Seller Poll Trigger', () => {
 		expect(result?.[0].map((i) => i.json.id)).toEqual(['c']);
 	});
 
-	it('throws the "nothing" text in manual mode when the list is empty', async () => {
+	it('returns null in manual mode when the list is empty, without an error', async () => {
 		const { run } = poll({ event: 'newReview' }, () => ok({ reviews: [] }), {}, 'manual');
 
-		await expect(run()).rejects.toThrow('There are no reviews yet, so there is nothing to show');
+		await expect(run()).resolves.toBeNull();
 	});
 
 	it('does not touch the stored state in manual mode', async () => {

@@ -1,5 +1,6 @@
 import type { IDataObject } from 'n8n-workflow';
-import { describe, expect, it, vi } from 'vitest';
+import { sleep } from 'n8n-workflow';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { version } from '../package.json';
 import { isOzonAddress } from '../nodes/OzonSellerTrigger/lib/ip';
 import { OzonSellerTrigger, siblingUrl } from '../nodes/OzonSellerTrigger/OzonSellerTrigger.node';
@@ -9,6 +10,10 @@ vi.mock('n8n-workflow', async (orig) => ({
 	...(await orig<typeof import('n8n-workflow')>()),
 	sleep: vi.fn(async () => {}),
 }));
+
+beforeEach(() => {
+	vi.mocked(sleep).mockClear();
+});
 
 const trigger = new OzonSellerTrigger();
 const hooks = trigger.webhookMethods.default;
@@ -53,11 +58,19 @@ interface Server {
 	owners?: Record<string, { id: number; url: string }>;
 	/** `/v1/notification/set` answers 500. */
 	failSet?: boolean;
+	/** The list shows a newly set URL only after this many more list calls (Ozon's delay). */
+	listLag?: number;
 }
 
 function ozon(server: Server) {
 	return routes({
-		'POST /v1/notification/list': () => ok({ urls: server.urls }),
+		'POST /v1/notification/list': () => {
+			if (server.listLag) {
+				server.listLag--;
+				return ok({ urls: server.urls.filter((u) => u.id < 100) });
+			}
+			return ok({ urls: server.urls });
+		},
 		'POST /v1/notification/push-type/list': () =>
 			ok({
 				types: Object.entries(server.owners ?? {}).map(([type, e]) => ({
@@ -73,7 +86,14 @@ function ozon(server: Server) {
 		},
 		'POST /v1/notification/update': ok({ result: true }),
 		'POST /v1/notification/enable': ok({ result: true }),
-		'POST /v1/notification/delete': ok({ result: true }),
+		'POST /v1/notification/delete': (call: Call) => {
+			const { id } = call.body as { id: number };
+			if (!server.urls.some((u) => u.id === id)) {
+				return { statusCode: 404, body: { code: 5, message: 'endpoint not found' } };
+			}
+			server.urls = server.urls.filter((u) => u.id !== id);
+			return ok({ result: true });
+		},
 	});
 }
 
@@ -137,6 +157,18 @@ describe('create', () => {
 		expect(set[0].body).toEqual({ url: OWN, types: ['TYPE_NEW_MESSAGE'] });
 		expect(callsTo(calls, '/v1/notification/update')).toHaveLength(0);
 		expect(staticData.endpointId).toBe(100);
+	});
+
+	it('waits for Ozon to list a newly set URL before storing its id', async () => {
+		const { ctx, staticData } = hook(
+			{ urls: [], listLag: 3 },
+			{ events: ['TYPE_NEW_MESSAGE'], options: {} },
+		);
+
+		await hooks.create.call(ctx);
+
+		expect(staticData.endpointId).toBe(100);
+		expect(vi.mocked(sleep).mock.calls.map((c) => c[0])).toEqual([1000, 2000]);
 	});
 
 	it('updates its own URL when it already exists', async () => {
@@ -449,12 +481,24 @@ describe('delete', () => {
 		expect(staticData.endpointId).toBeUndefined();
 	});
 
-	it('does nothing when the URL is already gone', async () => {
-		const { ctx, calls } = hook({ urls: [] }, {}, { endpointId: 7 });
+	it('takes "not found" for a URL already gone and forgets the id', async () => {
+		const { ctx, staticData } = hook({ urls: [] }, {}, { endpointId: 7 });
+
+		expect(await hooks.delete.call(ctx)).toBe(true);
+
+		expect(staticData.endpointId).toBeUndefined();
+	});
+
+	it('deletes by the stored id even while the list does not show the URL yet', async () => {
+		const { ctx, calls } = hook(
+			{ urls: [{ id: 101, url: OWN, types: [] }], listLag: 5 },
+			{},
+			{ endpointId: 101 },
+		);
 
 		await hooks.delete.call(ctx);
 
-		expect(callsTo(calls, '/v1/notification/delete')).toHaveLength(0);
+		expect(callsTo(calls, '/v1/notification/delete')[0].body).toEqual({ id: 101 });
 	});
 
 	it('finds the URL by address when no id was stored', async () => {

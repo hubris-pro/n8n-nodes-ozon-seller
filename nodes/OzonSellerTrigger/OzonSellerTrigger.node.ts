@@ -6,7 +6,7 @@ import type {
 	IWebhookFunctions,
 	IWebhookResponseData,
 } from 'n8n-workflow';
-import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError, sleep } from 'n8n-workflow';
 import { version as APP_VERSION } from '../../package.json';
 import { ozonBody } from '../shared/api';
 import { isOzonAddress, requestAddress } from './lib/ip';
@@ -150,6 +150,25 @@ export async function listEndpoints(ctx: IHookFunctions): Promise<Endpoint[]> {
 	}
 	return endpoints;
 }
+
+/** Ozon shows a new or deleted URL in its list only after a few seconds. */
+export const LIST_DELAYS_MS = [1000, 2000, 4000, 8000];
+
+/** The endpoint `match` finds once Ozon's list shows it (or still shows it), waiting out the delay. */
+export async function waitForEndpoint(
+	ctx: IHookFunctions,
+	match: (endpoint: Endpoint) => boolean,
+): Promise<Endpoint | undefined> {
+	for (let attempt = 0; ; attempt++) {
+		const found = (await listEndpoints(ctx)).find(match);
+		if (found || attempt >= LIST_DELAYS_MS.length) return found;
+		await sleep(LIST_DELAYS_MS[attempt]);
+	}
+}
+
+const isNotFound = (error: unknown) =>
+	error instanceof NodeApiError &&
+	(error.httpCode === '404' || /not found|не найден/i.test(error.message ?? ''));
 
 /** Which URL each notification type goes to now. */
 export async function typeOwners(ctx: IHookFunctions): Promise<Map<string, Endpoint>> {
@@ -352,7 +371,8 @@ export class OzonSellerTrigger implements INodeType {
 							body: { url, types: wanted },
 							write: true,
 						});
-						const created = (await listEndpoints(this)).find((e) => e.url === url);
+						// Keep the id for the deactivation: the list may not show the URL for a few seconds.
+						const created = await waitForEndpoint(this, (e) => e.url === url);
 						if (created) this.getWorkflowStaticData('node').endpointId = created.id;
 					}
 				} catch (error) {
@@ -388,16 +408,23 @@ export class OzonSellerTrigger implements INodeType {
 				const data = this.getWorkflowStaticData('node');
 				const url = this.getNodeWebhookUrl('default') as string;
 				const stored = data.endpointId as number | undefined;
-				// Delete only what is still there: the user may have removed the URL in the seller account.
-				const own = (await listEndpoints(this)).find(
-					(e) => (stored !== undefined && e.id === stored) || e.url === url,
-				);
-				if (own) {
-					await ozonBody(this, {
-						path: '/v1/notification/delete',
-						body: { id: own.id },
-						write: true,
-					});
+				// Without a stored id, wait for the list: a URL set a moment ago may not be listed yet.
+				const id = stored ?? (await waitForEndpoint(this, (e) => e.url === url))?.id;
+				if (id !== undefined) {
+					try {
+						await ozonBody(this, {
+							path: '/v1/notification/delete',
+							body: { id },
+							write: true,
+						});
+					} catch (error) {
+						// Already gone: the user may have removed the URL in the seller account.
+						if (!isNotFound(error)) {
+							throw error instanceof NodeApiError
+								? error
+								: new NodeOperationError(this.getNode(), error as Error);
+						}
+					}
 				}
 				delete data.endpointId;
 				return true;

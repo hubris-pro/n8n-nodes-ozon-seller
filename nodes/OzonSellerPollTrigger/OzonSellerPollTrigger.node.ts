@@ -37,7 +37,6 @@ interface EventSpec {
 	/** Creation time of an element; `undefined` means "now" (Ozon gives no time for it). */
 	time?: (json: IDataObject) => number | undefined;
 	premium?: string;
-	nothing: string;
 }
 
 const windowStart = (now: number, options: IDataObject) =>
@@ -54,7 +53,6 @@ export const EVENTS: Record<string, EventSpec> = {
 		id: (j) => String(j.id),
 		time: (j) => toMs(j.published_at),
 		premium: 'Review Management or Premium Pro',
-		nothing: 'There are no reviews yet, so there is nothing to show',
 	},
 	newQuestion: {
 		name: 'New Question',
@@ -66,7 +64,6 @@ export const EVENTS: Record<string, EventSpec> = {
 		id: (j) => String(j.id),
 		time: (j) => toMs(j.published_at),
 		premium: 'Premium Plus',
-		nothing: 'There are no questions yet, so there is nothing to show',
 	},
 	newChatMessage: {
 		name: 'New Chat Message',
@@ -76,7 +73,6 @@ export const EVENTS: Record<string, EventSpec> = {
 		body: () => ({ limit: 100, filter: { chat_status: 'OPENED', unread_only: true } }),
 		page: { kind: 'cursor', next: 'cursor', hasNext: 'has_next', newestFirst: false },
 		id: (j) => `${String(getPath(j, 'chat.chat_id'))}:${String(j.last_message_id)}`,
-		nothing: 'No chat has unread messages now, so there is nothing to show',
 	},
 	newFbsShipment: {
 		name: 'New FBS Shipment',
@@ -91,7 +87,6 @@ export const EVENTS: Record<string, EventSpec> = {
 		}),
 		id: (j) => String(j.posting_number),
 		time: (j) => toMs(j.in_process_at),
-		nothing: 'There are no FBS shipments in the chosen period, so there is nothing to show',
 	},
 	newFboShipment: {
 		name: 'New FBO Shipment',
@@ -106,7 +101,6 @@ export const EVENTS: Record<string, EventSpec> = {
 		}),
 		id: (j) => String(j.posting_number),
 		time: (j) => toMs(j.created_at),
-		nothing: 'There are no FBO shipments in the chosen period, so there is nothing to show',
 	},
 	newReturn: {
 		name: 'New Return',
@@ -125,7 +119,6 @@ export const EVENTS: Record<string, EventSpec> = {
 		}),
 		id: (j) => String(j.id),
 		time: (j) => toMs(getPath(j, 'logistic.return_date')),
-		nothing: 'There are no returns in the chosen period, so there is nothing to show',
 	},
 	newCancellationRequest: {
 		name: 'New rFBS Cancellation Request',
@@ -135,7 +128,6 @@ export const EVENTS: Record<string, EventSpec> = {
 		body: () => ({ limit: 500, filters: { state: 'ON_APPROVAL' } }),
 		page: { kind: 'lastId', next: 'last_id', newestFirst: false },
 		id: (j) => String(j.cancellation_id),
-		nothing: 'No cancellation request waits for a decision now, so there is nothing to show',
 	},
 	newDiscountRequest: {
 		name: 'New Discount Request',
@@ -146,7 +138,6 @@ export const EVENTS: Record<string, EventSpec> = {
 		page: { kind: 'lastId', lastIdFrom: 'id', newestFirst: false },
 		id: (j) => String(j.id),
 		time: (j) => toMs(j.created_at),
-		nothing: 'There are no new discount requests, so there is nothing to show',
 	},
 };
 
@@ -254,7 +245,8 @@ export class OzonSellerPollTrigger implements INodeType {
 		}
 
 		if (manual) {
-			if (found.length === 0) throw new NodeOperationError(this.getNode(), spec.nothing);
+			// Nothing yet is not an error: n8n shows "No output data" for a trigger that returns null.
+			if (found.length === 0) return null;
 			const latest = found.reduce((a, b) => (b.t >= a.t ? b : a));
 			return [[{ json: latest.json }]];
 		}
