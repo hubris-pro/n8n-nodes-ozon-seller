@@ -99,12 +99,13 @@ describe('ozonRequest rate limit', () => {
 		expect(sleep).not.toHaveBeenCalled();
 	});
 
-	it('gives up after two retries', async () => {
+	it('gives up after five retries, backing off 1, 2, 4, 8 and 10 s', async () => {
 		const { ctx, calls } = scripted({ statusCode: 429, headers: { 'Retry-After': '1' }, body: {} });
 
 		const error = await fail(ozonRequest(ctx, { path: '/v1/x' }));
 
-		expect(calls).toHaveLength(3);
+		expect(calls).toHaveLength(6);
+		expect(vi.mocked(sleep).mock.calls.map((c) => c[0])).toEqual([1000, 2000, 4000, 8000, 10000]);
 		expect(error.message).toContain('rate limit');
 	});
 
@@ -271,6 +272,18 @@ describe('ozonRequest error texts', () => {
 		expect(error.description).toContain('items.0.sku: must be positive (E1)');
 	});
 
+	it('does not repeat the message as the description of a validation error', async () => {
+		const error = await failing(400, {
+			code: 3,
+			message: 'Filter: value is required',
+			details: [{ typeUrl: 'x', value: 'Filter: value is required' }],
+		});
+
+		expect(error.description).toBe(
+			'Ozon rejected the request: correct the field the message names and run again.',
+		);
+	});
+
 	it('wraps a transport failure into a NodeApiError', async () => {
 		const { ctx } = fakeContext({}, () => {
 			throw new Error('ECONNRESET');
@@ -296,6 +309,16 @@ describe('describeOzonError', () => {
 
 		expect(info.message).toBe('first');
 		expect(info.details).toEqual(['second']);
+	});
+
+	it('drops details that repeat the message', () => {
+		const info = describeOzonError({
+			code: 3,
+			message: 'Filter: value is required',
+			details: [{ typeUrl: 'x', value: 'Filter: value is required' }],
+		});
+
+		expect(info.details).toEqual([]);
 	});
 
 	it('uses a plain text body as the message', () => {

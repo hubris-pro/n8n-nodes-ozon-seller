@@ -25,7 +25,8 @@ const REQUEST_TIMEOUT_MS = 120_000;
 
 /** Retries on 429 when Ozon asks to wait at most this long. */
 export const MAX_RATE_LIMIT_WAIT_S = 10;
-export const MAX_RATE_LIMIT_RETRIES = 2;
+/** Ozon's per-method limits are often lower than 50 per second: a few patient retries are needed. */
+export const MAX_RATE_LIMIT_RETRIES = 5;
 /** Pauses before the retries of a request that only reads and failed with 5xx. */
 export const SERVER_ERROR_DELAYS_MS = [1000, 3000];
 
@@ -103,10 +104,16 @@ export function apiError(
 		.join('\n');
 	return new NodeApiError(ctx.getNode(), toJson(body), {
 		message,
-		description: description || undefined,
+		// Without a description n8n repeats Ozon's message under the title.
+		description: description || fallbackDescription(statusCode),
 		httpCode: String(statusCode),
 		itemIndex: request.itemIndex,
 	});
+}
+
+function fallbackDescription(statusCode: number): string {
+	if (statusCode === 400) return 'Ozon rejected the request: correct the field the message names and run again.';
+	return `Ozon answered with HTTP ${statusCode}.`;
 }
 
 function rateLimitError(
@@ -169,7 +176,8 @@ const isCircleOpen = (body: unknown) =>
 
 /**
  * Call an Ozon Seller API method:
- * - 429: waits and repeats when Ozon asks for at most 10 s (twice at most), otherwise fails at once;
+ * - 429: waits and repeats (up to 5 times, backing off 1–8 s) when Ozon asks for at most 10 s, otherwise
+ *   fails at once;
  * - 5xx and "Circle is open": repeated twice (after 1 and 3 s) for requests that only read;
  * - other errors: a NodeApiError with Ozon's text and advice on what to do.
  */
@@ -186,8 +194,10 @@ export async function ozonRequest<T = unknown>(
 		if (status === 429) {
 			const wait = retryAfterSeconds(response.headers) ?? 1;
 			if (retry && wait <= MAX_RATE_LIMIT_WAIT_S && rateLimitRetries < MAX_RATE_LIMIT_RETRIES) {
+				// Ozon asks for 1 s even when the method's own limit needs longer: back off 1, 2, 4, 8 s.
+				const backoff = Math.min(2 ** rateLimitRetries, MAX_RATE_LIMIT_WAIT_S);
 				rateLimitRetries++;
-				await sleep(Math.max(wait, 1) * 1000);
+				await sleep(Math.max(wait, backoff) * 1000);
 				continue;
 			}
 			throw rateLimitError(ctx, request, response);

@@ -57,9 +57,11 @@ export function describeOzonError(rawBody: unknown): OzonErrorInfo {
 		.map(detailLine)
 		.filter((line): line is string => !!line && line !== '{}');
 	const message = text(body.message) ?? text(body.error) ?? details.shift();
+	// Ozon often repeats the message as the only detail.
+	const extra = details.filter((line) => line !== message);
 	const code =
 		typeof body.code === 'number' || typeof body.code === 'string' ? body.code : undefined;
-	return { message, code, details };
+	return { message, code, details: extra };
 }
 
 export interface HintContext {
