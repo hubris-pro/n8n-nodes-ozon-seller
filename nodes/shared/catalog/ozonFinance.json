@@ -959,9 +959,9 @@
 		},
 		{
 			"resource": "finance",
-			"value": "financeAccrualTypes",
-			"name": "Get Accrual Directory",
-			"action": "Get accrual directory",
+			"value": "getAccrualTypes",
+			"name": "Get Accrual Types",
+			"action": "Get the directory of accrual types",
 			"description": "You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
 			"method": "POST",
 			"path": "/v1/finance/accrual/types",
@@ -972,32 +972,9 @@
 		},
 		{
 			"resource": "finance",
-			"value": "financeAccrualPostings",
-			"name": "Get Accruals for Shipments",
-			"action": "Get accruals for shipments",
-			"description": "To get all accruals, use this method together with the /v1/finance/accrual/by-day method. You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
-			"method": "POST",
-			"path": "/v1/finance/accrual/postings",
-			"write": false,
-			"beta": true,
-			"fields": [
-				{
-					"name": "postingNumbers",
-					"displayName": "Posting Numbers",
-					"path": "posting_numbers",
-					"required": true,
-					"description": "Shipment numbers.",
-					"type": "stringList",
-					"default": ""
-				}
-			],
-			"list": "posting_accruals"
-		},
-		{
-			"resource": "finance",
-			"value": "financeAccrualByDay",
-			"name": "Get Accruals per Day",
-			"action": "Get accruals per day",
+			"value": "getAccrualsByDay",
+			"name": "Get Accruals by Day",
+			"action": "Get accruals for a day",
 			"description": "To get all accruals, use this method together with the /v1/finance/accrual/postings method. If you specify the last_id parameter in the request, pass the date parameter value from the previous request. Otherwise, the 400 Bad Request error is returned.",
 			"method": "POST",
 			"path": "/v1/finance/accrual/by-day",
@@ -1019,6 +996,29 @@
 				"next": "last_id"
 			},
 			"list": "accruals"
+		},
+		{
+			"resource": "finance",
+			"value": "getAccrualsByShipment",
+			"name": "Get Accruals by Shipment",
+			"action": "Get accruals for shipments",
+			"description": "To get all accruals, use this method together with the /v1/finance/accrual/by-day method. You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
+			"method": "POST",
+			"path": "/v1/finance/accrual/postings",
+			"write": false,
+			"beta": true,
+			"fields": [
+				{
+					"name": "postingNumbers",
+					"displayName": "Posting Numbers",
+					"path": "posting_numbers",
+					"required": true,
+					"description": "Shipment numbers.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "posting_accruals"
 		},
 		{
 			"resource": "finance",
@@ -1049,136 +1049,6 @@
 					"default": ""
 				}
 			]
-		},
-		{
-			"resource": "finance",
-			"value": "getTotals",
-			"name": "Get Totals",
-			"action": "Get transaction totals for a period",
-			"description": "Returns the transaction totals for the specified period.",
-			"method": "POST",
-			"path": "/v3/finance/transaction/totals",
-			"write": false,
-			"groups": [
-				{
-					"name": "date",
-					"displayName": "Date"
-				},
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
-			"fields": [
-				{
-					"name": "dateFrom",
-					"displayName": "From",
-					"path": "date.from",
-					"group": "date",
-					"description": "Period start. sssZ. 51.",
-					"type": "dateTime",
-					"default": ""
-				},
-				{
-					"name": "dateTo",
-					"displayName": "To",
-					"path": "date.to",
-					"group": "date",
-					"description": "Period end. sssZ. 51.",
-					"type": "dateTime",
-					"default": ""
-				},
-				{
-					"name": "postingNumber",
-					"displayName": "Posting Number",
-					"path": "posting_number",
-					"group": "additionalFields",
-					"description": "Shipment number.",
-					"type": "string",
-					"default": ""
-				},
-				{
-					"name": "transactionType",
-					"displayName": "Transaction Type",
-					"path": "transaction_type",
-					"group": "additionalFields",
-					"description": "Transaction type: - all—all, - orders—orders, - returns—returns and cancellations, - services—service fees, - compensation—compensation, - transferDelivery—delivery cost, - other—other.",
-					"type": "string",
-					"default": ""
-				}
-			],
-			"unwrap": "result"
-		},
-		{
-			"resource": "finance",
-			"value": "getTransactions",
-			"name": "Get Transactions",
-			"action": "Get many transactions",
-			"description": "Returns detailed information on all accruals. The maximum period for which you can get information in one request is 1 month. If you don't specify the posting_number in request, the response contains all shipments for the specified period or shipments of a certain type.",
-			"method": "POST",
-			"path": "/v3/finance/transaction/list",
-			"write": false,
-			"groups": [
-				{
-					"name": "filters",
-					"displayName": "Filters"
-				}
-			],
-			"fields": [
-				{
-					"name": "filterDateFrom",
-					"displayName": "Date From",
-					"path": "filter.date.from",
-					"group": "filters",
-					"description": "Period start. sssZ. 51.",
-					"type": "dateTime",
-					"default": ""
-				},
-				{
-					"name": "filterDateTo",
-					"displayName": "Date To",
-					"path": "filter.date.to",
-					"group": "filters",
-					"description": "Period end. sssZ. 51.",
-					"type": "dateTime",
-					"default": ""
-				},
-				{
-					"name": "filterOperationType",
-					"displayName": "Operation Type",
-					"path": "filter.operation_type",
-					"group": "filters",
-					"description": "Operation type: - ClientReturnAgentOperation—getting a returned, cancelled, or unredeemed order from the customer; - MarketplaceMarketingActionCostOperation—products promotion service; - MarketplaceSaleReviewsOperation—buying reviews on the platform; - MarketplaceSellerCompensationOperation—other co.",
-					"type": "stringList",
-					"default": ""
-				},
-				{
-					"name": "filterPostingNumber",
-					"displayName": "Posting Number",
-					"path": "filter.posting_number",
-					"group": "filters",
-					"description": "Shipment number.",
-					"type": "string",
-					"default": ""
-				},
-				{
-					"name": "filterTransactionType",
-					"displayName": "Transaction Type",
-					"path": "filter.transaction_type",
-					"group": "filters",
-					"description": "Transaction type: - all—all, - orders—orders, - returns—returns and cancellations, - services—service fees, - compensation—compensation, - transferDelivery—delivery cost, - other—other.",
-					"type": "string",
-					"default": ""
-				}
-			],
-			"page": {
-				"kind": "page",
-				"sizeKey": "page_size",
-				"max": 1000,
-				"sizeRequired": true,
-				"pageCount": "result.page_count"
-			},
-			"list": "result.operations"
 		},
 		{
 			"resource": "finance",

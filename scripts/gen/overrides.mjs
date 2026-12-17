@@ -201,7 +201,6 @@ export const OPERATIONS = {
 	'/v1/warehouse/fbs/create/return-point/list': { list: 'points' },
 	'/v3/supply-order/list': { list: 'order_ids', listKey: 'order_id' },
 	'/v1/warehouse/invalid-products/get': { list: 'validation_results' },
-	'/v3/finance/transaction/list': { list: 'result.operations' },
 	'/v1/analytics/data': { list: 'result.data' },
 	'/v1/analytics/product-queries': { list: 'items' },
 	'/v1/analytics/product-queries/details': { list: 'queries' },
@@ -276,8 +275,9 @@ const NAMED = {
 
 	'/v2/warehouse/list': ['getAll', 'Get Many', 'Get many FBS and rFBS warehouses'],
 
-	'/v3/finance/transaction/list': ['getTransactions', 'Get Transactions', 'Get many transactions'],
-	'/v3/finance/transaction/totals': ['getTotals', 'Get Totals', 'Get transaction totals for a period'],
+	'/v1/finance/accrual/by-day': ['getAccrualsByDay', 'Get Accruals by Day', 'Get accruals for a day'],
+	'/v1/finance/accrual/postings': ['getAccrualsByShipment', 'Get Accruals by Shipment', 'Get accruals for shipments'],
+	'/v1/finance/accrual/types': ['getAccrualTypes', 'Get Accrual Types', 'Get the directory of accrual types'],
 	'/v1/report/info': ['get', 'Get', 'Get a report and its file'],
 	'/v1/report/list': ['getAll', 'Get Many', 'Get many reports'],
 };

@@ -119,10 +119,26 @@ function enFieldDescription(apiPath, rootSchemaEn, fieldPath, rawEn) {
 const unversioned = (p) => p.replace(/^\/v\d+\//, '/');
 const versionOf = (p) => Number(/^\/v(\d+)\//.exec(p)?.[1] ?? 0);
 
+/** Date the documents were taken; methods Ozon turned off before it are left out. */
+const SOURCE_DATE = '2026-12-17';
+const MONTHS = { января: 1, февраля: 2, марта: 3, апреля: 4, мая: 5, июня: 6, июля: 7, августа: 8, сентября: 9, октября: 10, ноября: 11, декабря: 12 };
+
+/** "YYYY-MM-DD" when Ozon turns the method off, from a warning in its description. */
+function retirementDate(op) {
+	const m = /будет отключ\S*\s+(\d{1,2})\s+(\S+)\s+(\d{4})/.exec(op.description ?? '');
+	if (!m || !MONTHS[m[2]]) return undefined;
+	return `${m[3]}-${String(MONTHS[m[2]]).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+}
+
 function selectPaths() {
 	const groups = new Map();
 	for (const [p, { op }] of opsRu) {
 		if (EXCLUDE.has(p)) continue;
+		const retired = retirementDate(op);
+		if (retired && retired <= SOURCE_DATE) {
+			warnings.push(`turned off by Ozon on ${retired}, left out: ${p}`);
+			continue;
+		}
 		if (op.deprecated && !KEEP_DEPRECATED.has(p)) continue;
 		const key = unversioned(p);
 		if (!groups.has(key)) groups.set(key, []);
@@ -548,7 +564,9 @@ function buildOperation(p) {
 		value: fix.value ?? camel(unversioned(p).split('/')),
 		name: fix.name ?? titleCase(summary),
 		action: fix.action ?? sentenceCase(summary),
-		description: fix.description ?? (shortText(descriptionText, 400) || `${sentenceCase(summary)}.`),
+		description:
+			(fix.description ?? (shortText(descriptionText, 400) || `${sentenceCase(summary)}.`)) +
+			(retirementDate(op) ? ` Ozon turns this method off on ${retirementDate(op)}.` : ''),
 		method,
 		path: p,
 		write: fix.write ?? isWrite(p, opEn?.summary ?? t.summary ?? ''),
@@ -629,7 +647,7 @@ for (const node of Object.keys(NODES)) {
 		(a, b) => order.indexOf(a.resource) - order.indexOf(b.resource) || a.name.localeCompare(b.name),
 	);
 	total += operations.length;
-	const catalog = clean({ node, source: '2026-12-17', resources, operations });
+	const catalog = clean({ node, source: SOURCE_DATE, resources, operations });
 	const cyrillic = JSON.stringify(catalog).match(/[^"]{0,40}[\u0400-\u04FF][^"]{0,40}/);
 	if (cyrillic) throw new Error(`${node}: Russian text left in the catalog: ${cyrillic[0]}`);
 	fs.writeFileSync(path.join(outDir, `${node}.json`), JSON.stringify(catalog, null, '\t') + '\n');

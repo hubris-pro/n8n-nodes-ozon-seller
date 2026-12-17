@@ -4636,7 +4636,14 @@
 				"kind": "lastId",
 				"sizeKey": "limit",
 				"max": 50,
-				"sizes": [5, 10, 15, 20, 30, 50],
+				"sizes": [
+					5,
+					10,
+					15,
+					20,
+					30,
+					50
+				],
 				"sizeRequired": false
 			},
 			"list": "tasks"

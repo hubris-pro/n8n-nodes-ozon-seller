@@ -3863,28 +3863,6 @@
 		},
 		{
 			"resource": "fboSupplyOrder",
-			"value": "supplyOrderTimeslotGet",
-			"name": "Supply Time Slots",
-			"action": "Supply time slots",
-			"description": "Supply time slots.",
-			"method": "POST",
-			"path": "/v1/supply-order/timeslot/get",
-			"write": false,
-			"fields": [
-				{
-					"name": "supplyOrderId",
-					"displayName": "Supply Order ID",
-					"path": "supply_order_id",
-					"required": true,
-					"description": "Supply request identifier.",
-					"type": "number",
-					"default": 0,
-					"integer": true
-				}
-			]
-		},
-		{
-			"resource": "fboSupplyOrder",
 			"value": "supplyOrderTimeslotUpdate",
 			"name": "Update Supply Time Slot",
 			"action": "Update supply time slot",
@@ -5262,7 +5240,9 @@
 						{
 							"key": "",
 							"value": {
-								"items": [{}],
+								"items": [
+									{}
+								],
 								"type": "BOX"
 							}
 						}

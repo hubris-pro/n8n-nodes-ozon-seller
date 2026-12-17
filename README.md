@@ -2,7 +2,7 @@
 
 [Русская версия](README.ru.md)
 
-n8n community nodes for the [Ozon Seller API](https://docs.ozon.ru/api/seller/en/). They cover the whole API a seller can use (456 methods): products and content, prices, stocks, promotions, reviews, questions, buyer chat, FBS, rFBS and FBO orders, labels and shipping documents, returns, supplies, warehouses, finance, reports and analytics. A webhook trigger reacts to Ozon push notifications, and a polling trigger watches reviews, questions and other lists that Ozon does not push.
+n8n community nodes for the [Ozon Seller API](https://docs.ozon.ru/api/seller/en/). They cover the whole API a seller can use (452 methods): products and content, prices, stocks, promotions, reviews, questions, buyer chat, FBS, rFBS and FBO orders, labels and shipping documents, returns, supplies, warehouses, finance, reports and analytics. A webhook trigger reacts to Ozon push notifications, and a polling trigger watches reviews, questions and other lists that Ozon does not push.
 
 Every node works on its own in a workflow and as a tool of the n8n AI Agent.
 
@@ -48,7 +48,7 @@ How the nodes behave:
 - **Chat → Send File** takes the file from an input binary field.
 - **Errors** say what to do: a missing key role, a blocked account, a required subscription, a rate limit and when to retry. Requests that only read are repeated after a server error or a short rate-limit wait; requests that change data are never repeated.
 
-The node descriptions come from the official Ozon Seller API documents (OpenAPI, 17 December 2026). Deprecated methods are left out when Ozon has a newer version.
+The node descriptions come from the official Ozon Seller API documents (OpenAPI, 17 December 2026). Deprecated methods are left out when Ozon has a newer version, and so are methods Ozon has already turned off (for example the old transaction list: use Finance → accruals instead).
 
 ## Triggers
 
@@ -81,7 +81,7 @@ Ozon allows 50 requests per second per Client ID; some methods have lower limits
 - **AI answers to reviews.** Ozon Seller Poll Trigger (New Review) → AI Agent with a prompt about your products → Ozon Seller → Review → Reply.
 - **Support in the buyer chat.** Ozon Seller Trigger (New Chat Message) → AI Agent with Ozon Seller as a tool (Chat → Get History, Product → Get Details, FBS Posting → Get) → Chat → Send Message.
 - **Labels for new orders.** Ozon Seller Trigger (New Shipment) → Ozon Orders → FBS Posting → Get Labels → send the PDF to a printer or a messenger.
-- **Daily finance.** Schedule → Ozon Finance → Finance → Get Transactions → a spreadsheet.
+- **Daily finance.** Schedule → Ozon Finance → Finance → Get Accruals by Day → a spreadsheet.
 - **Prices from a spreadsheet.** Spreadsheet rows → Ozon Seller → Price → Update.
 
 ## Request label

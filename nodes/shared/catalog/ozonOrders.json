@@ -1571,54 +1571,6 @@
 		},
 		{
 			"resource": "fbsShipment",
-			"value": "postingFbsActCreate",
-			"name": "Create an Acceptance and Transfer Certificate and a Waybill",
-			"action": "Create an acceptance and transfer certificate and a waybill",
-			"description": "Launches the procedure for generating the transfer documents: acceptance and transfer certificate and the waybill. To generate and receive transfer documents, transfer the shipment to the awaiting_deliver status.",
-			"method": "POST",
-			"path": "/v2/posting/fbs/act/create",
-			"write": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
-			"fields": [
-				{
-					"name": "containersCount",
-					"displayName": "Containers Count",
-					"path": "containers_count",
-					"group": "additionalFields",
-					"description": "Number of package units. Use this parameter if you have trusted acceptance enabled and ship orders by package units. If you don't have trusted acceptance enabled, skip it.",
-					"type": "number",
-					"default": 0,
-					"integer": true
-				},
-				{
-					"name": "deliveryMethodId",
-					"displayName": "Delivery Method ID",
-					"path": "delivery_method_id",
-					"required": true,
-					"description": "Delivery method identifier. For realFBS warehouses, get it using the /v2/delivery-method/list method. For FBS warehouses, use the value of the warehouse_id parameter. You can get it using the /v2/warehouse/list method.",
-					"type": "number",
-					"default": 0,
-					"integer": true
-				},
-				{
-					"name": "departureDate",
-					"displayName": "Departure Date",
-					"path": "departure_date",
-					"group": "additionalFields",
-					"description": "Shipping date. To make documents printing available before the shipping day, enable Printing the acceptance certificate in advance in your personal account under the method settings.",
-					"type": "dateTime",
-					"default": ""
-				}
-			],
-			"unwrap": "result"
-		},
-		{
-			"resource": "fbsShipment",
 			"value": "carriageCreate",
 			"name": "Create Shipping",
 			"action": "Create shipping",
