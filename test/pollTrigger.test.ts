@@ -4,6 +4,7 @@ import { pickNew, SEEN_MAX, toMs, type PollState } from '../nodes/OzonSellerPoll
 import {
 	EVENTS,
 	OzonSellerPollTrigger,
+	MAX_POLL_PAGES,
 	POLL_RATE_HINT,
 } from '../nodes/OzonSellerPollTrigger/OzonSellerPollTrigger.node';
 import { fakeContext, ok, type Responder } from './helpers';
@@ -33,32 +34,40 @@ const review = (id: string, minute: number) => ({
 describe('pickNew', () => {
 	const c = (id: string, t: number) => ({ id, t, json: { id } });
 
-	it('reports nothing on the first call and remembers the position', () => {
+	it('reports nothing on the first call, remembers the IDs and sets the floor to 0', () => {
 		const state: PollState = {};
 
-		expect(pickNew(state, [c('a', 10), c('b', 20)], 99)).toEqual([]);
-		expect(state.floor).toBe(20);
+		expect(pickNew(state, [c('a', 10), c('b', 20)])).toEqual([]);
+		expect(state.floor).toBe(0);
+		expect(state.seen?.map((e) => e.id).sort()).toEqual(['a', 'b']);
+	});
+
+	it('reports an element that shows up late with an older date than the first poll saw', () => {
+		const state: PollState = {};
+		pickNew(state, [c('b', 20)]);
+
+		expect(pickNew(state, [c('late', 5), c('b', 20)]).map((x) => x.id)).toEqual(['late']);
 	});
 
 	it('reports unseen items oldest first, once', () => {
 		const state: PollState = {};
-		pickNew(state, [c('a', 10)], 0);
+		pickNew(state, [c('a', 10)]);
 
-		expect(pickNew(state, [c('c', 30), c('b', 20), c('a', 10)], 0).map((x) => x.id)).toEqual([
+		expect(pickNew(state, [c('c', 30), c('b', 20), c('a', 10)]).map((x) => x.id)).toEqual([
 			'b',
 			'c',
 		]);
-		expect(pickNew(state, [c('c', 30), c('b', 20)], 0)).toEqual([]);
+		expect(pickNew(state, [c('c', 30), c('b', 20)])).toEqual([]);
 	});
 
 	it('forgets IDs beyond the limit and never reports them again', () => {
 		const state: PollState = {};
-		pickNew(state, [c('old', 1)], 0);
+		pickNew(state, [c('old', 1)]);
 		const many = Array.from({ length: SEEN_MAX + 5 }, (_, k) => c(`n${k}`, 100 + k));
-		pickNew(state, many, 0);
+		pickNew(state, many);
 
 		expect(state.seen).toHaveLength(SEEN_MAX);
-		expect(pickNew(state, [c('old', 1)], 0)).toEqual([]);
+		expect(pickNew(state, [c('old', 1)])).toEqual([]);
 	});
 
 	it('toMs reads ISO text, seconds and milliseconds', () => {
@@ -208,7 +217,7 @@ describe('request bodies per event', () => {
 	it('asks unread opened chats', async () => {
 		const { body } = await bodyOf('newChatMessage');
 
-		expect(body).toEqual({ limit: 100, filter: { chat_status: 'Opened', unread_only: true } });
+		expect(body).toEqual({ limit: 100, filter: { chat_status: 'OPENED', unread_only: true } });
 	});
 
 	it('asks cancellation requests that wait for approval', async () => {
@@ -228,7 +237,7 @@ describe('request bodies per event', () => {
 				since: '2026-12-14T12:00:00.000Z',
 				to: '2026-12-17T12:00:00.000Z',
 			});
-			expect(body.limit).toBe(1000);
+			expect(body.limit).toBe(100);
 		} finally {
 			vi.useRealTimers();
 		}
@@ -240,6 +249,7 @@ describe('request bodies per event', () => {
 		try {
 			const fbo = await bodyOf('newFboShipment');
 			const returns = await bodyOf('newReturn');
+			expect(fbo.body.limit).toBe(100);
 
 			expect((fbo.body.filter as IDataObject).since).toBe('2026-12-10T12:00:00.000Z');
 			expect(returns.body.filter).toEqual({
@@ -258,5 +268,147 @@ describe('request bodies per event', () => {
 			?.options as Array<{ value: string }>;
 
 		expect(options.map((o) => o.value).sort()).toEqual(Object.keys(EVENTS).sort());
+	});
+});
+
+describe('reading several pages', () => {
+	const chat = (id: string, last: string) => ({ chat: { chat_id: id }, last_message_id: last });
+
+	/** Pages of a cursor list: page n has cursor `c<n+1>` and has_next until the last one. */
+	const chatPages = (pages: ReturnType<typeof chat>[][]): Responder => {
+		return (call) => {
+			const cursor = (call.body as IDataObject).cursor as string | undefined;
+			const n = cursor ? Number(cursor.slice(1)) : 0;
+			return ok({
+				chats: pages[n] ?? [],
+				cursor: `c${n + 1}`,
+				has_next: n + 1 < pages.length,
+			});
+		};
+	};
+
+	it('has a page description with a way to the next page for every event', () => {
+		for (const [event, spec] of Object.entries(EVENTS)) {
+			expect(['lastId', 'cursor'], event).toContain(spec.page.kind);
+			expect(typeof spec.page.newestFirst, event).toBe('boolean');
+			expect(Boolean(spec.page.next || spec.page.lastIdFrom), event).toBe(true);
+		}
+	});
+
+	it('reads all pages of a list that is not newest first, on the first poll too', async () => {
+		const respond = chatPages([[chat('a', '1')], [chat('b', '1')], [chat('c', '1')]]);
+		const { run, calls, staticData } = poll({ event: 'newChatMessage' }, respond);
+
+		expect(await run()).toBeNull();
+
+		expect(calls).toHaveLength(3);
+		expect((calls[1].body as IDataObject).cursor).toBe('c1');
+		expect((staticData.seen as unknown[]).length).toBe(3);
+	});
+
+	it('reports an element from a later page on the next poll', async () => {
+		const staticData: IDataObject = {};
+		await poll(
+			{ event: 'newChatMessage' },
+			chatPages([[chat('a', '1')], [chat('b', '1')]]),
+			staticData,
+		).run();
+
+		const result = await poll(
+			{ event: 'newChatMessage' },
+			chatPages([[chat('a', '1')], [chat('b', '1')], [chat('c', '1')]]),
+			staticData,
+		).run();
+
+		expect(result?.[0].map((i) => (i.json.chat as IDataObject).chat_id)).toEqual(['c']);
+	});
+
+	it('reads at most MAX_POLL_PAGES pages', async () => {
+		const respond: Responder = (call) =>
+			ok({
+				chats: [chat(String((call.body as IDataObject).cursor ?? 'start'), '1')],
+				cursor: `c${Math.random()}`,
+				has_next: true,
+			});
+		const { run, calls } = poll({ event: 'newChatMessage' }, respond);
+
+		await run();
+
+		expect(MAX_POLL_PAGES).toBe(10);
+		expect(calls).toHaveLength(MAX_POLL_PAGES);
+	});
+
+	it('reads one page of a newest-first list on the first poll, even if Ozon has more', async () => {
+		const { run, calls } = poll({ event: 'newReview' }, () =>
+			ok({ reviews: [review('a', 1)], last_id: 'L1', has_next: true }),
+		);
+
+		await run();
+
+		expect(calls).toHaveLength(1);
+	});
+
+	it('stops a newest-first list at the first page that holds a known id', async () => {
+		const staticData: IDataObject = {};
+		await poll(
+			{ event: 'newReview' },
+			() => ok({ reviews: [review('a', 1)], has_next: false }),
+			staticData,
+		).run();
+		const pages: Record<string, IDataObject[]> = {
+			'': [review('d', 4), review('c', 3)],
+			L1: [review('b', 2), review('a', 1)],
+			L2: [review('z', 0)],
+		};
+		const respond: Responder = (call) => {
+			const key = String((call.body as IDataObject).last_id ?? '');
+			return ok({ reviews: pages[key], last_id: key === '' ? 'L1' : 'L2', has_next: true });
+		};
+		const next = poll({ event: 'newReview' }, respond, staticData);
+
+		const result = await next.run();
+
+		expect(next.calls).toHaveLength(2);
+		expect(result?.[0].map((i) => i.json.id)).toEqual(['b', 'c', 'd']);
+	});
+
+	it('stops when has_next is false', async () => {
+		const staticData: IDataObject = {};
+		await poll({ event: 'newReview' }, () => ok({ reviews: [review('a', 1)] }), staticData).run();
+		const next = poll(
+			{ event: 'newReview' },
+			() => ok({ reviews: [review('b', 2)], last_id: 'L', has_next: false }),
+			staticData,
+		);
+
+		await next.run();
+
+		expect(next.calls).toHaveLength(1);
+	});
+
+	it('follows lastIdFrom when the answer has no token', async () => {
+		const respond: Responder = (call) => {
+			const last = (call.body as IDataObject).last_id;
+			const tasks = last === undefined ? [{ id: 7 }] : last === 7 ? [{ id: 3 }] : [];
+			return ok({ tasks });
+		};
+		const { run, calls } = poll({ event: 'newDiscountRequest' }, respond);
+
+		await run();
+
+		expect(calls.map((c) => (c.body as IDataObject).last_id)).toEqual([undefined, 7, 3]);
+	});
+
+	it('reads one page in manual mode', async () => {
+		const { run, calls } = poll(
+			{ event: 'newChatMessage' },
+			chatPages([[chat('a', '1')], [chat('b', '1')]]),
+			{},
+			'manual',
+		);
+
+		await run();
+
+		expect(calls).toHaveLength(1);
 	});
 });

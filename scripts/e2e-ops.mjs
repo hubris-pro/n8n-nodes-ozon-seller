@@ -47,9 +47,12 @@ const firstOf = async (node, resource, operation, params, pick) => {
 const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
 const to = new Date().toISOString();
 await firstOf('ozonSeller', 'product', 'getAll', {}, (j) => ({ product_id: j.product_id, offer_id: j.offer_id }));
-await firstOf('ozonSeller', 'product', 'getDetails', { additionalFields: { productId: String(ctx.product_id ?? '') } }, (j) => ({ sku: j.sku ?? j.sources?.[0]?.sku }));
+/** Parameter name of a field of an operation, by its body path. */
+const fieldName = (node, resource, operation, path) =>
+	catalog(node).operations.find((o) => o.resource === resource && o.value === operation).fields.find((f) => f.path === path).name;
+await firstOf('ozonSeller', 'product', 'getDetails', { additionalFields: { [fieldName('ozonSeller', 'product', 'getDetails', 'product_id')]: String(ctx.product_id ?? '') } }, (j) => ({ sku: j.sku ?? j.sources?.[0]?.sku }));
 await firstOf('ozonSupply', 'warehouse', 'getAll', {}, (j) => ({ warehouse_id: j.warehouse_id }));
-await firstOf('ozonOrders', 'fbsPosting', 'getAll', { filterSince: since, filterTo: to }, (j) => ({ posting_number: j.posting_number, order_id: j.order_id }));
+await firstOf('ozonOrders', 'fbsPosting', 'getAll', { [fieldName('ozonOrders', 'fbsPosting', 'getAll', 'filter.since')]: since, [fieldName('ozonOrders', 'fbsPosting', 'getAll', 'filter.to')]: to }, (j) => ({ posting_number: j.posting_number, order_id: j.order_id }));
 await firstOf('ozonSeller', 'chat', 'getAll', {}, (j) => ({ chat_id: j.chat?.chat_id }));
 await firstOf('ozonSeller', 'review', 'getAll', {}, (j) => ({ review_id: j.id }));
 await firstOf('ozonSeller', 'question', 'getAll', {}, (j) => ({ question_id: j.id, question_sku: j.sku }));

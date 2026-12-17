@@ -52,13 +52,15 @@ export function stateFor(staticData: IDataObject, event: string): PollState {
  * the position (nothing is new right after activation). IDs beyond SEEN_MAX are forgotten, and
  * the time floor moves past them, so a forgotten item is never reported again.
  */
-export function pickNew(state: PollState, candidates: Candidate[], now: number): Candidate[] {
+export function pickNew(state: PollState, candidates: Candidate[]): Candidate[] {
 	const seen = state.seen ?? [];
 	const known = new Set(seen.map((entry) => entry.id));
 	const first = state.floor === undefined;
 	let fresh: Candidate[] = [];
 	if (first) {
-		state.floor = candidates.reduce((max, c) => Math.max(max, c.t), 0) || now;
+		// The IDs are what tells old from new. The floor only covers IDs forgotten later, so an
+		// element that shows up late with an older date is still reported.
+		state.floor = 0;
 	} else {
 		const floor = state.floor as number;
 		const added = new Set<string>();
