@@ -33,18 +33,12 @@
 			"method": "POST",
 			"path": "/v1/report/marked-products-sales/create",
 			"write": true,
-			"groups": [
-				{
-					"name": "date",
-					"displayName": "Date"
-				}
-			],
 			"fields": [
 				{
 					"name": "dateFrom",
 					"displayName": "From",
 					"path": "date.from",
-					"group": "date",
+					"required": true,
 					"description": "Start date of the reporting period in the YYYY-MM-DD format.",
 					"type": "dateTime",
 					"default": "",
@@ -54,7 +48,7 @@
 					"name": "dateTo",
 					"displayName": "To",
 					"path": "date.to",
-					"group": "date",
+					"required": true,
 					"description": "End date of the reporting period in the YYYY-MM-DD format.",
 					"type": "dateTime",
 					"default": "",
@@ -102,18 +96,12 @@
 			"path": "/v1/report/finance/realization/number/posting/create",
 			"write": true,
 			"beta": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "number",
 					"displayName": "Number",
 					"path": "number",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Sales report number. Get it using the /v1/report/finance/realization/list method.",
 					"type": "string",
 					"default": ""
@@ -267,18 +255,12 @@
 			"path": "/v1/report/finance/realization/number/create",
 			"write": true,
 			"beta": true,
-			"groups": [
-				{
-					"name": "additionalFields",
-					"displayName": "Additional Fields"
-				}
-			],
 			"fields": [
 				{
 					"name": "number",
 					"displayName": "Number",
 					"path": "number",
-					"group": "additionalFields",
+					"required": true,
 					"description": "Sales report number. Get it using the /v1/report/finance/realization/list method.",
 					"type": "string",
 					"default": ""
@@ -997,7 +979,7 @@
 			"beta": true,
 			"fields": [
 				{
-					"name": "dateDateTime",
+					"name": "date",
 					"displayName": "Date",
 					"path": "date",
 					"required": true,
@@ -3170,7 +3152,7 @@
 			],
 			"fields": [
 				{
-					"name": "dateDateTime",
+					"name": "date",
 					"displayName": "Date",
 					"path": "date",
 					"required": true,

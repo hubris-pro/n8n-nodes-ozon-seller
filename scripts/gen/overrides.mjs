@@ -206,6 +206,9 @@ export const OPERATIONS = {
 	'/v1/warehouse/invalid-products/get': { list: 'validation_results' },
 	'/v1/analytics/product-queries': { list: 'items' },
 	'/v1/analytics/product-queries/details': { list: 'queries' },
+	// Documented as an object, but Ozon answers "unexpected token {" unless it is a list.
+	'/v1/warehouse/erfbs/aggregator/create': { asList: ['delivery_method.delivery_costs'] },
+	'/v1/warehouse/erfbs/aggregator/delivery-method/update': { asList: ['delivery_costs'] },
 	// Documented as multipart, but Ozon parses the body as JSON (the file goes as base64).
 	'/v1/receipts/upload': { json: true },
 	// limit and offset work only with group = SELLER: no paging, both stay in Additional Fields.
@@ -348,7 +351,11 @@ const REQUIRE = {
 	'/v1/warehouse/rfbs/pause': ['warehouse_id'],
 	'/v1/warehouse/rfbs/unpause': ['warehouse_id'],
 	'/v1/posting/digital/codes/upload': ['posting_number', 'exemplars_by_sku'],
-	'/v1/cargoes/delete': ['supply_id'],
+	'/v2/cargoes/delete': ['supply_id', 'transport_cargo_deletion_type'],
+	// "PostOfficeZipcode: value length must be 6 runes" also when the return goes by courier.
+	'/v1/warehouse/erfbs/non-integrated/create': ['delivery_method.return_settings.post_office_zipcode'],
+	'/v1/warehouse/erfbs/aggregator/create': ['delivery_method.return_settings.post_office_zipcode'],
+	'/v1/warehouse/erfbs/non-integrated/delivery-method/update': ['return_settings.post_office_zipcode'],
 	'/v1/cargoes/transport/bind': ['supply_id'],
 	// Ozon answers "must contain between 1 and N items" / "must be greater than 0" without them.
 	'/v2/actions/candidates': ['action_id'],
@@ -368,6 +375,9 @@ const REQUIRE = {
 	'/v1/posting/fbp/list': ['filter.since', 'filter.to'],
 	'/v1/warehouse/fbs/create/drop-off/list': ['coordinates.latitude', 'coordinates.longitude'],
 	'/v4/posting/fbs/ship/package': ['products'],
+	'/v1/report/marked-products-sales/create': ['date.from', 'date.to'],
+	'/v1/report/finance/realization/number/create': ['number'],
+	'/v1/report/finance/realization/number/posting/create': ['number'],
 	// "ActionParameters: value is required": the object, with only the values to change inside.
 	'/v1/seller-actions/update/voucher': ['action_id', 'action_parameters'],
 	'/v1/seller-actions/update/discount-with-condition': ['action_id', 'action_parameters'],

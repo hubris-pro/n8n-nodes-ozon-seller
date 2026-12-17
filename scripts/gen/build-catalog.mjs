@@ -345,6 +345,24 @@ function objectFields(ctx, schemaRu, prefix, parentRequired, group, depth, out) 
 		const segs = [...prefix, key];
 		const kind = kindOf(child);
 		const isRequired = parentRequired && (required.has(key) || mustBePresent(child, key, depth));
+		if (ctx.asList.includes(segs.join('.'))) {
+			// Documented as an object, but Ozon takes a list of such objects: a JSON list field.
+			const fieldPath = segs.join('.');
+			const descEn = enFieldDescription(ctx.apiPath, ctx.enRoot, fieldPath, enFieldSchema(ctx.enRoot, fieldPath));
+			out.push({
+				name: camel(segs),
+				displayName: humanize(ctx.displayPrefix.concat(key).join(' ')),
+				path: fieldPath,
+				type: 'json',
+				jsonKind: 'array',
+				required: isRequired || undefined,
+				group: isRequired ? undefined : group,
+				description: shortText(descEn ?? child.description ?? '', 300) || undefined,
+				default: '[]',
+				example: [exampleOf(child)],
+			});
+			continue;
+		}
 		if (kind === 'scalar' || kind === 'scalarList') {
 			out.push(scalarField(ctx, key, child, segs, isRequired, group));
 		} else if (kind === 'object' && depth < 3) {
@@ -621,6 +639,7 @@ function buildOperation(p) {
 		pageKeys: new Set(page ? [page.kind === 'lastId' ? 'last_id' : page.kind === 'pageToken' ? 'page_token' : page.kind, page.sizeKey].filter(Boolean) : []),
 		displayPrefix: [],
 		objects: [],
+		asList: fix.asList ?? [],
 		requestExample: op.requestBody?.content?.['application/json']?.example,
 	};
 	const fields = [];
@@ -704,6 +723,9 @@ function clean(value) {
 }
 
 const selected = selectPaths();
+// An override for a method that is not in the catalog (renamed, retired) would be lost silently.
+const stale = Object.keys(OPERATIONS).filter((p) => !selected.includes(p));
+if (stale.length) throw new Error(`overrides name methods not in the catalog: ${stale.join(', ')}`);
 const byNode = {};
 for (const p of selected) {
 	const operation = buildOperation(p);
