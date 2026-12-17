@@ -26,6 +26,18 @@ export function listOf(
 const nonEmpty = (value: unknown) =>
 	value !== undefined && value !== null && value !== '' && value !== 0 && value !== '0';
 
+/** A page size Ozon accepts that covers `remaining` when possible. */
+export function pageSize(
+	page: NonNullable<CatalogOperation['page']>,
+	remaining: number,
+	maxSize: number,
+): number {
+	if (page.sizes?.length) {
+		return page.sizes.find((size) => size >= remaining) ?? page.sizes[page.sizes.length - 1];
+	}
+	return Math.min(Math.max(remaining, page.min ?? 1), maxSize);
+}
+
 /**
  * Collects the elements of a paginated Ozon list. `limit` is ignored when `returnAll` is set.
  * Stops when Ozon says there is no next page, the next token is missing or repeats, or a page
@@ -40,7 +52,11 @@ export async function paginate(
 ): Promise<IDataObject[]> {
 	const page = op.page;
 	if (!page) throw new Error(`${op.path} has no pagination`);
-	const maxSize = page.max && page.max > 0 ? page.max : DEFAULT_PAGE_SIZE;
+	const maxSize = page.sizes?.length
+		? page.sizes[page.sizes.length - 1]
+		: page.max && page.max > 0
+			? page.max
+			: DEFAULT_PAGE_SIZE;
 	const results: IDataObject[] = [];
 	let token: unknown;
 	let offset = 0;
@@ -48,8 +64,9 @@ export async function paginate(
 	const seenTokens = new Set<string>();
 
 	for (let i = 0; i < MAX_PAGES; i++) {
-		const wanted = returnAll ? maxSize : Math.min(maxSize, limit - results.length);
-		if (wanted <= 0) break;
+		const remaining = returnAll ? maxSize : Math.min(maxSize, limit - results.length);
+		if (remaining <= 0) break;
+		const wanted = pageSize(page, remaining, maxSize);
 		const body: IDataObject = { ...baseBody };
 		if (page.sizeKey) body[page.sizeKey] = wanted;
 		if (page.kind === 'lastId' && nonEmpty(token)) body.last_id = token as string;

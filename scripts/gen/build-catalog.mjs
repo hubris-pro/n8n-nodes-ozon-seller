@@ -389,6 +389,16 @@ function maxOf(schemaRu, schemaEn) {
 	return m ? Number(m[1].replace(/\s/g, '')) : undefined;
 }
 
+function minOf(schemaRu, schemaEn) {
+	const s = derefRu(schemaRu);
+	const texts = [schemaRu?.description, s?.description, schemaEn?.description].filter(Boolean).join(' ');
+	const m = /(?:minimum|минимум)\s*(?:is|—|-|:)?\s*`?(\d+)/i.exec(texts);
+	const fromText = m ? Number(m[1]) : undefined;
+	const fromSchema = typeof s?.minimum === 'number' ? s.minimum : undefined;
+	const min = Math.max(fromText ?? 0, fromSchema ?? 0);
+	return min > 1 ? min : undefined;
+}
+
 function findKeyPath(schema, names, depth = 0) {
 	const s = derefRu(schema);
 	if (!s?.properties || depth > 1) return undefined;
@@ -442,6 +452,8 @@ function paginationOf(rootRu, rootEn, respSchema) {
 		kind,
 		sizeKey,
 		max: sizeKey ? (maxOf(sizeRu, sizeEn) ?? derefRu(sizeRu)?.default) : undefined,
+		min: sizeKey ? minOf(sizeRu, sizeEn) : undefined,
+		sizes: sizeKey && derefRu(sizeRu)?.enum ? [...derefRu(sizeRu).enum].sort((a, b) => a - b) : undefined,
 		sizeRequired: sizeKey ? (s.required ?? []).includes(sizeKey) : undefined,
 		next:
 			kind === 'lastId'

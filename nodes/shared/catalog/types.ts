@@ -54,6 +54,10 @@ export interface CatalogPage {
 	/** Request key of the page size: "limit" or "page_size". */
 	sizeKey?: string;
 	max?: number;
+	/** Smallest page size Ozon accepts (e.g. 20 for reviews). */
+	min?: number;
+	/** The only page sizes Ozon accepts, when it lists them. */
+	sizes?: number[];
 	sizeRequired?: boolean;
 	/** Answer path of the next token ("last_id", "result.last_id", "cursor"). */
 	next?: string;
