@@ -51,7 +51,8 @@ async function call(path, values = {}) {
 	return { json: res.items[0]?.json ?? {}, items: res.items.map((i) => i.json) };
 }
 
-const ACCOUNT = /contract|not allowed|access denied|country|unavailable|not connected|disabled|запрещ|недоступ|отключена/i;
+const ACCOUNT =
+	/contract|not allowed|access denied|country|unavailable|not connected|disabled|запрещ|недоступ|отключена/i;
 /** Record one step; returns its answer, or undefined when it failed. */
 async function step(name, path, values, accept = () => true) {
 	const res = await call(path, values);
@@ -60,7 +61,11 @@ async function step(name, path, values, accept = () => true) {
 		return undefined;
 	}
 	const ok = accept(res);
-	record(name, ok ? 'PASS' : 'FAIL', JSON.stringify(res.json).slice(0, 220));
+	record(
+		name,
+		ok ? 'PASS' : 'FAIL',
+		JSON.stringify(res.json).slice(0, process.env.FULL ? 4000 : 220),
+	);
 	return ok ? res : undefined;
 }
 const scenario = (name) => !ONLY || ONLY.test(name);
@@ -68,7 +73,11 @@ const scenario = (name) => !ONLY || ONLY.test(name);
 // ---------- Seller promotions: create each kind, read, update, archive ----------
 const PROMOTIONS = {
 	discount: { min_action_percent: 5 },
-	'discount-with-condition': { discount_type: 'PERCENT', discount_value: 5, min_order_amount: 1000 },
+	'discount-with-condition': {
+		discount_type: 'PERCENT',
+		discount_value: 5,
+		min_order_amount: 1000,
+	},
 	voucher: {
 		budget: 1000,
 		discount_type: 'PERCENT',
@@ -80,21 +89,39 @@ const PROMOTIONS = {
 	installment: {},
 	'multi-level-discount': {
 		discount_type: 'PERCENT',
-		discount_levels: { items: [{ orderAmount: 1000, discountValue: 5 }, { orderAmount: 2000, discountValue: 10 }] },
+		discount_levels: {
+			items: [
+				{ orderAmount: 1000, discountValue: 5 },
+				{ orderAmount: 2000, discountValue: 10 },
+			],
+		},
 	},
 };
 for (const [kind, extra] of Object.entries(PROMOTIONS)) {
 	if (!scenario(`promotion ${kind}`)) continue;
 	const values = { date_start: iso(now + 2 * DAY), title: `Тест n8n ${kind}`, ...extra };
 	if (kind !== 'installment') values.date_end = iso(now + 9 * DAY);
-	const created = await step(`promotion ${kind}: create`, `/v1/seller-actions/create/${kind}`, values, (r) => !!r.json.action_id);
+	const created = await step(
+		`promotion ${kind}: create`,
+		`/v1/seller-actions/create/${kind}`,
+		values,
+		(r) => !!r.json.action_id,
+	);
 	if (!created) continue;
 	const id = created.json.action_id;
-	await step(`promotion ${kind}: listed`, '/v1/seller-actions/list', {}, (r) => r.items.some((a) => String(a.action_id ?? a.id) === String(id)));
-	const update = { action_id: id, 'action_parameters.title': `Тест n8n ${kind} 2`, 'action_parameters.date_start': iso(now + 2 * DAY) };
+	await step(`promotion ${kind}: listed`, '/v1/seller-actions/list', {}, (r) =>
+		r.items.some((a) => String(a.action_id ?? a.id) === String(id)),
+	);
+	const update = {
+		action_id: id,
+		'action_parameters.title': `Тест n8n ${kind} 2`,
+		'action_parameters.date_start': iso(now + 2 * DAY),
+	};
 	if (kind !== 'installment') update['action_parameters.date_end'] = iso(now + 9 * DAY);
-	if (kind === 'multi-level-discount') update['action_parameters.discount_levels'] = extra.discount_levels;
-	if (kind === 'voucher' || kind === 'discount-with-condition') update['action_parameters.discount_value'] = 6;
+	if (kind === 'multi-level-discount')
+		update['action_parameters.discount_levels'] = extra.discount_levels;
+	if (kind === 'voucher' || kind === 'discount-with-condition')
+		update['action_parameters.discount_value'] = 6;
 	if (kind === 'voucher') update['action_parameters.budget'] = 1000;
 	await step(`promotion ${kind}: update`, `/v1/seller-actions/update/${kind}`, update);
 	await step(`promotion ${kind}: archive`, '/v1/seller-actions/archive', { action_id: id });
@@ -102,13 +129,21 @@ for (const [kind, extra] of Object.entries(PROMOTIONS)) {
 
 // ---------- Pricing strategy: create with a competitor, read, rename, switch off, delete ----------
 if (scenario('pricing strategy')) {
-	const competitors = await step('pricing strategy: competitors', '/v1/pricing-strategy/competitors/list', {}, (r) => r.items.length > 0);
+	const competitors = await step(
+		'pricing strategy: competitors',
+		'/v1/pricing-strategy/competitors/list',
+		{},
+		(r) => r.items.length > 0,
+	);
 	const competitor = competitors?.items[0]?.id ?? competitors?.items[0]?.competitor_id;
 	if (competitor !== undefined) {
 		const created = await step(
 			'pricing strategy: create',
 			'/v1/pricing-strategy/create',
-			{ strategy_name: 'Тест n8n', competitors: { items: [{ competitorId: competitor, coefficient: 1 }] } },
+			{
+				strategy_name: 'Тест n8n',
+				competitors: { items: [{ competitorId: competitor, coefficient: 1 }] },
+			},
 			(r) => !!(r.json.strategy_id ?? r.json.result?.strategy_id),
 		);
 		const id = created && (created.json.strategy_id ?? created.json.result?.strategy_id);
@@ -119,7 +154,10 @@ if (scenario('pricing strategy')) {
 				strategy_name: 'Тест n8n 2',
 				competitors: { items: [{ competitorId: competitor, coefficient: 1 }] },
 			});
-			await step('pricing strategy: switch off', '/v1/pricing-strategy/status', { strategy_id: id, enabled: false });
+			await step('pricing strategy: switch off', '/v1/pricing-strategy/status', {
+				strategy_id: id,
+				enabled: false,
+			});
 			await step('pricing strategy: delete', '/v1/pricing-strategy/delete', { strategy_id: id });
 		}
 	}
@@ -130,7 +168,12 @@ if (scenario('fbs warehouse')) {
 	const points = await step(
 		'fbs warehouse: drop-off points',
 		'/v1/warehouse/fbs/create/drop-off/list',
-		{ country_code: 'RU', is_kgt: false, 'coordinates.latitude': 55.7558, 'coordinates.longitude': 37.6173 },
+		{
+			country_code: 'RU',
+			is_kgt: false,
+			'coordinates.latitude': 55.7558,
+			'coordinates.longitude': 37.6173,
+		},
 		(r) => r.items.length > 0,
 	);
 	const point = points?.items[0];
@@ -149,7 +192,12 @@ if (scenario('fbs warehouse')) {
 		(await step(
 			'fbs warehouse: return points',
 			'/v1/warehouse/fbs/create/return-point/list',
-			{ country_code: 'RU', 'coordinates.latitude': 55.7558, 'coordinates.longitude': 37.6173, selected_dropoff_point_id: Number(pointId) },
+			{
+				country_code: 'RU',
+				'coordinates.latitude': 55.7558,
+				'coordinates.longitude': 37.6173,
+				selected_dropoff_point_id: Number(pointId),
+			},
 			(r) => r.items.length > 0,
 		));
 	const returnPoint = returns?.items[0]?.id ?? returns?.items[0]?.return_point_id;
@@ -174,14 +222,26 @@ if (scenario('fbs warehouse')) {
 		);
 		if (created?.json.operation_id) {
 			await sleep(5000);
-			const status = await call('/v1/warehouse/operation/status', { operation_id: created.json.operation_id });
+			const status = await call('/v1/warehouse/operation/status', {
+				operation_id: created.json.operation_id,
+			});
 			const failure = status.json?.status === 'ERROR' ? status.json.error?.message : status.error;
 			// A seller of digital goods cannot have warehouses: Ozon refuses the creation for the account.
-			record('fbs warehouse: operation status', failure ? (/digital company|contract/i.test(failure) ? 'ACCT' : 'FAIL') : 'PASS', JSON.stringify(status.json ?? status).slice(0, 250));
+			record(
+				'fbs warehouse: operation status',
+				failure ? (/digital company|contract/i.test(failure) ? 'ACCT' : 'FAIL') : 'PASS',
+				JSON.stringify(status.json ?? status).slice(0, 250),
+			);
 			const id = status.json?.result?.warehouse_id ?? status.json?.result?.entity_id;
 			if (id) {
-				await step('fbs warehouse: listed', '/v2/warehouse/list', {}, (r) => r.items.some((w) => String(w.warehouse_id) === String(id)));
-				await step('fbs warehouse: archive', '/v1/warehouse/archive', { warehouse_id: id, reason: 'Тест n8n', return_point_id: Number(returnPoint) });
+				await step('fbs warehouse: listed', '/v2/warehouse/list', {}, (r) =>
+					r.items.some((w) => String(w.warehouse_id) === String(id)),
+				);
+				await step('fbs warehouse: archive', '/v1/warehouse/archive', {
+					warehouse_id: id,
+					reason: 'Тест n8n',
+					return_point_id: Number(returnPoint),
+				});
 			}
 		}
 	}
@@ -212,7 +272,12 @@ if (scenario('product')) {
 			{ id: 9048, complex_id: 0, values: [{ value: 'Тестовый товар n8n' }] },
 		],
 	};
-	const task = await step('product: import', '/v3/product/import', { items: JSON.stringify([item]) }, (r) => !!(r.json.task_id ?? r.json.result?.task_id));
+	const task = await step(
+		'product: import',
+		'/v3/product/import',
+		{ items: JSON.stringify([item]) },
+		(r) => !!(r.json.task_id ?? r.json.result?.task_id),
+	);
 	const taskId = task && (task.json.task_id ?? task.json.result?.task_id);
 	if (taskId) {
 		let info;
@@ -222,33 +287,97 @@ if (scenario('product')) {
 			const status = info.json?.status ?? info.items?.[0]?.status;
 			if (status && status !== 'pending') break;
 		}
-		record('product: import status', info?.error ? 'FAIL' : 'PASS', JSON.stringify(info?.json ?? info).slice(0, 300));
+		record(
+			'product: import status',
+			info?.error ? 'FAIL' : 'PASS',
+			JSON.stringify(info?.json ?? info).slice(0, 300),
+		);
 		const productId = info?.json?.product_id ?? info?.items?.[0]?.product_id;
 		if (productId) {
-			await step('product: price', '/v1/product/import/prices', { prices: { items: [{ offerId: offer, price: '1100', oldPrice: '1300' }] } });
+			await step('product: price', '/v1/product/import/prices', {
+				prices: { items: [{ offerId: offer, price: '1100', oldPrice: '1300' }] },
+			});
 			await step('product: archive', '/v1/product/archive', { product_id: String(productId) });
-			await step('product: delete', '/v2/products/delete', { products: { items: [{ offerId: offer }] } });
+			await step('product: delete', '/v2/products/delete', {
+				products: { items: [{ offerId: offer }] },
+			});
 		}
 	}
 }
 
 // ---------- Settings written back unchanged, and methods whose refusal is the account's ----------
 if (scenario('returns utilization')) {
-	const current = await step('returns utilization: read', '/v1/returns/settings/utilization/info', {});
+	const current = await step(
+		'returns utilization: read',
+		'/v1/returns/settings/utilization/info',
+		{},
+	);
 	if (current) {
 		const value = (key) => current.json[key] ?? current.json.result?.[key] ?? {};
 		const price = value('utilization_price');
 		const defects = value('utilization_price_defects');
-		await step('returns utilization: write back unchanged', '/v1/returns/settings/utilization/update', {
-			'utilization_price.enabled': !!price.enabled,
-			...(price.value !== undefined ? { 'utilization_price.value': price.value } : {}),
-			'utilization_price_defects.enabled': !!defects.enabled,
-			...(defects.value !== undefined ? { 'utilization_price_defects.value': defects.value } : {}),
-		});
+		await step(
+			'returns utilization: write back unchanged',
+			'/v1/returns/settings/utilization/update',
+			{
+				'utilization_price.enabled': !!price.enabled,
+				...(price.value !== undefined ? { 'utilization_price.value': price.value } : {}),
+				'utilization_price_defects.enabled': !!defects.enabled,
+				...(defects.value !== undefined
+					? { 'utilization_price_defects.value': defects.value }
+					: {}),
+			},
+		);
 	}
 }
 if (scenario('etgb')) {
-	await step('etgb declarations', '/v1/posting/global/etgb', { 'date.from': iso(now - 7 * DAY), 'date.to': iso(now) });
+	await step('etgb declarations', '/v1/posting/global/etgb', {
+		'date.from': iso(now - 7 * DAY),
+		'date.to': iso(now),
+	});
+}
+
+// ---------- Allowed by the owner on 17.12: giveout barcode reset, certificate, delivery polygon ----------
+if (scenario('giveout barcode')) {
+	await step('giveout: barcode enabled', '/v1/return/giveout/is-enabled', {});
+	await step('giveout: barcode reset', '/v1/return/giveout/barcode-reset', {});
+	await step('giveout: barcode after reset', '/v1/return/giveout/barcode', {});
+}
+if (scenario('certificate')) {
+	const number = `ЕАЭС N RU Д-RU.РА01.В.${String(now).slice(-6)}/26`;
+	const created = await step(
+		'certificate: create',
+		'/v2/product/certificate/create',
+		{
+			'params.name': 'Тест n8n',
+			// The format Ozon checks for an EAEU declaration; the number is made up, the record is deleted below.
+			'params.number': number,
+			'params.certificate_type': 'DECLARATION',
+			'params.accordance_type': 'EAEU',
+			'params.certificate_country': 'RU',
+			'params.issue_date': iso(now - 30 * DAY),
+			'params.expired_date.infinite': true,
+			// A declaration lives in the state registry: Ozon takes no files for it.
+		},
+		(r) => !!(r.json.certificate_id ?? r.json.id ?? r.json.result?.id),
+	);
+	const id = created && (created.json.certificate_id ?? created.json.id ?? created.json.result?.id);
+	if (id) {
+		// Ozon finds a certificate by its number, not by its id.
+		await step('certificate: info', '/v1/product/certificate/info', { certificate_number: number });
+		await step('certificate: delete', '/v1/product/certificate/delete', {
+			certificate_id: Number(id),
+		});
+	}
+}
+if (scenario('polygon')) {
+	// Ozon offers no way to delete a polygon that no delivery method uses: the owner accepted that.
+	await step(
+		'polygon: create',
+		'/v1/polygon/create',
+		{ coordinates: '[[[55.7558,37.6173],[55.7558,37.6273],[55.7658,37.6273],[55.7558,37.6173]]]' },
+		(r) => !!(r.json.polygon_id ?? r.json.id),
+	);
 }
 
 const count = (v) => report.filter((r) => r.verdict === v).length;
