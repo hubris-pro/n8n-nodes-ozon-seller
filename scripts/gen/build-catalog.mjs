@@ -1,0 +1,637 @@
+#!/usr/bin/env node
+// Builds nodes/shared/catalog/<node>.json from the official Ozon Seller API documents in .specs/.
+// Structure comes from the Russian document (it is the most complete), texts from the English one,
+// texts of methods missing in English from scripts/gen/translations.json.
+//
+//   node scripts/gen/build-catalog.mjs            build; fails if a text has no translation
+//   node scripts/gen/build-catalog.mjs --report   also write scripts/gen/out/missing-translations.json
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+	enumDescriptions,
+	makeDeref,
+	operationsOf,
+	plainText,
+	requestContentType,
+	requestSchema,
+	responseInfo,
+	shortText,
+} from './schema.mjs';
+import { EXCLUDE, KEEP_DEPRECATED, KEEP_PATHS, NODES, OPERATIONS, RESOURCES, WORDS } from './overrides.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const REPORT = process.argv.includes('--report');
+const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+
+const ru = readJson('.specs/seller.ru.openapi.json');
+const en = readJson('.specs/seller.en.openapi.json');
+const translationsFile = path.join(ROOT, 'scripts/gen/translations.json');
+const translations = fs.existsSync(translationsFile)
+	? JSON.parse(fs.readFileSync(translationsFile, 'utf8'))
+	: {};
+const derefRu = makeDeref(ru);
+const derefEn = makeDeref(en);
+const opsRu = operationsOf(ru);
+const opsEn = operationsOf(en);
+
+const missing = {};
+const warnings = [];
+
+// ---------- naming ----------
+
+const words = (text) =>
+	String(text)
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.split(/[^A-Za-z0-9]+/)
+		.filter(Boolean);
+
+function camel(parts) {
+	const list = parts.flatMap(words).map((w) => w.toLowerCase());
+	return list.map((w, i) => (i === 0 ? w : w[0].toUpperCase() + w.slice(1))).join('');
+}
+
+function humanize(key) {
+	return words(key)
+		.map((w) => WORDS[w.toLowerCase()] ?? w[0].toUpperCase() + w.slice(1).toLowerCase())
+		.join(' ');
+}
+
+const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with', 'via', 'per']);
+
+function titleCase(sentence) {
+	return sentence
+		.replace(/\s*\((version|версия) \d+\)\s*/gi, ' ')
+		.trim()
+		.split(/\s+/)
+		.map((w, i) => {
+			const bare = w.toLowerCase().replace(/[^a-z0-9]/g, '');
+			if (WORDS[bare] && bare === w.toLowerCase()) return WORDS[bare];
+			if (i > 0 && SMALL.has(w.toLowerCase())) return w.toLowerCase();
+			if (/[A-Z].*[A-Z]/.test(w) || /\d/.test(w)) return w;
+			return w[0].toUpperCase() + w.slice(1);
+		})
+		.join(' ');
+}
+
+function sentenceCase(text) {
+	const t = text.replace(/\s*\((version|версия) \d+\)\s*/gi, ' ').trim();
+	return t[0].toUpperCase() + t.slice(1);
+}
+
+// ---------- texts ----------
+
+function note(pathKey, kind, key, ruText) {
+	missing[pathKey] ??= {};
+	if (!plainText(ruText)) return;
+	if (kind === 'field') {
+		missing[pathKey].fields ??= {};
+		missing[pathKey].fields[key] = plainText(ruText).slice(0, 600);
+	} else {
+		missing[pathKey][kind] = plainText(ruText).slice(0, kind === 'description' ? 900 : 300);
+	}
+}
+
+/** The English schema node at a field path like "filter.visibility" or "prices[].offer_id". */
+function enFieldSchema(rootSchema, fieldPath) {
+	let node = derefEn(rootSchema);
+	for (const segment of fieldPath.split('.')) {
+		const isArray = segment.endsWith('[]');
+		const key = isArray ? segment.slice(0, -2) : segment;
+		node = derefEn(node?.properties?.[key]);
+		if (!node) return undefined;
+		if (isArray) node = derefEn(node.items);
+	}
+	return node;
+}
+
+function enFieldDescription(apiPath, rootSchemaEn, fieldPath, rawEn) {
+	if (rawEn?.description) return rawEn.description;
+	const t = translations[apiPath]?.fields?.[fieldPath];
+	if (t !== undefined) return t;
+	return undefined;
+}
+
+// ---------- selection ----------
+
+const unversioned = (p) => p.replace(/^\/v\d+\//, '/');
+const versionOf = (p) => Number(/^\/v(\d+)\//.exec(p)?.[1] ?? 0);
+
+function selectPaths() {
+	const groups = new Map();
+	for (const [p, { op }] of opsRu) {
+		if (EXCLUDE.has(p)) continue;
+		if (op.deprecated && !KEEP_DEPRECATED.has(p)) continue;
+		const key = unversioned(p);
+		if (!groups.has(key)) groups.set(key, []);
+		groups.get(key).push(p);
+	}
+	const chosen = [];
+	for (const list of groups.values()) {
+		list.sort((a, b) => versionOf(b) - versionOf(a));
+		chosen.push(list[0], ...list.slice(1).filter((p) => KEEP_PATHS.has(p)));
+	}
+	const dropped = [...opsRu.keys()].filter((p) => opsRu.get(p).op.deprecated && !chosen.includes(p));
+	const orphans = dropped.filter((p) => !chosen.some((c) => unversioned(c) === unversioned(p)));
+	if (orphans.length) warnings.push(`deprecated without a newer version, left out: ${orphans.join(', ')}`);
+	return chosen.sort();
+}
+
+function resourceOf(p) {
+	for (const rule of RESOURCES) {
+		if (rule.paths.some((re) => re.test(p))) return rule;
+	}
+	return undefined;
+}
+
+// ---------- fields ----------
+
+const PAGE_KEYS = new Set(['last_id', 'cursor', 'offset', 'page', 'page_size', 'limit', 'page_token']);
+const SCALARS = new Set(['string', 'integer', 'number', 'boolean']);
+
+function kindOf(schema) {
+	const s = derefRu(schema);
+	if (!s) return 'unknown';
+	if (s.type === 'array' || (s.items && !s.properties)) {
+		const item = derefRu(s.items);
+		if (item && (item.properties || item.type === 'object' || item.oneOf)) return 'objectList';
+		return 'scalarList';
+	}
+	if (s.properties || s.type === 'object') return s.properties ? 'object' : 'json';
+	if (SCALARS.has(s.type) || s.enum) return 'scalar';
+	return 'scalar';
+}
+
+const isSimpleObject = (schema) => {
+	const s = derefRu(schema);
+	return Object.values(s?.properties ?? {}).every((v) => {
+		const k = kindOf(v);
+		return k === 'scalar' || k === 'scalarList';
+	});
+};
+
+const GROUP_NAMES = { filter: ['filters', 'Filters'], filters: ['filters', 'Filters'], with: ['include', 'Include'] };
+
+function scalarField(ctx, key, schemaRu, segs, required, group) {
+	const s = derefRu(schemaRu);
+	const fieldPath = segs.join('.');
+	const rawEn = enFieldSchema(ctx.enRoot, fieldPath);
+	const descEn = enFieldDescription(ctx.apiPath, ctx.enRoot, fieldPath, rawEn);
+	const ruDesc = schemaRu.description || s.description || '';
+	if (descEn === undefined && ruDesc) note(ctx.apiPath, 'field', fieldPath, ruDesc);
+	const text = descEn ?? ruDesc;
+	const field = {
+		name: camel(segs.map((x) => x.replace('[]', ''))),
+		displayName: humanize(ctx.displayPrefix.concat(key).join(' ')),
+		path: fieldPath,
+		required: required || undefined,
+		group: required ? undefined : group,
+		description: shortText(text, 300) || undefined,
+	};
+	const list = s.type === 'array' || (s.items && !s.properties);
+	const item = list ? derefRu(s.items) ?? {} : s;
+	const enumValues = item.enum;
+	const enumText = enumDescriptions(descEn ?? (rawEn?.items ? derefEn(rawEn.items)?.description : '') ?? '');
+	if (enumValues?.length) {
+		field.type = list ? 'multiOptions' : 'options';
+		field.options = enumValues
+			.map((value) => ({
+				name: humanizeValue(value),
+				value,
+				description: enumText[value] ? optionText(enumText[value]) : undefined,
+			}))
+			.sort((a, b) => a.name.localeCompare(b.name));
+		dedupeOptionNames(field.options);
+		field.default = list ? [] : (s.default ?? enumValues[0]);
+		if (field.description) field.description = stripEnumList(field.description, enumValues);
+	} else if (list) {
+		field.type = item.type === 'integer' || item.type === 'number' ? 'numberList' : 'stringList';
+		field.default = '';
+	} else if (s.type === 'boolean') {
+		field.type = 'boolean';
+		field.default = s.default ?? false;
+		field.description = booleanDescription(field.description, field.displayName);
+	} else if (s.type === 'integer' || s.type === 'number') {
+		field.type = 'number';
+		field.default = typeof s.default === 'number' ? s.default : 0;
+		if (s.type === 'integer') field.integer = true;
+	} else if (s.format === 'date-time' || s.format === 'date') {
+		field.type = 'dateTime';
+		field.default = '';
+		if (s.format === 'date') field.dateOnly = true;
+	} else if (s.format === 'binary') {
+		field.type = 'binary';
+		field.default = 'data';
+	} else {
+		field.type = 'string';
+		field.default = typeof s.default === 'string' ? s.default : '';
+	}
+	return field;
+}
+
+function optionText(text) {
+	const t = shortText(text, 200).replace(/[.;,\s]+$/, '');
+	return t ? t[0].toUpperCase() + t.slice(1) : undefined;
+}
+
+const VALUE_NAMES = { asc: 'Ascending', desc: 'Descending' };
+
+function humanizeValue(value) {
+	if (VALUE_NAMES[String(value).toLowerCase()]) return VALUE_NAMES[String(value).toLowerCase()];
+	const v = String(value);
+	if (/^[A-Z0-9_]+$/.test(v) || /^[a-z0-9_ -]+$/.test(v)) {
+		return v
+			.toLowerCase()
+			.split(/[_\s-]+/)
+			.filter(Boolean)
+			.map((w, i) => WORDS[w] ?? (i === 0 ? w[0].toUpperCase() + w.slice(1) : w))
+			.join(' ');
+	}
+	return v;
+}
+
+function dedupeOptionNames(options) {
+	const seen = new Map();
+	for (const o of options) seen.set(o.name, (seen.get(o.name) ?? 0) + 1);
+	for (const o of options) if (seen.get(o.name) > 1) o.name = `${o.name} (${o.value})`;
+}
+
+/** A field description without the list of its values: the options describe them. */
+function stripEnumList(text, values) {
+	let cut = text.length;
+	for (const value of values) {
+		const re = new RegExp(`(?:^|[\\s:,;(])-?\\s*${String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*(?:—|–|-|:)`);
+		const m = re.exec(text);
+		if (m && m.index < cut) cut = m.index;
+	}
+	const head = text.slice(0, cut).replace(/[\s:,;—–-]+$/, '').trim();
+	if (!head) return undefined;
+	return /[.!?]$/.test(head) ? head : `${head}.`;
+}
+
+function booleanDescription(description, displayName) {
+	const base = (description ?? '')
+		.replace(/^`?true`?,?\s*(if|when)\s*/i, '')
+		.replace(/^(if|when)\s+/i, '');
+	if (/^whether /i.test(base)) return base;
+	if (!base) return `Whether to set ${displayName.toLowerCase()}`;
+	return `Whether ${base[0].toLowerCase()}${base.slice(1)}`;
+}
+
+/** Fields of an object schema; nested objects are flattened, deeper parts become JSON fields. */
+function objectFields(ctx, schemaRu, prefix, parentRequired, group, depth, out) {
+	const s = derefRu(schemaRu);
+	const required = new Set(s?.oneOf ? [] : (s?.required ?? []));
+	const keys = Object.keys(s?.properties ?? {}).sort();
+	for (const key of keys) {
+		if (depth === 0 && ctx.pageKeys.has(key)) continue;
+		const child = s.properties[key];
+		const segs = [...prefix, key];
+		const isRequired = parentRequired && required.has(key);
+		const kind = kindOf(child);
+		if (kind === 'scalar' || kind === 'scalarList') {
+			out.push(scalarField(ctx, key, child, segs, isRequired, group));
+		} else if (kind === 'object' && depth < 3) {
+			const [groupName, groupLabel] = GROUP_NAMES[key] ?? [camel([key]), humanize(key)];
+			const childGroup = depth === 0 ? groupName : group;
+			if (depth === 0 && !ctx.groups.has(groupName)) ctx.groups.set(groupName, groupLabel);
+			const saved = ctx.displayPrefix;
+			ctx.displayPrefix = depth === 0 && GROUP_NAMES[key] ? [] : depth === 0 ? [] : [...saved, key];
+			objectFields(ctx, child, segs, isRequired, childGroup, depth + 1, out);
+			ctx.displayPrefix = saved;
+		} else if (kind === 'objectList' && depth < 2 && isSimpleObject(derefRu(child).items)) {
+			const itemsRu = derefRu(derefRu(child).items);
+			const itemRequired = new Set(itemsRu.required ?? []);
+			const children = [];
+			const saved = ctx.displayPrefix;
+			ctx.displayPrefix = [];
+			for (const childKey of Object.keys(itemsRu.properties ?? {}).sort()) {
+				const f = scalarField(
+					ctx,
+					childKey,
+					itemsRu.properties[childKey],
+					[...segs.slice(0, -1), `${key}[]`, childKey],
+					false,
+					undefined,
+				);
+				f.name = camel([childKey]);
+				f.path = childKey;
+				if (itemRequired.has(childKey)) f.itemRequired = true;
+				children.push(f);
+			}
+			ctx.displayPrefix = saved;
+			const fieldPath = segs.join('.');
+			const rawEn = enFieldSchema(ctx.enRoot, fieldPath);
+			const descEn = enFieldDescription(ctx.apiPath, ctx.enRoot, fieldPath, rawEn);
+			if (descEn === undefined && child.description) note(ctx.apiPath, 'field', fieldPath, child.description);
+			out.push({
+				name: camel(segs),
+				displayName: humanize(ctx.displayPrefix.concat(key).join(' ')),
+				path: fieldPath,
+				type: 'fixedCollection',
+				required: isRequired || undefined,
+				group: isRequired ? undefined : group,
+				description: shortText(descEn ?? child.description ?? '', 300) || undefined,
+				default: {},
+				children,
+			});
+		} else {
+			const fieldPath = segs.join('.');
+			const rawEn = enFieldSchema(ctx.enRoot, fieldPath);
+			const descEn = enFieldDescription(ctx.apiPath, ctx.enRoot, fieldPath, rawEn);
+			const ruDesc = child.description || derefRu(child)?.description || '';
+			if (descEn === undefined && ruDesc) note(ctx.apiPath, 'field', fieldPath, ruDesc);
+			out.push({
+				name: camel(segs),
+				displayName: humanize(ctx.displayPrefix.concat(key).join(' ')),
+				path: fieldPath,
+				type: 'json',
+				jsonKind: kind === 'objectList' || kind === 'scalarList' ? 'array' : 'object',
+				required: isRequired || undefined,
+				group: isRequired ? undefined : group,
+				description: shortText(descEn ?? ruDesc, 300) || undefined,
+				default: kind === 'objectList' ? '[]' : '{}',
+				example: exampleOf(child),
+			});
+		}
+	}
+}
+
+/** A small JSON example of a schema, shown as the placeholder of JSON fields. */
+function exampleOf(schema, depth = 0) {
+	const s = derefRu(schema);
+	if (!s || depth > 4) return undefined;
+	if (s.example !== undefined && depth > 0) return s.example;
+	if (s.type === 'array' || s.items) {
+		const item = exampleOf(s.items, depth + 1);
+		return item === undefined ? [] : [item];
+	}
+	if (s.properties) {
+		const out = {};
+		for (const [k, v] of Object.entries(s.properties).slice(0, 8)) out[k] = exampleOf(v, depth + 1);
+		return out;
+	}
+	if (s.enum) return s.enum[0];
+	if (s.type === 'integer' || s.type === 'number') return 0;
+	if (s.type === 'boolean') return false;
+	return '';
+}
+
+// ---------- pagination and answers ----------
+
+function maxOf(schemaRu, schemaEn) {
+	const s = derefRu(schemaRu);
+	if (typeof s?.maximum === 'number') return s.maximum;
+	const texts = [schemaRu?.description, s?.description, schemaEn?.description].filter(Boolean).join(' ');
+	const m =
+		/(?:maximum|max\.?|up to|не больше|максимум|максимальное(?: значение)?(?: —)?|до)\s*(?:is|—|-|:)?\s*`?(\d[\d\s]*)`?/i.exec(texts);
+	return m ? Number(m[1].replace(/\s/g, '')) : undefined;
+}
+
+function findKeyPath(schema, names, depth = 0) {
+	const s = derefRu(schema);
+	if (!s?.properties || depth > 1) return undefined;
+	for (const name of names) if (s.properties[name]) return name;
+	for (const [k, v] of Object.entries(s.properties)) {
+		const sub = findKeyPath(v, names, depth + 1);
+		if (sub) return `${k}.${sub}`;
+	}
+	return undefined;
+}
+
+function listPathOf(respSchema) {
+	const s = derefRu(respSchema);
+	if (!s?.properties) return undefined;
+	const candidates = (container, prefix) => {
+		const c = derefRu(container);
+		const entries = Object.entries(c?.properties ?? {});
+		const lists = entries.filter(([k, v]) => kindOf(v) === 'objectList' && !/^errors?$/.test(k));
+		// Split only a container whose other properties are counters and cursors, not data.
+		const META = /^(has_next|last_id|cursor|next_cursor|page|page_token|next_page_token|offset|counter|timestamp)$|(^|_)(count|total)(_|$)/;
+		const others = entries.filter(([k]) => !lists.some(([l]) => l === k) && !META.test(k));
+		if (lists.length !== 1 || others.length) return [];
+		return lists.map(([k]) => (prefix ? `${prefix}.${k}` : k));
+	};
+	const keys = Object.keys(s.properties);
+	if (keys.length === 1 && keys[0] === 'result') {
+		const r = derefRu(s.properties.result);
+		if (kindOf(r) === 'objectList') return 'result';
+		const inner = candidates(r, 'result');
+		return inner.length === 1 ? inner[0] : undefined;
+	}
+	const top = candidates(s, '');
+	if (top.length === 1) return top[0];
+	return undefined;
+}
+
+function paginationOf(rootRu, rootEn, respSchema) {
+	const s = derefRu(rootRu);
+	const keys = new Set(Object.keys(s?.properties ?? {}));
+	let kind;
+	if (keys.has('last_id')) kind = 'lastId';
+	else if (keys.has('cursor')) kind = 'cursor';
+	else if (keys.has('page_token')) kind = 'pageToken';
+	else if (keys.has('offset')) kind = 'offset';
+	else if (keys.has('page') && (keys.has('page_size') || keys.has('limit'))) kind = 'page';
+	if (!kind) return undefined;
+	const sizeKey = keys.has('page_size') ? 'page_size' : keys.has('limit') ? 'limit' : undefined;
+	const sizeRu = sizeKey ? s.properties[sizeKey] : undefined;
+	const sizeEn = sizeKey ? derefEn(rootEn)?.properties?.[sizeKey] : undefined;
+	const page = {
+		kind,
+		sizeKey,
+		max: sizeKey ? (maxOf(sizeRu, sizeEn) ?? derefRu(sizeRu)?.default) : undefined,
+		sizeRequired: sizeKey ? (s.required ?? []).includes(sizeKey) : undefined,
+		next:
+			kind === 'lastId'
+				? findKeyPath(respSchema, ['last_id'])
+				: kind === 'cursor'
+					? findKeyPath(respSchema, ['cursor', 'next_cursor'])
+					: kind === 'pageToken'
+						? findKeyPath(respSchema, ['page_token', 'next_page_token'])
+						: undefined,
+		hasNext: findKeyPath(respSchema, ['has_next']),
+		total: findKeyPath(respSchema, ['total', 'total_count', 'count']),
+		pageCount: kind === 'page' ? findKeyPath(respSchema, ['page_count']) : undefined,
+	};
+	return page;
+}
+
+// ---------- operations ----------
+
+const WRITE_VERBS =
+	/^(create|update|delete|remove|set|add|bind|unbind|link|archive|unarchive|upload|send|mark|approve|accept|decline|reject|cancel|generate|enable|disable|start|stop|repeat|leave|connect|change|edit|move|transfer|split|pass|confirm|register|registrate|toggle|activate|deactivate|fill|place|put|reset|open|import|indicate|specify|perform|collect|assemble|reschedule|verify|check and save|save|turn|call|pause|resume|unpause|validate)\b/i;
+const READ_VERBS =
+	/^(get|list|info|information|search|check|number|available|count|chat history|details|directory|tree|status|find|question details|products with|certificate information|competitor|strategy info|possible|characteristic|category|report|analytics|data|sales|balance|transaction|total|summary|shipment list|warehouse|clusters?|delivery|points?|returns?|stocks?|barcode value|value of|label|act|acts|lists?|order|posting)\b/i;
+const READ_LAST = /^(list|get|info|search|count|status|tree|values|attribute|history|summary|totals|map|top|candidates|types|details|data|limit|description|is-enabled|params|options|timetable|rules|counter|bundle|available_warehouses|accordance-types|rating-by-sku|subscription|wrong-volume|discounted|restrictions|get-by-barcode|get-pdf|get-png|get-barcode|get-postings|get-container-labels|change-restrictions|competitors|by-day|json|text|turnover|stocks|prices|balance|compensation|decompensation|mutual-settlement|buyout|document-b2b-sales|realization)$/;
+
+/** Changes data: never repeated after a server error. Decided by the English name first. */
+function isWrite(p, summaryEn) {
+	const summary = (summaryEn ?? '').trim();
+	if (WRITE_VERBS.test(summary)) return !/^check\b(?! and save)/i.test(summary);
+	if (READ_VERBS.test(summary)) return false;
+	return !READ_LAST.test(p.split('/').pop());
+}
+
+function premiumOf(op) {
+	const text = `${op.description ?? ''} ${(op.tags ?? []).join(' ')}`;
+	const found = [];
+	if (/Управление отзывами/.test(text)) found.push('Review Management');
+	if (/Premium Plus/.test(text)) found.push('Premium Plus');
+	if (/Premium Pro/.test(text)) found.push('Premium Pro');
+	if (!found.length && (op.tags ?? []).includes('Premium')) found.push('Premium');
+	return found.length ? found.join(' or ') : undefined;
+}
+
+function buildOperation(p) {
+	const { method, op } = opsRu.get(p);
+	const enEntry = opsEn.get(p);
+	const opEn = enEntry?.op;
+	const rule = resourceOf(p);
+	if (!rule) {
+		warnings.push(`no resource for ${p}`);
+		return undefined;
+	}
+	const fix = OPERATIONS[p] ?? {};
+	const t = translations[p] ?? {};
+	let summary = opEn?.summary ?? t.summary;
+	if (!summary) {
+		note(p, 'summary', '', op.summary ?? '');
+		summary = op.summary ?? p;
+	}
+	let descriptionText = opEn ? (opEn.description ?? '') : t.description;
+	if (descriptionText === undefined && plainText(op.description)) note(p, 'description', '', op.description);
+	if (descriptionText === undefined) descriptionText = '';
+
+	const rootRu = requestSchema(op);
+	const rootEn = opEn ? requestSchema(opEn) : undefined;
+	const resp = responseInfo(op);
+	const detected = fix.page === false ? undefined : paginationOf(rootRu, rootEn, resp.schema);
+	const page = detected && fix.page ? { ...detected, ...fix.page } : detected;
+	const ctx = {
+		apiPath: p,
+		enRoot: rootEn,
+		groups: new Map(),
+		pageKeys: new Set(page ? [page.kind === 'lastId' ? 'last_id' : page.kind === 'pageToken' ? 'page_token' : page.kind, page.sizeKey].filter(Boolean) : []),
+		displayPrefix: [],
+	};
+	const fields = [];
+	if (rootRu) objectFields(ctx, rootRu, [], true, 'additionalFields', 0, fields);
+	if (fields.some((f) => f.group === 'additionalFields')) ctx.groups.set('additionalFields', 'Additional Fields');
+
+	const binaryTypes = resp.types.filter((x) => x !== 'application/json' && x !== 'example');
+	const list = fix.list !== undefined ? fix.list || undefined : listPathOf(resp.schema);
+	const respRoot = derefRu(resp.schema);
+	const unwrap =
+		respRoot?.properties && Object.keys(respRoot.properties).length === 1 && respRoot.properties.result
+			? 'result'
+			: undefined;
+
+	const resourceName = rule.name;
+	const operation = {
+		resource: rule.value,
+		value: fix.value ?? camel(unversioned(p).split('/')),
+		name: fix.name ?? titleCase(summary),
+		action: fix.action ?? sentenceCase(summary),
+		description: fix.description ?? (shortText(descriptionText, 400) || `${sentenceCase(summary)}.`),
+		method,
+		path: p,
+		write: fix.write ?? isWrite(p, opEn?.summary ?? t.summary ?? ''),
+		beta: (op.tags ?? []).includes('BetaMethod') || undefined,
+		premium: premiumOf(op),
+		contentType: requestContentType(op) === 'multipart' ? 'multipart' : undefined,
+		groups: [...ctx.groups].map(([name, displayName]) => ({ name, displayName })),
+		fields,
+		page,
+		list: page || fix.list !== undefined || list ? list : undefined,
+		listKey: fix.listKey,
+		unwrap: list ? undefined : unwrap,
+		output:
+			fix.output ??
+			(binaryTypes.length ? { kind: 'binary', mime: binaryTypes[0], fileName: fileNameOf(p, binaryTypes[0]) } : undefined),
+		custom: fix.custom,
+	};
+	if (!operation.groups.length) delete operation.groups;
+	if (operation.name.toLowerCase() === resourceName.toLowerCase()) operation.name = titleCase(summary);
+	return operation;
+}
+
+function fileNameOf(p, mime) {
+	const ext = mime.includes('pdf') ? 'pdf' : mime.includes('png') ? 'png' : mime.includes('csv') ? 'csv' : 'bin';
+	return `${p.split('/').filter(Boolean).slice(1).join('-')}.${ext}`;
+}
+
+// ---------- write ----------
+
+function clean(value) {
+	if (Array.isArray(value)) return value.map(clean);
+	if (value && typeof value === 'object') {
+		const out = {};
+		for (const [k, v] of Object.entries(value)) if (v !== undefined) out[k] = clean(v);
+		return out;
+	}
+	return value;
+}
+
+const selected = selectPaths();
+const byNode = {};
+for (const p of selected) {
+	const operation = buildOperation(p);
+	if (!operation) continue;
+	const rule = resourceOf(p);
+	byNode[rule.node] ??= { resources: new Map(), operations: [] };
+	byNode[rule.node].resources.set(rule.value, rule.name);
+	byNode[rule.node].operations.push(operation);
+}
+
+// unique values inside a resource
+for (const { operations } of Object.values(byNode)) {
+	const seen = new Map();
+	for (const o of operations) {
+		const key = `${o.resource}.${o.value}`;
+		if (seen.has(key)) throw new Error(`duplicate operation ${key}: ${seen.get(key)} and ${o.path}`);
+		seen.set(key, o.path);
+	}
+	const names = new Map();
+	for (const o of operations) {
+		const key = `${o.resource}.${o.name}`;
+		if (names.has(key)) o.name = `${o.name} (${o.path.split('/')[1]})`;
+		names.set(key, o.path);
+	}
+}
+
+const outDir = path.join(ROOT, 'nodes/shared/catalog');
+fs.mkdirSync(outDir, { recursive: true });
+let total = 0;
+for (const node of Object.keys(NODES)) {
+	const data = byNode[node];
+	if (!data) continue;
+	const order = RESOURCES.filter((r) => r.node === node).map((r) => r.value);
+	const resources = [...data.resources]
+		.map(([value, name]) => ({ value, name }))
+		.sort((a, b) => a.name.localeCompare(b.name));
+	const operations = data.operations.sort(
+		(a, b) => order.indexOf(a.resource) - order.indexOf(b.resource) || a.name.localeCompare(b.name),
+	);
+	total += operations.length;
+	const catalog = clean({ node, source: '2026-12-17', resources, operations });
+	const cyrillic = JSON.stringify(catalog).match(/[^"]{0,40}[\u0400-\u04FF][^"]{0,40}/);
+	if (cyrillic) throw new Error(`${node}: Russian text left in the catalog: ${cyrillic[0]}`);
+	fs.writeFileSync(path.join(outDir, `${node}.json`), JSON.stringify(catalog, null, '\t') + '\n');
+	console.log(`${node}: ${resources.length} resources, ${operations.length} operations`);
+}
+console.log(`total ${total} operations`);
+for (const w of warnings) console.warn(`warning: ${w}`);
+
+const missingCount = Object.keys(missing).length;
+if (REPORT || missingCount) {
+	const dir = path.join(ROOT, 'scripts/gen/out');
+	fs.mkdirSync(dir, { recursive: true });
+	fs.writeFileSync(path.join(dir, 'missing-translations.json'), JSON.stringify(missing, null, '\t') + '\n');
+}
+if (missingCount) {
+	const fieldCount = Object.values(missing).reduce((n, m) => n + Object.keys(m.fields ?? {}).length, 0);
+	console.error(`missing English texts: ${missingCount} methods, ${fieldCount} fields → scripts/gen/out/missing-translations.json`);
+	if (!REPORT) process.exitCode = 1;
+}

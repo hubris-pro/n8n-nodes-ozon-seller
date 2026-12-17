@@ -1,0 +1,5491 @@
+{
+	"node": "ozonOrders",
+	"source": "2026-12-17",
+	"resources": [
+		{
+			"value": "digitalPosting",
+			"name": "Digital Posting"
+		},
+		{
+			"value": "fboPosting",
+			"name": "FBO Posting"
+		},
+		{
+			"value": "fbsAssembly",
+			"name": "FBS Assembly"
+		},
+		{
+			"value": "fbsContainer",
+			"name": "FBS Cargo Place"
+		},
+		{
+			"value": "fbsPosting",
+			"name": "FBS Posting"
+		},
+		{
+			"value": "fbsShipment",
+			"name": "FBS Shipment"
+		},
+		{
+			"value": "logisticsDelivery",
+			"name": "Ozon Logistics Delivery"
+		},
+		{
+			"value": "logisticsOrder",
+			"name": "Ozon Logistics Order"
+		},
+		{
+			"value": "pass",
+			"name": "Pass"
+		},
+		{
+			"value": "receipt",
+			"name": "Receipt"
+		},
+		{
+			"value": "return",
+			"name": "Return"
+		},
+		{
+			"value": "returnShipment",
+			"name": "Return Shipment"
+		},
+		{
+			"value": "cancellation",
+			"name": "rFBS Cancellation"
+		},
+		{
+			"value": "rfbsDelivery",
+			"name": "rFBS Delivery"
+		},
+		{
+			"value": "rfbsReturn",
+			"name": "rFBS Return"
+		}
+	],
+	"operations": [
+		{
+			"resource": "pass",
+			"value": "carriagePassCreate",
+			"name": "Create a Pass",
+			"action": "Create a pass",
+			"description": "The identifier of the created pass will be added to the shipment.",
+			"method": "POST",
+			"path": "/v1/carriage/pass/create",
+			"write": true,
+			"fields": [
+				{
+					"name": "arrivalPasses",
+					"displayName": "Arrival Passes",
+					"path": "arrival_passes",
+					"type": "fixedCollection",
+					"required": true,
+					"description": "List of passes.",
+					"default": {},
+					"children": [
+						{
+							"name": "driverName",
+							"displayName": "Driver Name",
+							"path": "driver_name",
+							"description": "Driver full name.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "driverPhone",
+							"displayName": "Driver Phone",
+							"path": "driver_phone",
+							"description": "Driver phone number.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "vehicleLicensePlate",
+							"displayName": "Vehicle License Plate",
+							"path": "vehicle_license_plate",
+							"description": "Car license plate.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "vehicleModel",
+							"displayName": "Vehicle Model",
+							"path": "vehicle_model",
+							"description": "Car model.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "withReturns",
+							"displayName": "With Returns",
+							"path": "with_returns",
+							"description": "Whether you will export returns. Default is false.",
+							"type": "boolean",
+							"default": false
+						}
+					]
+				},
+				{
+					"name": "carriageId",
+					"displayName": "Carriage ID",
+					"path": "carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "pass",
+			"value": "returnPassCreate",
+			"name": "Create a Return Pass",
+			"action": "Create a return pass",
+			"description": "Create a return pass.",
+			"method": "POST",
+			"path": "/v1/return/pass/create",
+			"write": true,
+			"fields": [
+				{
+					"name": "arrivalPasses",
+					"displayName": "Arrival Passes",
+					"path": "arrival_passes",
+					"type": "fixedCollection",
+					"required": true,
+					"description": "Array of passes.",
+					"default": {},
+					"children": [
+						{
+							"name": "arrivalTime",
+							"displayName": "Arrival Time",
+							"path": "arrival_time",
+							"description": "Date and time of arrival in UTC format. At that time, the pass will become valid.",
+							"type": "dateTime",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "driverName",
+							"displayName": "Driver Name",
+							"path": "driver_name",
+							"description": "Driver full name.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "driverPhone",
+							"displayName": "Driver Phone",
+							"path": "driver_phone",
+							"description": "Driver phone number.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "dropoffPointId",
+							"displayName": "Dropoff Point ID",
+							"path": "dropoff_point_id",
+							"description": "Drop-off point identifier for which the pass is issued.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						},
+						{
+							"name": "vehicleLicensePlate",
+							"displayName": "Vehicle License Plate",
+							"path": "vehicle_license_plate",
+							"description": "Car license plate.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "vehicleModel",
+							"displayName": "Vehicle Model",
+							"path": "vehicle_model",
+							"description": "Car model.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "warehouseId",
+							"displayName": "Warehouse ID",
+							"path": "warehouse_id",
+							"description": "Warehouse identifier. You can get it using the /v1/warehouse/list method.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						}
+					]
+				}
+			]
+		},
+		{
+			"resource": "pass",
+			"value": "carriagePassDelete",
+			"name": "Delete Pass",
+			"action": "Delete pass",
+			"description": "Delete pass.",
+			"method": "POST",
+			"path": "/v1/carriage/pass/delete",
+			"write": true,
+			"fields": [
+				{
+					"name": "arrivalPassIds",
+					"displayName": "Arrival Pass IDs",
+					"path": "arrival_pass_ids",
+					"required": true,
+					"description": "Pass identifiers.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "carriageId",
+					"displayName": "Carriage ID",
+					"path": "carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "pass",
+			"value": "returnPassDelete",
+			"name": "Delete Return Pass",
+			"action": "Delete return pass",
+			"description": "Delete return pass.",
+			"method": "POST",
+			"path": "/v1/return/pass/delete",
+			"write": true,
+			"fields": [
+				{
+					"name": "arrivalPassIds",
+					"displayName": "Arrival Pass IDs",
+					"path": "arrival_pass_ids",
+					"required": true,
+					"description": "Pass identifiers.",
+					"type": "stringList",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "pass",
+			"value": "passList",
+			"name": "List of Passes",
+			"action": "List of passes",
+			"description": "List of passes.",
+			"method": "POST",
+			"path": "/v1/pass/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterArrivalPassIds",
+					"displayName": "Arrival Pass IDs",
+					"path": "filter.arrival_pass_ids",
+					"group": "filters",
+					"description": "Filter by pass identifier.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterArrivalReason",
+					"displayName": "Arrival Reason",
+					"path": "filter.arrival_reason",
+					"group": "filters",
+					"description": "Filter by purpose of arrival: - FBS_DELIVERY—delivery. - FBS_RETURN—take out returns. If the parameter isn't specified, both purposes are considered. The specified purpose must be in the list of reasons for passes.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterDropoffPointIds",
+					"displayName": "Dropoff Point IDs",
+					"path": "filter.dropoff_point_ids",
+					"group": "filters",
+					"description": "Filter by drop-off points identifier.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterOnlyActivePasses",
+					"displayName": "Only Active Passes",
+					"path": "filter.only_active_passes",
+					"group": "filters",
+					"description": "Whether true to get only active pass requests.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "filterWarehouseIds",
+					"displayName": "Warehouse IDs",
+					"path": "filter.warehouse_ids",
+					"group": "filters",
+					"description": "Filter by seller's warehouses identifier. You can get it using the /v1/warehouse/list method.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 1000,
+				"sizeRequired": true,
+				"next": "cursor"
+			},
+			"list": "arrival_passes"
+		},
+		{
+			"resource": "pass",
+			"value": "carriagePassUpdate",
+			"name": "Update Pass",
+			"action": "Update pass",
+			"description": "Update pass.",
+			"method": "POST",
+			"path": "/v1/carriage/pass/update",
+			"write": true,
+			"fields": [
+				{
+					"name": "arrivalPasses",
+					"displayName": "Arrival Passes",
+					"path": "arrival_passes",
+					"type": "fixedCollection",
+					"required": true,
+					"description": "List of passes.",
+					"default": {},
+					"children": [
+						{
+							"name": "driverName",
+							"displayName": "Driver Name",
+							"path": "driver_name",
+							"description": "Driver full name.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "driverPhone",
+							"displayName": "Driver Phone",
+							"path": "driver_phone",
+							"description": "Driver phone number.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "id",
+							"displayName": "ID",
+							"path": "id",
+							"description": "Pass identifier.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						},
+						{
+							"name": "vehicleLicensePlate",
+							"displayName": "Vehicle License Plate",
+							"path": "vehicle_license_plate",
+							"description": "Car license plate.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "vehicleModel",
+							"displayName": "Vehicle Model",
+							"path": "vehicle_model",
+							"description": "Car model.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "withReturns",
+							"displayName": "With Returns",
+							"path": "with_returns",
+							"description": "Whether you will export returns. Default is false.",
+							"type": "boolean",
+							"default": false
+						}
+					]
+				},
+				{
+					"name": "carriageId",
+					"displayName": "Carriage ID",
+					"path": "carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "pass",
+			"value": "returnPassUpdate",
+			"name": "Update Return Pass",
+			"action": "Update return pass",
+			"description": "Update return pass.",
+			"method": "POST",
+			"path": "/v1/return/pass/update",
+			"write": true,
+			"fields": [
+				{
+					"name": "arrivalPasses",
+					"displayName": "Arrival Passes",
+					"path": "arrival_passes",
+					"type": "fixedCollection",
+					"required": true,
+					"description": "Array of passes.",
+					"default": {},
+					"children": [
+						{
+							"name": "arrivalPassId",
+							"displayName": "Arrival Pass ID",
+							"path": "arrival_pass_id",
+							"description": "Pass identifier.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						},
+						{
+							"name": "arrivalTime",
+							"displayName": "Arrival Time",
+							"path": "arrival_time",
+							"description": "Date and time of arrival in UTC format. At this time the pass will begin to be valid. To change your arrival time, use the /v1/carriage/pass/update method.",
+							"type": "dateTime",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "driverName",
+							"displayName": "Driver Name",
+							"path": "driver_name",
+							"description": "Driver full name.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "driverPhone",
+							"displayName": "Driver Phone",
+							"path": "driver_phone",
+							"description": "Driver phone number.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "vehicleLicensePlate",
+							"displayName": "Vehicle License Plate",
+							"path": "vehicle_license_plate",
+							"description": "Car license plate.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "vehicleModel",
+							"displayName": "Vehicle Model",
+							"path": "vehicle_model",
+							"description": "Car model.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						}
+					]
+				}
+			]
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerCancel",
+			"name": "Cancel a Cargo Place",
+			"action": "Cancel a cargo place",
+			"description": "Cancels cargo places.",
+			"method": "POST",
+			"path": "/v1/carriage/container/cancel",
+			"write": true,
+			"fields": [
+				{
+					"name": "containerIds",
+					"displayName": "Container IDs",
+					"path": "container_ids",
+					"required": true,
+					"description": "Cargo place identifiers.",
+					"type": "stringList",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerApprove",
+			"name": "Confirm Cargo Place Contents",
+			"action": "Confirm cargo place contents",
+			"description": "Confirms the contents of cargo places.",
+			"method": "POST",
+			"path": "/v1/carriage/container/approve",
+			"write": true,
+			"fields": [
+				{
+					"name": "containerIds",
+					"displayName": "Container IDs",
+					"path": "container_ids",
+					"required": true,
+					"description": "Cargo place identifiers.",
+					"type": "stringList",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerCreate",
+			"name": "Create a Cargo Place",
+			"action": "Create a cargo place",
+			"description": "Creates cargo places for a warehouse.",
+			"method": "POST",
+			"path": "/v1/carriage/container/create",
+			"write": true,
+			"fields": [
+				{
+					"name": "cargoType",
+					"displayName": "Cargo Type",
+					"path": "cargo_type",
+					"required": true,
+					"description": "Cargo place type: - box — box; - pallet — pallet.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "containersCount",
+					"displayName": "Containers Count",
+					"path": "containers_count",
+					"required": true,
+					"description": "Number of cargo places.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "sortType",
+					"displayName": "Sort Type",
+					"path": "sort_type",
+					"required": true,
+					"description": "Sorting type: - sort — sortable; - non-sort — non-sortable.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "warehouseId",
+					"displayName": "Warehouse ID",
+					"path": "warehouse_id",
+					"required": true,
+					"description": "Warehouse identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerFill",
+			"name": "Fill a Cargo Place with Shipments",
+			"action": "Fill a cargo place with shipments",
+			"description": "Adds shipments to a cargo place.",
+			"method": "POST",
+			"path": "/v1/carriage/container/fill",
+			"write": true,
+			"fields": [
+				{
+					"name": "containerId",
+					"displayName": "Container ID",
+					"path": "container_id",
+					"required": true,
+					"description": "Cargo place identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "postingNumbers",
+					"displayName": "Posting Numbers",
+					"path": "posting_numbers",
+					"required": true,
+					"description": "Shipment numbers.",
+					"type": "stringList",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerList",
+			"name": "Get a List of Cargo Places",
+			"action": "Get a list of cargo places",
+			"description": "Returns a list of cargo places that match the filter.",
+			"method": "POST",
+			"path": "/v1/carriage/container/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				},
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterCargoType",
+					"displayName": "Cargo Type",
+					"path": "filter.cargo_type",
+					"group": "filters",
+					"description": "Cargo place type: - box — box; - pallet — pallet.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterCreatedFrom",
+					"displayName": "Created From",
+					"path": "filter.created_from",
+					"group": "filters",
+					"description": "Start date of the cargo place creation period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterCreatedTo",
+					"displayName": "Created To",
+					"path": "filter.created_to",
+					"group": "filters",
+					"description": "End date of the cargo place creation period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterSortType",
+					"displayName": "Sort Type",
+					"path": "filter.sort_type",
+					"group": "filters",
+					"description": "Cargo place sorting type: - sort — sortable; - non-sort — non-sortable.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterStatuses",
+					"displayName": "Statuses",
+					"path": "filter.statuses",
+					"group": "filters",
+					"description": "Cargo place status: - new — created but not confirmed; - formed — confirmed; - acceptance_in_progress — acceptance at the sorting center has started; - cancelled — disbanded because it was not delivered or was cancelled by the seller; - finished — disbanded at the sorting center; - approve_enqueued.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterWarehouseId",
+					"displayName": "Warehouse ID",
+					"path": "filter.warehouse_id",
+					"group": "filters",
+					"description": "Seller warehouse identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "sortDir",
+					"displayName": "Sort Direction",
+					"path": "sort_dir",
+					"group": "additionalFields",
+					"description": "Sorting direction.",
+					"type": "options",
+					"options": [
+						{
+							"name": "Ascending",
+							"value": "ASC"
+						},
+						{
+							"name": "Descending",
+							"value": "DESC"
+						}
+					],
+					"default": "ASC"
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 300,
+				"sizeRequired": false,
+				"next": "cursor"
+			},
+			"list": "containers"
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerDocumentGet",
+			"name": "Get Cargo Place Documents: Transport Waybill and Shipment List",
+			"action": "Get cargo place documents: transport waybill and shipment list",
+			"description": "Gets the transport waybill and the shipment list for cargo places.",
+			"method": "POST",
+			"path": "/v1/carriage/container/document/get",
+			"write": false,
+			"fields": [
+				{
+					"name": "containerIds",
+					"displayName": "Container IDs",
+					"path": "container_ids",
+					"required": true,
+					"description": "Cargo place identifiers.",
+					"type": "stringList",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerGet",
+			"name": "Get Cargo Place Information",
+			"action": "Get cargo place information",
+			"description": "Returns information about a cargo place.",
+			"method": "POST",
+			"path": "/v1/carriage/container/get",
+			"write": false,
+			"fields": [
+				{
+					"name": "containerId",
+					"displayName": "Container ID",
+					"path": "container_id",
+					"required": true,
+					"description": "Cargo place identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerLabelGet",
+			"name": "Get Cargo Place Labels",
+			"action": "Get cargo place labels",
+			"description": "Returns labels for cargo places.",
+			"method": "POST",
+			"path": "/v1/carriage/container/label/get",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "containerIds",
+					"displayName": "Container IDs",
+					"path": "container_ids",
+					"group": "additionalFields",
+					"description": "Cargo place identifiers.",
+					"type": "stringList",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerTaskInfo",
+			"name": "Get Cargo Place Task Status",
+			"action": "Get cargo place task status",
+			"description": "Returns the status of a cargo place task.",
+			"method": "POST",
+			"path": "/v1/carriage/container/task/info",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "taskId",
+					"displayName": "Task ID",
+					"path": "task_id",
+					"group": "additionalFields",
+					"description": "Task identifier. Get it in the response of the /v1/carriage/container/fill or /v1/carriage/container/approve method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerStatusGet",
+			"name": "Get FBS Cargo Place Status",
+			"action": "Get FBS cargo place status",
+			"description": "Returns the status of FBS cargo places.",
+			"method": "POST",
+			"path": "/v1/carriage/container/status/get",
+			"write": false,
+			"fields": [
+				{
+					"name": "containerIds",
+					"displayName": "Container IDs",
+					"path": "container_ids",
+					"required": true,
+					"description": "Cargo place identifiers.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "containers"
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerPlaceInto",
+			"name": "Place Boxes on a Pallet",
+			"action": "Place boxes on a pallet",
+			"description": "Places boxes on a pallet.",
+			"method": "POST",
+			"path": "/v1/carriage/container/place-into",
+			"write": true,
+			"fields": [
+				{
+					"name": "childContainerIds",
+					"displayName": "Child Container IDs",
+					"path": "child_container_ids",
+					"required": true,
+					"description": "Cargo place identifiers.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "parentContainerId",
+					"displayName": "Parent Container ID",
+					"path": "parent_container_id",
+					"required": true,
+					"description": "Parent cargo place identifier — the pallet.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerRemoveFrom",
+			"name": "Remove Boxes from a Pallet",
+			"action": "Remove boxes from a pallet",
+			"description": "Removes boxes from a pallet.",
+			"method": "POST",
+			"path": "/v1/carriage/container/remove-from",
+			"write": true,
+			"fields": [
+				{
+					"name": "childContainerIds",
+					"displayName": "Child Container IDs",
+					"path": "child_container_ids",
+					"required": true,
+					"description": "Cargo place identifiers.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "parentContainerId",
+					"displayName": "Parent Container ID",
+					"path": "parent_container_id",
+					"required": true,
+					"description": "Parent cargo place identifier — the pallet.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsContainer",
+			"value": "carriageContainerRemovePostings",
+			"name": "Remove Shipments from a Cargo Place",
+			"action": "Remove shipments from a cargo place",
+			"description": "Removes shipments from a cargo place.",
+			"method": "POST",
+			"path": "/v1/carriage/container/remove-postings",
+			"write": true,
+			"fields": [
+				{
+					"name": "containerId",
+					"displayName": "Container ID",
+					"path": "container_id",
+					"required": true,
+					"description": "Cargo place identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "postingNumbers",
+					"displayName": "Posting Numbers",
+					"path": "posting_numbers",
+					"required": true,
+					"description": "Shipment numbers.",
+					"type": "stringList",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fbsAssembly",
+			"value": "fbsPostingProductExemplarSet",
+			"name": "Check and Save Items Data",
+			"action": "Check and save items data",
+			"description": "Asynchronous method: - for checking the availability of product items in the “Chestny ZNAK” labeling system; - for saving product items data. To get the checks results, use the /v5/fbs/posting/product/exemplar/status method. To get data about created items, use the /v6/fbs/posting/product/exemplar/create-or-get method.",
+			"method": "POST",
+			"path": "/v6/fbs/posting/product/exemplar/set",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "multiBoxQty",
+					"displayName": "Multi Box Quantity",
+					"path": "multi_box_qty",
+					"group": "additionalFields",
+					"description": "Quantity of boxes the product is packed in.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "products",
+					"displayName": "Products",
+					"path": "products",
+					"type": "json",
+					"jsonKind": "array",
+					"required": true,
+					"description": "Product list.",
+					"default": "[]",
+					"example": [
+						{
+							"exemplars": [
+								{
+									"exemplar_id": 0,
+									"gtd": "",
+									"is_gtd_absent": false,
+									"is_rnpt_absent": false,
+									"marks": [],
+									"rnpt": "",
+									"weight": 0
+								}
+							],
+							"product_id": 0
+						}
+					]
+				}
+			]
+		},
+		{
+			"resource": "fbsAssembly",
+			"value": "fbsPostingProductExemplarCreateOrGet",
+			"name": "Get Created Items Data",
+			"action": "Get created items data",
+			"description": "Method for getting data about product items from the shipment passed in the /v6/fbs/posting/product/exemplar/set method. Use this method to get the exemplar_id.",
+			"method": "POST",
+			"path": "/v6/fbs/posting/product/exemplar/create-or-get",
+			"write": false,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fbsAssembly",
+			"value": "assemblyFbsProductList",
+			"name": "Get List of Products in Shipments",
+			"action": "Get list of products in shipments",
+			"description": "Get list of products in shipments.",
+			"method": "POST",
+			"path": "/v1/assembly/fbs/product/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				},
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterCutoffFrom",
+					"displayName": "Cutoff From",
+					"path": "filter.cutoff_from",
+					"required": true,
+					"description": "Filter by the time by which the seller should pack the order. Period start. mcsZ. 359Z.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterCutoffTo",
+					"displayName": "Cutoff To",
+					"path": "filter.cutoff_to",
+					"required": true,
+					"description": "Filter by the time by which the seller should pack the order. Period end. mcsZ. 359Z.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterDeliveryMethodId",
+					"displayName": "Delivery Method ID",
+					"path": "filter.delivery_method_id",
+					"group": "filters",
+					"description": "Delivery method identifier. You can get it using the /v1/delivery-method/list method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "sortDir",
+					"displayName": "Sort Direction",
+					"path": "sort_dir",
+					"group": "additionalFields",
+					"description": "Sorting direction.",
+					"type": "options",
+					"options": [
+						{
+							"name": "Ascending",
+							"value": "ASC",
+							"description": "Ascending"
+						},
+						{
+							"name": "Descending",
+							"value": "DESC",
+							"description": "Descending"
+						}
+					],
+					"default": "ASC"
+				}
+			],
+			"page": {
+				"kind": "offset",
+				"sizeKey": "limit",
+				"max": 1000,
+				"sizeRequired": true,
+				"hasNext": "has_next"
+			},
+			"list": "products"
+		},
+		{
+			"resource": "fbsAssembly",
+			"value": "assemblyFbsPostingList",
+			"name": "Get Shipment List",
+			"action": "Get shipment list",
+			"description": "Get shipment list.",
+			"method": "POST",
+			"path": "/v1/assembly/fbs/posting/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterCutoffFrom",
+					"displayName": "Cutoff From",
+					"path": "filter.cutoff_from",
+					"required": true,
+					"description": "Filter by the time by which the seller should pack the order. Period start. mcsZ. 359Z.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterCutoffTo",
+					"displayName": "Cutoff To",
+					"path": "filter.cutoff_to",
+					"required": true,
+					"description": "Filter by the time by which the seller should pack the order. Period end. mcsZ. 359Z.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterDeliveryMethodId",
+					"displayName": "Delivery Method ID",
+					"path": "filter.delivery_method_id",
+					"group": "filters",
+					"description": "Delivery method identifier. You can get it using the /v1/delivery-method/list method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "sortDir",
+					"displayName": "Sort Direction",
+					"path": "sort_dir",
+					"required": true,
+					"description": "Sorting direction.",
+					"type": "options",
+					"options": [
+						{
+							"name": "Ascending",
+							"value": "ASC",
+							"description": "Ascending"
+						},
+						{
+							"name": "Descending",
+							"value": "DESC",
+							"description": "Descending"
+						}
+					],
+					"default": "ASC"
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 1000,
+				"sizeRequired": true,
+				"next": "cursor"
+			},
+			"list": "postings"
+		},
+		{
+			"resource": "fbsAssembly",
+			"value": "fbsPostingProductExemplarStatus",
+			"name": "Get Statuses of Product Items Check",
+			"action": "Get statuses of product items check",
+			"description": "Method for getting product items addition statuses that were passed in the /v6/fbs/posting/product/exemplar/set method. Also returns data on these product items.",
+			"method": "POST",
+			"path": "/v5/fbs/posting/product/exemplar/status",
+			"write": false,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fbsAssembly",
+			"value": "postingFbsShip",
+			"name": "Pack the Order",
+			"action": "Pack the order",
+			"description": "Divides the order into shipments and changes its status to awaiting_deliver. Each element of the packages may contain several instances of the products. One instance of the products is one shipment. Each element of the products is a product included into the shipment.",
+			"method": "POST",
+			"path": "/v4/posting/fbs/ship",
+			"write": true,
+			"groups": [
+				{
+					"name": "include",
+					"displayName": "Include"
+				}
+			],
+			"fields": [
+				{
+					"name": "packages",
+					"displayName": "Packages",
+					"path": "packages",
+					"type": "json",
+					"jsonKind": "array",
+					"required": true,
+					"description": "List of packages. Each package contains a list of shipments that the order was divided into.",
+					"default": "[]",
+					"example": [
+						{
+							"products": [
+								{
+									"product_id": 0,
+									"quantity": 0
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "withAdditionalData",
+					"displayName": "Additional Data",
+					"path": "with.additional_data",
+					"group": "include",
+					"description": "Whether pass true to get additional information.",
+					"type": "boolean",
+					"default": false
+				}
+			]
+		},
+		{
+			"resource": "fbsAssembly",
+			"value": "postingFbsShipPackage",
+			"name": "Shipment Partial Package",
+			"action": "Shipment partial package",
+			"description": "If you pass some of the shipped products through the request, the primary shipment will split into two parts. The primary unassembled shipment will contain some of the products that weren't passed to the request. Default status of created shipments is awaiting_packaging, which indicates that the shipment is awaiting assembly.",
+			"method": "POST",
+			"path": "/v4/posting/fbs/ship/package",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "products",
+					"displayName": "Products",
+					"path": "products",
+					"type": "fixedCollection",
+					"group": "additionalFields",
+					"description": "List of products in the shipment.",
+					"default": {},
+					"children": [
+						{
+							"name": "exemplarsIds",
+							"displayName": "Exemplars IDs",
+							"path": "exemplarsIds",
+							"description": "Product item identifiers.",
+							"type": "stringList",
+							"default": ""
+						},
+						{
+							"name": "productId",
+							"displayName": "Product ID",
+							"path": "product_id",
+							"description": "Product identifier in the seller's system: SKU.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						},
+						{
+							"name": "quantity",
+							"displayName": "Quantity",
+							"path": "quantity",
+							"description": "Items quantity.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						}
+					]
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsAssembly",
+			"value": "fbsPostingProductExemplarUpdate",
+			"name": "Update Items Data",
+			"action": "Update items data",
+			"description": "Use the method after passing item data using the /v6/fbs/posting/product/exemplar/set method to save updated item data for shipments in the “Awaiting shipment” status.",
+			"method": "POST",
+			"path": "/v1/fbs/posting/product/exemplar/update",
+			"write": true,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fbsAssembly",
+			"value": "fbsPostingProductExemplarValidate",
+			"name": "Validate Labeling Codes",
+			"action": "Validate labeling codes",
+			"description": "Method for checking whether labeling codes meet the \"Chestny ZNAK\" system requirements on length and symbols and other labelings. If you don't have the customs cargo declaration (CCD) number, you don't have to specify it.",
+			"method": "POST",
+			"path": "/v5/fbs/posting/product/exemplar/validate",
+			"write": true,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "products",
+					"displayName": "Products",
+					"path": "products",
+					"type": "json",
+					"jsonKind": "array",
+					"required": true,
+					"description": "Product list.",
+					"default": "[]",
+					"example": [
+						{
+							"exemplars": [
+								{
+									"gtd": "",
+									"marks": [],
+									"rnpt": "",
+									"weight": 0
+								}
+							],
+							"product_id": 0
+						}
+					]
+				}
+			],
+			"list": "products"
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "carriageCourierContactSet",
+			"name": "Add or Update Seller Contact Information for the Courier",
+			"action": "Add or update seller contact information for the courier",
+			"description": "Use the method to add or update the seller contact information that is passed to the courier for shipping with first_mile_type = pickup and integration_type = ozon_outsourced. Get the first_mile_type and integration_type parameter values in the /v1/carriage/get method response.",
+			"method": "POST",
+			"path": "/v1/carriage/courier-contact/set",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "carriageId",
+					"displayName": "Carriage ID",
+					"path": "carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "comment",
+					"displayName": "Comment",
+					"path": "comment",
+					"group": "additionalFields",
+					"description": "Comment for the courier.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "phone",
+					"displayName": "Phone",
+					"path": "phone",
+					"required": true,
+					"description": "Seller phone number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "wechatNickname",
+					"displayName": "Wechat Nickname",
+					"path": "wechat_nickname",
+					"group": "additionalFields",
+					"description": "Seller WeChat.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "postingFbsActGetBarcode",
+			"name": "Barcode for Product Shipping",
+			"action": "Barcode for product shipping",
+			"description": "Method for getting a barcode to show at a pick-up point or sorting center during shipping.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/act/get-barcode",
+			"write": false,
+			"fields": [
+				{
+					"name": "id",
+					"displayName": "ID",
+					"path": "id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"output": {
+				"kind": "binary",
+				"mime": "image/png",
+				"fileName": "posting-fbs-act-get-barcode.png"
+			}
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "carriageSetPostings",
+			"name": "Change Shipping Composition",
+			"action": "Change shipping composition",
+			"description": "Change shipping composition.",
+			"method": "POST",
+			"path": "/v1/carriage/set-postings",
+			"write": true,
+			"fields": [
+				{
+					"name": "carriageId",
+					"displayName": "Carriage ID",
+					"path": "carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "postingNumbers",
+					"displayName": "Posting Numbers",
+					"path": "posting_numbers",
+					"required": true,
+					"description": "Current list of shipments.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "carriageApprove",
+			"name": "Confirm Shipping",
+			"action": "Confirm shipping",
+			"description": "Use the method to confirm shipping after creation. After confirmation, the shipping receives the FORMED status. Once the shipping is confirmed, you can get the shipping list using the /v2/posting/fbs/act/get-pdf method and the shipping barcode using the /v2/posting/fbs/act/get-barcode method.",
+			"method": "POST",
+			"path": "/v1/carriage/approve",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "carriageId",
+					"displayName": "Carriage ID",
+					"path": "carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "containersCount",
+					"displayName": "Containers Count",
+					"path": "containers_count",
+					"group": "additionalFields",
+					"description": "Number of package units. Use this parameter if you have trusted acceptance enabled and ship orders by package units. If you don't have trusted acceptance enabled, skip it.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "postingFbsActCreate",
+			"name": "Create an Acceptance and Transfer Certificate and a Waybill",
+			"action": "Create an acceptance and transfer certificate and a waybill",
+			"description": "Launches the procedure for generating the transfer documents: acceptance and transfer certificate and the waybill. To generate and receive transfer documents, transfer the shipment to the awaiting_deliver status.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/act/create",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "containersCount",
+					"displayName": "Containers Count",
+					"path": "containers_count",
+					"group": "additionalFields",
+					"description": "Number of package units. Use this parameter if you have trusted acceptance enabled and ship orders by package units. If you don't have trusted acceptance enabled, skip it.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "deliveryMethodId",
+					"displayName": "Delivery Method ID",
+					"path": "delivery_method_id",
+					"required": true,
+					"description": "Delivery method identifier. For realFBS warehouses, get it using the /v2/delivery-method/list method. For FBS warehouses, use the value of the warehouse_id parameter. You can get it using the /v2/warehouse/list method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "departureDate",
+					"displayName": "Departure Date",
+					"path": "departure_date",
+					"group": "additionalFields",
+					"description": "Shipping date. To make documents printing available before the shipping day, enable Printing the acceptance certificate in advance in your personal account under the method settings.",
+					"type": "dateTime",
+					"default": ""
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "carriageCreate",
+			"name": "Create Shipping",
+			"action": "Create shipping",
+			"description": "Use the method to create the first FBS shipping. It includes all shipments in the awaiting_deliver status. The created shipping has the new status. You can overwrite composition of the shipping in the new status using the /v1/carriage/set-postings method.",
+			"method": "POST",
+			"path": "/v1/carriage/create",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "allBlrTraceable",
+					"displayName": "All Blr Traceable",
+					"path": "all_blr_traceable",
+					"group": "additionalFields",
+					"description": "Whether you have to create shipping with traceable products.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "deliveryMethodId",
+					"displayName": "Delivery Method ID",
+					"path": "delivery_method_id",
+					"group": "additionalFields",
+					"description": "Delivery method identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "departureDate",
+					"displayName": "Departure Date",
+					"path": "departure_date",
+					"group": "additionalFields",
+					"description": "Shipping date. The default value is current date.",
+					"type": "dateTime",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "carriageCancel",
+			"name": "Delete Shipping",
+			"action": "Delete shipping",
+			"description": "Delete shipping.",
+			"method": "POST",
+			"path": "/v1/carriage/cancel",
+			"write": true,
+			"fields": [
+				{
+					"name": "carriageId",
+					"displayName": "Carriage ID",
+					"path": "carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "postingFbsActGetPdf",
+			"name": "Get Acceptance and Transfer Certificate and Waybill",
+			"action": "Get acceptance and transfer certificate and waybill",
+			"description": "Get the generated transfer documents in PDF format: an acceptance and transfer certificate and a waybill. If you are not connected to electronic document circulation (EDC), the method returns an acceptance and transfer certificate and a waybill.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/act/get-pdf",
+			"write": false,
+			"fields": [
+				{
+					"name": "id",
+					"displayName": "ID",
+					"path": "id",
+					"required": true,
+					"description": "Number of the document generation task (shipping identifier) received in the /v2/posting/fbs/act/create or /v1/carriage/create method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"output": {
+				"kind": "binary",
+				"mime": "application/pdf",
+				"fileName": "posting-fbs-act-get-pdf.pdf"
+			}
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "carriageEttnStatus",
+			"name": "Get Electronic Waybill Verification Status for Traceable FBS Shipping",
+			"action": "Get electronic waybill verification status for traceable FBS shipping",
+			"description": "Get electronic waybill verification status for traceable FBS shipping.",
+			"method": "POST",
+			"path": "/v1/carriage/ettn/status",
+			"write": false,
+			"fields": [
+				{
+					"name": "carriageId",
+					"displayName": "Carriage ID",
+					"path": "carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "assemblyCarriageProductList",
+			"name": "Get List of Products in Shipping",
+			"action": "Get list of products in shipping",
+			"description": "Get list of products in shipping.",
+			"method": "POST",
+			"path": "/v1/assembly/carriage/product/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterCarriageId",
+					"displayName": "Carriage ID",
+					"path": "filter.carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "filterCutoffFrom",
+					"displayName": "Cutoff From",
+					"path": "filter.cutoff_from",
+					"group": "filters",
+					"description": "Filter by the time by which the seller should pack the order. Period start. mcsZ. 359Z.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterCutoffTo",
+					"displayName": "Cutoff To",
+					"path": "filter.cutoff_to",
+					"group": "filters",
+					"description": "Filter by the time by which the seller should pack the order. Period end. mcsZ. 359Z.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterDeliveryMethodId",
+					"displayName": "Delivery Method ID",
+					"path": "filter.delivery_method_id",
+					"group": "filters",
+					"description": "Delivery method identifier. You can get it using the /v1/delivery-method/list method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 100,
+				"sizeRequired": true,
+				"next": "cursor"
+			},
+			"list": "products"
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "assemblyCarriagePostingList",
+			"name": "Get List of Shipments in Shipping",
+			"action": "Get list of shipments in shipping",
+			"description": "Get list of shipments in shipping.",
+			"method": "POST",
+			"path": "/v1/assembly/carriage/posting/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterCarriageId",
+					"displayName": "Carriage ID",
+					"path": "filter.carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "filterCutoffFrom",
+					"displayName": "Cutoff From",
+					"path": "filter.cutoff_from",
+					"group": "filters",
+					"description": "Filter by the time by which the seller should pack the order. Period start. mcsZ. 359Z.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterCutoffTo",
+					"displayName": "Cutoff To",
+					"path": "filter.cutoff_to",
+					"group": "filters",
+					"description": "Filter by the time by which the seller should pack the order. Period end. mcsZ. 359Z.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterDeliveryMethodId",
+					"displayName": "Delivery Method ID",
+					"path": "filter.delivery_method_id",
+					"group": "filters",
+					"description": "Delivery method identifier. You can get it using the /v1/delivery-method/list method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 100,
+				"sizeRequired": true,
+				"next": "cursor"
+			},
+			"list": "postings"
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "carriageCourierContactGet",
+			"name": "Get Seller Contact Information for the Courier",
+			"action": "Get seller contact information for the courier",
+			"description": "Returns the seller contact information added or updated using the /v1/carriage/courier-contact/set method.",
+			"method": "POST",
+			"path": "/v1/carriage/courier-contact/get",
+			"write": false,
+			"fields": [
+				{
+					"name": "carriageId",
+					"displayName": "Carriage ID",
+					"path": "carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"list": "contact"
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "carriageActDiscrepancyPdf",
+			"name": "Get the Discrepancy Act for an FBS Carriage",
+			"action": "Get the discrepancy act for an FBS carriage",
+			"description": "The discrepancy act is available only for carriages with integration_type = ozon_trip in the closed status and only for sellers from CIS countries.",
+			"method": "POST",
+			"path": "/v1/carriage/act-discrepancy/pdf",
+			"write": false,
+			"fields": [
+				{
+					"name": "carriageId",
+					"displayName": "Carriage ID",
+					"path": "carriage_id",
+					"required": true,
+					"description": "Carriage identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "postingCarriageAvailableList",
+			"name": "List of Available Shippings",
+			"action": "List of available shippings",
+			"description": "Method for getting shipments that require printing acceptance and transfer certificates and a waybill.",
+			"method": "POST",
+			"path": "/v1/posting/carriage-available/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "deliveryMethodId",
+					"displayName": "Delivery Method ID",
+					"path": "delivery_method_id",
+					"required": true,
+					"description": "Filter by delivery method identifier. You can get it using the /v1/delivery-method/list method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "departureDate",
+					"displayName": "Departure Date",
+					"path": "departure_date",
+					"group": "additionalFields",
+					"description": "Shipping date. The default value is current date.",
+					"type": "dateTime",
+					"default": ""
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "carriageDeliveryList",
+			"name": "List of Delivery Methods and Shippings",
+			"action": "List of delivery methods and shippings",
+			"description": "List of delivery methods and shippings.",
+			"method": "POST",
+			"path": "/v2/carriage/delivery/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterDeliveryMethodId",
+					"displayName": "Delivery Method ID",
+					"path": "filter.delivery_method_id",
+					"group": "filters",
+					"description": "Delivery method identifier. For realFBS warehouses, get it using the /v2/delivery-method/list method. For FBS warehouses, use the warehouse_id parameter value. You can get it using the /v2/warehouse/list method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "filterDepartureDate",
+					"displayName": "Departure Date",
+					"path": "filter.departure_date",
+					"group": "filters",
+					"description": "Shipping date. The default value is the current date.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 1000,
+				"sizeRequired": true,
+				"next": "cursor",
+				"hasNext": "has_next"
+			},
+			"list": "methods"
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "postingFbsActGetPostings",
+			"name": "List of Shipments in the Certificate",
+			"action": "List of shipments in the certificate",
+			"description": "Returns a list of shipments in the certificate by certificate identifier.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/act/get-postings",
+			"write": false,
+			"fields": [
+				{
+					"name": "id",
+					"displayName": "ID",
+					"path": "id",
+					"required": true,
+					"description": "Certificate identifier. Get the parameter value using the /v2/posting/fbs/act/list or /v1/carriage/create method.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "postingFbsActList",
+			"name": "List of Shipping Certificates",
+			"action": "List of shipping certificates",
+			"description": "Returns a list of shipping certificates allowing to filter them by time period, status, and integration type.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/act/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterDateFrom",
+					"displayName": "Date From",
+					"path": "filter.date_from",
+					"group": "filters",
+					"description": "Initial date of shipping creation.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterDateTo",
+					"displayName": "Date To",
+					"path": "filter.date_to",
+					"group": "filters",
+					"description": "Final date of shipping creation.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterIntegrationType",
+					"displayName": "Integration Type",
+					"path": "filter.integration_type",
+					"group": "filters",
+					"description": "Type of integration with the delivery service: - ozon: delivery by Ozon; - 3pl_tracking: delivery by the integrated service; - non_integrated: delivery by a third-party service; - aggregator: delivery by Ozon partner delivery.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterStatus",
+					"displayName": "Status",
+					"path": "filter.status",
+					"group": "filters",
+					"description": "Shipping statuses: - new: new; - awaiting_retry: retry creation; - in_process: is being packaged; - success: created; - error: creation error; - sent: sent; - received: received; - formed: packaged; - cancelled: canceled; - pending: in the queue for packing; - completion_enqueued: in the queue for c.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "limit",
+					"displayName": "Limit",
+					"path": "limit",
+					"required": true,
+					"description": "Maximum number of certificates in the response.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "postingFbsActGetContainerLabels",
+			"name": "Package Unit Labels",
+			"action": "Package unit labels",
+			"description": "Method creates package unit labels.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/act/get-container-labels",
+			"write": false,
+			"fields": [
+				{
+					"name": "id",
+					"displayName": "ID",
+					"path": "id",
+					"required": true,
+					"description": "Shipping identifier received from the /v1/carriage/create method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"output": {
+				"kind": "binary",
+				"mime": "application/pdf",
+				"fileName": "posting-fbs-act-get-container-labels.pdf"
+			}
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "carriageGet",
+			"name": "Shipping Details",
+			"action": "Shipping details",
+			"description": "Shipping details.",
+			"method": "POST",
+			"path": "/v1/carriage/get",
+			"write": false,
+			"fields": [
+				{
+					"name": "carriageId",
+					"displayName": "Carriage ID",
+					"path": "carriage_id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "postingFbsActCheckStatus",
+			"name": "Status of Acceptance and Transfer Certificate and Waybill",
+			"action": "Status of acceptance and transfer certificate and waybill",
+			"description": "If you are not connected to electronic document circulation (EDC), the method returns status of generating an acceptance and transfer certificate and a waybill. If you are connected to EDC, the method returns status of generating a waybill only.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/act/check-status",
+			"write": false,
+			"fields": [
+				{
+					"name": "id",
+					"displayName": "ID",
+					"path": "id",
+					"required": true,
+					"description": "Document generation task number (shipping identifier) received from the POST /v2/posting/fbs/act/create method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsShipment",
+			"value": "postingFbsActGetBarcodeText",
+			"name": "Value of Barcode for Product Shipping",
+			"action": "Value of barcode for product shipping",
+			"description": "Use this method to get the barcode from the /v2/posting/fbs/act/get-barcode response in text format.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/act/get-barcode/text",
+			"write": false,
+			"fields": [
+				{
+					"name": "id",
+					"displayName": "ID",
+					"path": "id",
+					"required": true,
+					"description": "Shipping identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "rfbsDelivery",
+			"value": "fbsPostingTrackingNumberSet",
+			"name": "Add Tracking Numbers",
+			"action": "Add tracking numbers",
+			"description": "Add tracking numbers to shipments. You can add up to 20 tracking numbers at a time.",
+			"method": "POST",
+			"path": "/v2/fbs/posting/tracking-number/set",
+			"write": true,
+			"fields": [
+				{
+					"name": "trackingNumbers",
+					"displayName": "Tracking Numbers",
+					"path": "tracking_numbers",
+					"type": "fixedCollection",
+					"required": true,
+					"description": "An array with shipment identifier—tracking number pairs.",
+					"default": {},
+					"children": [
+						{
+							"name": "postingNumber",
+							"displayName": "Posting Number",
+							"path": "posting_number",
+							"description": "Shipment identifier.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						},
+						{
+							"name": "trackingNumber",
+							"displayName": "Tracking Number",
+							"path": "tracking_number",
+							"description": "Shipment tracking number.",
+							"type": "string",
+							"default": "",
+							"itemRequired": true
+						}
+					]
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "rfbsDelivery",
+			"value": "fbsPostingDelivered",
+			"name": "Change the Status to \"Delivered\"",
+			"action": "Change the status to \"Delivered\"",
+			"description": "Changes the shipment status to \"Delivered\" if a third-party delivery service is being used.",
+			"method": "POST",
+			"path": "/v2/fbs/posting/delivered",
+			"write": true,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment identifier.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "rfbsDelivery",
+			"value": "fbsPostingDelivering",
+			"name": "Change the Status to \"Delivering\"",
+			"action": "Change the status to \"Delivering\"",
+			"description": "Changes the shipment status to \"Delivering\" if a third-party delivery service is being used.",
+			"method": "POST",
+			"path": "/v2/fbs/posting/delivering",
+			"write": true,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment identifier.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "rfbsDelivery",
+			"value": "fbsPostingLastMile",
+			"name": "Change the Status to \"Last Mile\"",
+			"action": "Change the status to \"Last Mile\"",
+			"description": "Changes the shipment status to \"Last mile\" if a third-party delivery service is being used.",
+			"method": "POST",
+			"path": "/v2/fbs/posting/last-mile",
+			"write": true,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment identifier.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "rfbsDelivery",
+			"value": "postingFbsTimeslotChangeRestrictions",
+			"name": "Dates Available for Delivery Reschedule",
+			"action": "Dates available for delivery reschedule",
+			"description": "Method for getting the dates and number of times available for delivery reschedule.",
+			"method": "POST",
+			"path": "/v1/posting/fbs/timeslot/change-restrictions",
+			"write": false,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "rfbsDelivery",
+			"value": "postingFbsTimeslotSet",
+			"name": "Reschedule Shipment Delivery Date",
+			"action": "Reschedule shipment delivery date",
+			"description": "You can change the delivery date of a shipment up to two times.",
+			"method": "POST",
+			"path": "/v1/posting/fbs/timeslot/set",
+			"write": true,
+			"groups": [
+				{
+					"name": "newTimeslot",
+					"displayName": "New Timeslot"
+				}
+			],
+			"fields": [
+				{
+					"name": "newTimeslotFrom",
+					"displayName": "From",
+					"path": "new_timeslot.from",
+					"required": true,
+					"description": "Period start date. sssZ.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "newTimeslotTo",
+					"displayName": "To",
+					"path": "new_timeslot.to",
+					"required": true,
+					"description": "Period end date. sssZ.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsProductCancel",
+			"name": "Cancel Sending Some Products in the Shipment",
+			"action": "Cancel sending some products in the shipment",
+			"description": "Use this method if you cannot send some of the products from the shipment. To get the cancel_reason_id cancellation reason identifiers when working with the FBS or rFBS schemes, use the /v2/posting/fbs/cancel-reason/list method. You can't cancel presumably delivered orders.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/product/cancel",
+			"write": true,
+			"fields": [
+				{
+					"name": "cancelReasonId",
+					"displayName": "Cancel Reason ID",
+					"path": "cancel_reason_id",
+					"required": true,
+					"description": "Product shipping cancellation reason identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "cancelReasonMessage",
+					"displayName": "Cancel Reason Message",
+					"path": "cancel_reason_message",
+					"required": true,
+					"description": "Additional information on cancellation. Required parameter.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "items",
+					"displayName": "Items",
+					"path": "items",
+					"type": "fixedCollection",
+					"required": true,
+					"description": "Products information.",
+					"default": {},
+					"children": [
+						{
+							"name": "quantity",
+							"displayName": "Quantity",
+							"path": "quantity",
+							"description": "Number of products in the shipment.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						},
+						{
+							"name": "sku",
+							"displayName": "SKU",
+							"path": "sku",
+							"description": "Product identifier in the seller's system.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						}
+					]
+				},
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment identifier.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsCancel",
+			"name": "Cancel the Shipment",
+			"action": "Cancel the shipment",
+			"description": "Change shipment status to cancelled.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/cancel",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "cancelReasonId",
+					"displayName": "Cancel Reason ID",
+					"path": "cancel_reason_id",
+					"required": true,
+					"description": "Shipment cancellation reason identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "cancelReasonMessage",
+					"displayName": "Cancel Reason Message",
+					"path": "cancel_reason_message",
+					"group": "additionalFields",
+					"description": "Additional information on cancellation. If cancel_reason_id = 402, the parameter is required.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment identifier.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsPackageLabelCreate",
+			"name": "Create Task to Generate Label",
+			"action": "Create task to generate label",
+			"description": "Method for creating a task for asynchronous label generation for shipments in the \"Awaiting shipment\" status: awaiting_deliver. We recommend you to request labels 45–60 seconds after packing the shipments. To get created labels, use the /v2/posting/fbs/package-label/get.",
+			"method": "POST",
+			"path": "/v3/posting/fbs/package-label/create",
+			"write": true,
+			"fields": [
+				{
+					"name": "postingNumbers",
+					"displayName": "Posting Numbers",
+					"path": "posting_numbers",
+					"required": true,
+					"description": "Shipment numbers that need labels.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "tasks"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingGlobalEtgb",
+			"name": "ETGB Customs Declarations",
+			"action": "ETGB customs declarations",
+			"description": "Method for getting Elektronik Ticaret Gümrük Beyannamesi (ETGB) customs declarations for sellers from Turkey.",
+			"method": "POST",
+			"path": "/v1/posting/global/etgb",
+			"write": true,
+			"groups": [
+				{
+					"name": "date",
+					"displayName": "Date"
+				}
+			],
+			"fields": [
+				{
+					"name": "dateFrom",
+					"displayName": "From",
+					"path": "date.from",
+					"required": true,
+					"description": "Start date.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "dateTo",
+					"displayName": "To",
+					"path": "date.to",
+					"required": true,
+					"description": "End date.",
+					"type": "dateTime",
+					"default": ""
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsRestrictions",
+			"name": "Get Drop-off Point Restrictions",
+			"action": "Get drop-off point restrictions",
+			"description": "Method for getting dimensions, weight, and other restrictions of the drop-off point by the shipment number. The method is applicable only for the FBS scheme.",
+			"method": "POST",
+			"path": "/v1/posting/fbs/restrictions",
+			"write": false,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "The number of shipment for which you want to determine the restrictions.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsPackageLabelGet",
+			"name": "Get File with Labels",
+			"action": "Get file with labels",
+			"description": "Get file with labels.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/package-label/get",
+			"write": false,
+			"fields": [
+				{
+					"name": "taskId",
+					"displayName": "Task ID",
+					"path": "task_id",
+					"required": true,
+					"description": "Task identifier from the /v3/posting/fbs/package-label/create method response.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsProductTraceableAttribute",
+			"name": "Get List of Empty Attributes for Traceable Products",
+			"action": "Get list of empty attributes for traceable products",
+			"description": "Get list of empty attributes for traceable products.",
+			"method": "POST",
+			"path": "/v1/posting/fbs/product/traceable/attribute",
+			"write": false,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"list": "products"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsUnfulfilledList",
+			"name": "Get List of Unprocessed Shipments",
+			"action": "Get list of unprocessed shipments",
+			"description": "Returns a list of shipments for the specified time period. The period shouldn't be longer than one year.",
+			"method": "POST",
+			"path": "/v4/posting/fbs/unfulfilled/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				},
+				{
+					"name": "include",
+					"displayName": "Include"
+				},
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterCutoffFrom",
+					"displayName": "Cutoff From",
+					"path": "filter.cutoff_from",
+					"group": "filters",
+					"description": "Time before the order must be packed. Start date.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterCutoffTo",
+					"displayName": "Cutoff To",
+					"path": "filter.cutoff_to",
+					"group": "filters",
+					"description": "Time before the order must be packed. End date.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterDeliveringDateFrom",
+					"displayName": "Delivering Date From",
+					"path": "filter.delivering_date_from",
+					"group": "filters",
+					"description": "Minimum date when shipment should be handed over for delivery.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterDeliveringDateTo",
+					"displayName": "Delivering Date To",
+					"path": "filter.delivering_date_to",
+					"group": "filters",
+					"description": "Maximum date when shipment should be handed over for delivery.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterDeliveryMethodIds",
+					"displayName": "Delivery Method IDs",
+					"path": "filter.delivery_method_ids",
+					"group": "filters",
+					"description": "Delivery method identifier. You can get it using the /v1/delivery-method/list method.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterLastChangedStatusDateFrom",
+					"displayName": "Last Changed Status Date From",
+					"path": "filter.last_changed_status_date.from",
+					"group": "filters",
+					"description": "Start date of the period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterLastChangedStatusDateTo",
+					"displayName": "Last Changed Status Date To",
+					"path": "filter.last_changed_status_date.to",
+					"group": "filters",
+					"description": "End date of the period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterProviderIds",
+					"displayName": "Provider IDs",
+					"path": "filter.provider_ids",
+					"group": "filters",
+					"description": "Delivery service identifier. You can get it using the /v1/delivery-method/list method.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterStatuses",
+					"displayName": "Statuses",
+					"path": "filter.statuses",
+					"group": "filters",
+					"description": "Shipment status: - acceptance_in_progress: acceptance in progress; - awaiting_approve: awaiting approval; - awaiting_packaging: awaiting packaging; - awaiting registration: awaiting registration; - awaiting_deliver: awaiting shipping; - arbitration: arbitration; - client_arbitration: customer delive.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterWarehouseIds",
+					"displayName": "Warehouse IDs",
+					"path": "filter.warehouse_ids",
+					"group": "filters",
+					"description": "Warehouse identifier. You can get it using the /v1/warehouse/list method.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "sortDir",
+					"displayName": "Sort Direction",
+					"path": "sort_dir",
+					"group": "additionalFields",
+					"description": "Sorting direction.",
+					"type": "options",
+					"options": [
+						{
+							"name": "Ascending",
+							"value": "ASC",
+							"description": "Ascending"
+						},
+						{
+							"name": "Descending",
+							"value": "DESC",
+							"description": "Descending"
+						}
+					],
+					"default": "ASC"
+				},
+				{
+					"name": "translit",
+					"displayName": "Translit",
+					"path": "translit",
+					"group": "additionalFields",
+					"description": "Whether true to enable the address transliteration from Cyrillic to Latin.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withAnalyticsData",
+					"displayName": "Analytics Data",
+					"path": "with.analytics_data",
+					"group": "include",
+					"description": "Whether true to add analytics data.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withBarcodes",
+					"displayName": "Barcodes",
+					"path": "with.barcodes",
+					"group": "include",
+					"description": "Whether true to add the shipment barcodes to the response.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withFinancialData",
+					"displayName": "Financial Data",
+					"path": "with.financial_data",
+					"group": "include",
+					"description": "Whether true to add financial data.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withLegalInfo",
+					"displayName": "Legal Info",
+					"path": "with.legal_info",
+					"group": "include",
+					"description": "Whether true to add legal information.",
+					"type": "boolean",
+					"default": false
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 100,
+				"sizeRequired": false,
+				"next": "cursor",
+				"hasNext": "has_next",
+				"total": "count"
+			},
+			"list": "postings"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsGetByBarcode",
+			"name": "Get Shipment Data by Barcode",
+			"action": "Get shipment data by barcode",
+			"description": "Get shipment data by barcode.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/get-by-barcode",
+			"write": false,
+			"fields": [
+				{
+					"name": "barcode",
+					"displayName": "Barcode",
+					"path": "barcode",
+					"required": true,
+					"description": "Shipment barcode. You can get it using the /v3/posting/fbs/get, /v4/posting/fbs/list, and /v4/posting/fbs/unfulfilled/list methods in the barcodes array or the scanit parameter.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsGet",
+			"name": "Get Shipment Details by Identifier",
+			"action": "Get shipment details by identifier",
+			"description": "Get shipment details by identifier.",
+			"method": "POST",
+			"path": "/v3/posting/fbs/get",
+			"write": false,
+			"groups": [
+				{
+					"name": "include",
+					"displayName": "Include"
+				}
+			],
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment identifier.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "withAnalyticsData",
+					"displayName": "Analytics Data",
+					"path": "with.analytics_data",
+					"group": "include",
+					"description": "Whether add analytics data to the response.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withBarcodes",
+					"displayName": "Barcodes",
+					"path": "with.barcodes",
+					"group": "include",
+					"description": "Whether add the shipment barcodes to the response.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withFinancialData",
+					"displayName": "Financial Data",
+					"path": "with.financial_data",
+					"group": "include",
+					"description": "Whether add financial data to the response.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withLegalInfo",
+					"displayName": "Legal Info",
+					"path": "with.legal_info",
+					"group": "include",
+					"description": "Whether add legal details to the response.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withProductExemplars",
+					"displayName": "Product Exemplars",
+					"path": "with.product_exemplars",
+					"group": "include",
+					"description": "Whether add data on products and their instances to the response.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withRelatedPostings",
+					"displayName": "Related Postings",
+					"path": "with.related_postings",
+					"group": "include",
+					"description": "Whether add related shipment numbers to the response. Related shipments are ones into which the parent shipment was split during packaging.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withTranslit",
+					"displayName": "Translit",
+					"path": "with.translit",
+					"group": "include",
+					"description": "Whether transliterate the return values.",
+					"type": "boolean",
+					"default": false
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsList",
+			"name": "Get Shipment List",
+			"action": "Get shipment list",
+			"description": "Returns a list of shipments for the specified time period. The period shouldn't be longer than one year. To get an up-to-date shipment date, update information about shipments regularly or enable push notifications.",
+			"method": "POST",
+			"path": "/v4/posting/fbs/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				},
+				{
+					"name": "include",
+					"displayName": "Include"
+				},
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterDeliveryMethodIds",
+					"displayName": "Delivery Method IDs",
+					"path": "filter.delivery_method_ids",
+					"group": "filters",
+					"description": "Delivery method identifier. You can get it using the /v1/delivery-method/list method.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterIntegrationTypeFlow",
+					"displayName": "Integration Type Flow",
+					"path": "filter.integration_type_flow",
+					"group": "filters",
+					"description": "Shipment processing flow: - ozon: delivery by Ozon; - aggregator: delivery by a third-party service, and Ozon registers the order; - non_integrated: delivery by the seller; - 3pl_tracking: delivery by a third-party service, and the seller registers the order; - hybrid: hybrid integration; - hybrid_a.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterIsBlrTraceable",
+					"displayName": "Is Blr Traceable",
+					"path": "filter.is_blr_traceable",
+					"group": "filters",
+					"description": "Whether the product is tracked.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "filterLastChangedStatusDateFrom",
+					"displayName": "Last Changed Status Date From",
+					"path": "filter.last_changed_status_date.from",
+					"group": "filters",
+					"description": "Start date of the period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterLastChangedStatusDateTo",
+					"displayName": "Last Changed Status Date To",
+					"path": "filter.last_changed_status_date.to",
+					"group": "filters",
+					"description": "End date of the period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterOrderId",
+					"displayName": "Order ID",
+					"path": "filter.order_id",
+					"group": "filters",
+					"description": "Order identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "filterOrderNumbers",
+					"displayName": "Order Numbers",
+					"path": "filter.order_numbers",
+					"group": "filters",
+					"description": "Order numbers to which the shipments belong.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterProviderIds",
+					"displayName": "Provider IDs",
+					"path": "filter.provider_ids",
+					"group": "filters",
+					"description": "Delivery service identifier. You can get it using the /v1/delivery-method/list method.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterSince",
+					"displayName": "Since",
+					"path": "filter.since",
+					"required": true,
+					"description": "Start date of the period for which a list of shipments should be generated.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterStatuses",
+					"displayName": "Statuses",
+					"path": "filter.statuses",
+					"group": "filters",
+					"description": "Shipment status: - awaiting registration: awaiting registration; - acceptance_in_progress: acceptance in progress; - awaiting_approve: awaiting approval; - awaiting_packaging: awaiting packaging; - awaiting_deliver: awaiting shipping; - arbitration: arbitration; - client_arbitration: customer delive.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterTo",
+					"displayName": "To",
+					"path": "filter.to",
+					"required": true,
+					"description": "End date of the period for which a list of shipments should be generated.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterWarehouseIds",
+					"displayName": "Warehouse IDs",
+					"path": "filter.warehouse_ids",
+					"group": "filters",
+					"description": "Warehouse identifier. You can get it using the /v1/warehouse/list method.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "sortDir",
+					"displayName": "Sort Direction",
+					"path": "sort_dir",
+					"group": "additionalFields",
+					"description": "Sorting direction.",
+					"type": "options",
+					"options": [
+						{
+							"name": "Ascending",
+							"value": "ASC",
+							"description": "Ascending"
+						},
+						{
+							"name": "Descending",
+							"value": "DESC",
+							"description": "Descending"
+						}
+					],
+					"default": "ASC"
+				},
+				{
+					"name": "translit",
+					"displayName": "Translit",
+					"path": "translit",
+					"group": "additionalFields",
+					"description": "Whether true to enable the address transliteration from Cyrillic to Latin.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withAnalyticsData",
+					"displayName": "Analytics Data",
+					"path": "with.analytics_data",
+					"group": "include",
+					"description": "Whether true to add analytics data.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withBarcodes",
+					"displayName": "Barcodes",
+					"path": "with.barcodes",
+					"group": "include",
+					"description": "Whether true to add the shipment barcodes to the response.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withFinancialData",
+					"displayName": "Financial Data",
+					"path": "with.financial_data",
+					"group": "include",
+					"description": "Whether true to add financial data.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withLegalInfo",
+					"displayName": "Legal Info",
+					"path": "with.legal_info",
+					"group": "include",
+					"description": "Whether true to add legal information.",
+					"type": "boolean",
+					"default": false
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 100,
+				"sizeRequired": true,
+				"next": "cursor",
+				"hasNext": "has_next"
+			},
+			"list": "postings"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsProductCountryList",
+			"name": "List of Manufacturing Countries",
+			"action": "List of manufacturing countries",
+			"description": "Method for getting a list of available manufacturing countries and their ISO codes.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/product/country/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "nameSearch",
+					"displayName": "Name Search",
+					"path": "name_search",
+					"group": "additionalFields",
+					"description": "Filtering by line.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingUnpaidLegalProductList",
+			"name": "List of Unpaid Products from Legal Entities",
+			"action": "List of unpaid products from legal entities",
+			"description": "List of unpaid products from legal entities.",
+			"method": "POST",
+			"path": "/v1/posting/unpaid-legal/product/list",
+			"write": false,
+			"fields": [],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 1000,
+				"sizeRequired": true,
+				"next": "cursor"
+			},
+			"list": "products"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsArbitration",
+			"name": "Open a Dispute Over a Shipment",
+			"action": "Open a dispute over a shipment",
+			"description": "If the shipment has been handed over for delivery, but has not been scanned at the sorting center, you can open a dispute. Opened dispute will put the shipment into the arbitration status.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/arbitration",
+			"write": true,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment identifier.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsAwaitingDelivery",
+			"name": "Pass the Shipment to Shipping",
+			"action": "Pass the shipment to shipping",
+			"description": "Transfers disputed orders to shipping. The shipment status will change to awaiting_deliver.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/awaiting-delivery",
+			"write": true,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment identifier. The maximum number of values in one request is 100.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsPackageLabel",
+			"name": "Print the Labeling",
+			"action": "Print the labeling",
+			"description": "Generates a PDF file with a labeling for the specified shipments in the \"Awaiting shipment\" status: awaiting_deliver. You can pass a maximum of 20 identifiers in one request. If an error occurs for at least one shipment, the labeling isn't generated for all shipments in the request.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/package-label",
+			"write": true,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment identifier.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"output": {
+				"kind": "binary",
+				"mime": "application/pdf",
+				"fileName": "posting-fbs-package-label.pdf"
+			}
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsProductCountrySet",
+			"name": "Set the Manufacturing Country",
+			"action": "Set the manufacturing country",
+			"description": "The method to set the manufacturing country to the product if it hasn't been specified.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/product/country/set",
+			"write": true,
+			"fields": [
+				{
+					"name": "countryIsoCode",
+					"displayName": "Country Iso Code",
+					"path": "country_iso_code",
+					"required": true,
+					"description": "Country ISO code from the /v2/posting/fbs/product/country/list method response.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment identifier.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "productId",
+					"displayName": "Product ID",
+					"path": "product_id",
+					"required": true,
+					"description": "Product identifier in the Ozon system, product_id.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsCancelReason",
+			"name": "Shipment Cancellation Reasons",
+			"action": "Shipment cancellation reasons",
+			"description": "Returns a list of cancellation reasons for particular shipments.",
+			"method": "POST",
+			"path": "/v1/posting/fbs/cancel-reason",
+			"write": true,
+			"fields": [
+				{
+					"name": "relatedPostingNumbers",
+					"displayName": "Related Posting Numbers",
+					"path": "related_posting_numbers",
+					"required": true,
+					"description": "Shipment numbers.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsCancelReasonList",
+			"name": "Shipments Cancellation Reasons",
+			"action": "Shipments cancellation reasons",
+			"description": "Shipments cancellation reasons.",
+			"method": "POST",
+			"path": "/v2/posting/fbs/cancel-reason/list",
+			"write": false,
+			"fields": [],
+			"list": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingMultiboxqtySet",
+			"name": "Specify Number of Boxes for Multi-box Shipments",
+			"action": "Specify number of boxes for multi-box shipments",
+			"description": "Method for passing the number of boxes for multi-box shipments when working under the rFBS Aggregator scheme (using the Ozon partner delivery).",
+			"method": "POST",
+			"path": "/v3/posting/multiboxqty/set",
+			"write": true,
+			"fields": [
+				{
+					"name": "multiBoxQty",
+					"displayName": "Multi Box Quantity",
+					"path": "multi_box_qty",
+					"required": true,
+					"description": "Number of boxes in which the product is packed.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Multi-box shipment identifier.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsTraceableSplit",
+			"name": "Split Shipment with Traceable Products",
+			"action": "Split shipment with traceable products",
+			"description": "Split shipment with traceable products.",
+			"method": "POST",
+			"path": "/v1/posting/fbs/traceable/split",
+			"write": true,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"list": "postings"
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsSplit",
+			"name": "Split the Order into Shipments Without Picking",
+			"action": "Split the order into shipments without picking",
+			"description": "Split the order into shipments without picking.",
+			"method": "POST",
+			"path": "/v1/posting/fbs/split",
+			"write": true,
+			"fields": []
+		},
+		{
+			"resource": "fbsPosting",
+			"value": "postingFbsPickUpCodeVerify",
+			"name": "Verify Courier Code",
+			"action": "Verify courier code",
+			"description": "Use this method to verify the courier code when handing over realFBS Express shipments. Learn more about handing shipments over in the Seller Knowledge Base.",
+			"method": "POST",
+			"path": "/v1/posting/fbs/pick-up-code/verify",
+			"write": true,
+			"fields": [
+				{
+					"name": "pickupCode",
+					"displayName": "Pickup Code",
+					"path": "pickup_code",
+					"required": true,
+					"description": "Courier code.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "fboPosting",
+			"value": "postingFboList",
+			"name": "Get Shipment List",
+			"action": "Get shipment list",
+			"description": "Returns a list of shipments for a specified period of time. If the period is more than a year, you receive the PERIOD_IS_TOO_LONG error. You can additionally filter the shipments by their status.",
+			"method": "POST",
+			"path": "/v3/posting/fbo/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				},
+				{
+					"name": "include",
+					"displayName": "Include"
+				},
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterOrderNumbers",
+					"displayName": "Order Numbers",
+					"path": "filter.order_numbers",
+					"group": "filters",
+					"description": "Order numbers to which the shipments belong.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterPostingNumbers",
+					"displayName": "Posting Numbers",
+					"path": "filter.posting_numbers",
+					"group": "filters",
+					"description": "Shipment identifiers.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterSince",
+					"displayName": "Since",
+					"path": "filter.since",
+					"group": "filters",
+					"description": "Start date.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterStatuses",
+					"displayName": "Statuses",
+					"path": "filter.statuses",
+					"group": "filters",
+					"description": "Shipment status: - awaiting_packaging: awaiting packaging; - awaiting_deliver: awaiting shipping; - delivering: delivery in progress; - delivered: delivered; - cancelled: canceled.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterTo",
+					"displayName": "To",
+					"path": "filter.to",
+					"group": "filters",
+					"description": "End date.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "sortDir",
+					"displayName": "Sort Direction",
+					"path": "sort_dir",
+					"group": "additionalFields",
+					"description": "Sorting direction.",
+					"type": "options",
+					"options": [
+						{
+							"name": "Ascending",
+							"value": "ASC",
+							"description": "Ascending"
+						},
+						{
+							"name": "Descending",
+							"value": "DESC",
+							"description": "Descending"
+						}
+					],
+					"default": "ASC"
+				},
+				{
+					"name": "translit",
+					"displayName": "Translit",
+					"path": "translit",
+					"group": "additionalFields",
+					"description": "Whether true to enable the address transliteration from Cyrillic to Latin.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withAnalyticsData",
+					"displayName": "Analytics Data",
+					"path": "with.analytics_data",
+					"group": "include",
+					"description": "Whether true to add analytics data.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withFinancialData",
+					"displayName": "Financial Data",
+					"path": "with.financial_data",
+					"group": "include",
+					"description": "Whether true to add financial data.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withLegalInfo",
+					"displayName": "Legal Info",
+					"path": "with.legal_info",
+					"group": "include",
+					"description": "Whether true to add legal information.",
+					"type": "boolean",
+					"default": false
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 100,
+				"sizeRequired": false,
+				"next": "cursor",
+				"hasNext": "has_next"
+			},
+			"list": "postings"
+		},
+		{
+			"resource": "fboPosting",
+			"value": "postingFboGet",
+			"name": "Shipment Details",
+			"action": "Shipment details",
+			"description": "Returns information about the shipment by its identifier.",
+			"method": "POST",
+			"path": "/v2/posting/fbo/get",
+			"write": false,
+			"groups": [
+				{
+					"name": "include",
+					"displayName": "Include"
+				},
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "translit",
+					"displayName": "Translit",
+					"path": "translit",
+					"group": "additionalFields",
+					"description": "Whether the address transliteration from Cyrillic to Latin is enabled.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withAnalyticsData",
+					"displayName": "Analytics Data",
+					"path": "with.analytics_data",
+					"group": "include",
+					"description": "Whether specify true to add analytics data to the response.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withFinancialData",
+					"displayName": "Financial Data",
+					"path": "with.financial_data",
+					"group": "include",
+					"description": "Whether specify true to add financial data to the response.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withLegalInfo",
+					"displayName": "Legal Info",
+					"path": "with.legal_info",
+					"group": "include",
+					"description": "Whether pass true to add legal details to the response.",
+					"type": "boolean",
+					"default": false
+				}
+			],
+			"unwrap": "result"
+		},
+		{
+			"resource": "fboPosting",
+			"value": "postingFboCancelReasonList",
+			"name": "Shipments Cancellation Reasons by FBO Scheme",
+			"action": "Shipments cancellation reasons by FBO scheme",
+			"description": "Shipments cancellation reasons by FBO scheme.",
+			"method": "POST",
+			"path": "/v1/posting/fbo/cancel-reason/list",
+			"write": false,
+			"fields": [],
+			"list": "reasons"
+		},
+		{
+			"resource": "rfbsReturn",
+			"value": "returnsRfbsList",
+			"name": "Get a List of Return Requests",
+			"action": "Get a list of return requests",
+			"description": "Get a list of return requests.",
+			"method": "POST",
+			"path": "/v2/returns/rfbs/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterCreatedAtFrom",
+					"displayName": "Created At From",
+					"path": "filter.created_at.from",
+					"group": "filters",
+					"description": "Period start date.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterCreatedAtTo",
+					"displayName": "Created At To",
+					"path": "filter.created_at.to",
+					"group": "filters",
+					"description": "Period end date.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterGroupState",
+					"displayName": "Group State",
+					"path": "filter.group_state",
+					"group": "filters",
+					"description": "Filter by request statuses: - All—all requests. - New—new. - Delivering—returned product is on the way for check. - Checkout— returned product is being checked. - Arbitration—disputed.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterOfferId",
+					"displayName": "Offer ID",
+					"path": "filter.offer_id",
+					"group": "filters",
+					"description": "Product identifier in the seller's system.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterPostingNumber",
+					"displayName": "Posting Number",
+					"path": "filter.posting_number",
+					"group": "filters",
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"page": {
+				"kind": "lastId",
+				"sizeKey": "limit",
+				"sizeRequired": true
+			},
+			"list": "returns"
+		},
+		{
+			"resource": "rfbsReturn",
+			"value": "returnsRfbsGet",
+			"name": "Get Information About a Return Request",
+			"action": "Get information about a return request",
+			"description": "Get information about a return request.",
+			"method": "POST",
+			"path": "/v2/returns/rfbs/get",
+			"write": false,
+			"fields": [
+				{
+					"name": "returnId",
+					"displayName": "Return ID",
+					"path": "return_id",
+					"required": true,
+					"description": "Return request identifier. You can get it using the /v2/returns/rfbs/list method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "rfbsReturn",
+			"value": "returnsRfbsActionSet",
+			"name": "Pass Available Actions for rFBS Returns",
+			"action": "Pass available actions for rFBS returns",
+			"description": "Method for passing actions for rFBS return.",
+			"method": "POST",
+			"path": "/v1/returns/rfbs/action/set",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "comment",
+					"displayName": "Comment",
+					"path": "comment",
+					"group": "additionalFields",
+					"description": "Seller comment. Required for id: -1 and id: -10.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "compensationAmount",
+					"displayName": "Compensation Amount",
+					"path": "compensation_amount",
+					"group": "additionalFields",
+					"description": "Compensation amount. Required for id: 1020.",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"name": "id",
+					"displayName": "ID",
+					"path": "id",
+					"group": "additionalFields",
+					"description": "Action identifier. available_actions parameter using the /v2/returns/rfbs/get method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "rejectionReasonId",
+					"displayName": "Rejection Reason ID",
+					"path": "rejection_reason_id",
+					"group": "additionalFields",
+					"description": "Rejection reason identifier. Required for id: -1 and id: -10. rejection_reason parameter using the /v2/returns/rfbs/get method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "returnForBackWay",
+					"displayName": "Return For Back Way",
+					"path": "return_for_back_way",
+					"group": "additionalFields",
+					"description": "Amount refunded to the customer for shipping the product. Negative values are treated as 0.",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"name": "returnId",
+					"displayName": "Return ID",
+					"path": "return_id",
+					"required": true,
+					"description": "Return request identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "returnShipment",
+			"value": "returnGiveoutGetPdf",
+			"name": "Barcode for Return Shipment in PDF Format",
+			"action": "Barcode for return shipment in PDF format",
+			"description": "Returns a PDF file with a barcode. The method works only for the FBS scheme.",
+			"method": "POST",
+			"path": "/v1/return/giveout/get-pdf",
+			"write": false,
+			"fields": [],
+			"output": {
+				"kind": "binary",
+				"mime": "application/pdf",
+				"fileName": "return-giveout-get-pdf.pdf"
+			}
+		},
+		{
+			"resource": "returnShipment",
+			"value": "returnGiveoutGetPng",
+			"name": "Barcode for Return Shipment in PNG Format",
+			"action": "Barcode for return shipment in PNG format",
+			"description": "Returns a PNG file with a barcode.",
+			"method": "POST",
+			"path": "/v1/return/giveout/get-png",
+			"write": false,
+			"fields": [],
+			"output": {
+				"kind": "binary",
+				"mime": "image/png",
+				"fileName": "return-giveout-get-png.png"
+			}
+		},
+		{
+			"resource": "returnShipment",
+			"value": "returnGiveoutIsEnabled",
+			"name": "Check the Ability to Receive Return Shipments by Barcode",
+			"action": "Check the ability to receive return shipments by barcode",
+			"description": "The enabled parameter is true if you can pick up return shipments by barcode.",
+			"method": "POST",
+			"path": "/v1/return/giveout/is-enabled",
+			"write": false,
+			"fields": []
+		},
+		{
+			"resource": "returnShipment",
+			"value": "returnsCompanyFbsInfo",
+			"name": "FBS Returns Quantity",
+			"action": "FBS returns quantity",
+			"description": "The method to get information about FBS returns and their quantity.",
+			"method": "POST",
+			"path": "/v1/returns/company/fbs/info",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				},
+				{
+					"name": "pagination",
+					"displayName": "Pagination"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterPlaceId",
+					"displayName": "Place ID",
+					"path": "filter.place_id",
+					"group": "filters",
+					"description": "Filter by drop-off point identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "paginationLastId",
+					"displayName": "Last ID",
+					"path": "pagination.last_id",
+					"group": "pagination",
+					"description": "Identifier of the last drop-off point on the page. Leave this field blank in the first request. To get the next values, specify id of the last drop-off point from the response of the previous request.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "paginationLimit",
+					"displayName": "Limit",
+					"path": "pagination.limit",
+					"required": true,
+					"description": "Number of drop-off points per page. Maximum is 500.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"list": "drop_off_points"
+		},
+		{
+			"resource": "returnShipment",
+			"value": "returnGiveoutBarcodeReset",
+			"name": "Generate New Barcode",
+			"action": "Generate new barcode",
+			"description": "Use this method if an unauthorized person has gained access to your barcode. The method returns a PNG file with the new barcode. Once the method is used, you won't be able to get a return shipment using the old barcodes. To get a new barcode in PDF format, use the /v1/return/giveout/get-pdf method.",
+			"method": "POST",
+			"path": "/v1/return/giveout/barcode-reset",
+			"write": true,
+			"fields": [],
+			"output": {
+				"kind": "binary",
+				"mime": "image/png",
+				"fileName": "return-giveout-barcode-reset.png"
+			}
+		},
+		{
+			"resource": "returnShipment",
+			"value": "returnBoxGetByBarcode",
+			"name": "Get Information About Return Boxes by Label Barcode",
+			"action": "Get information about return boxes by label barcode",
+			"description": "You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
+			"method": "POST",
+			"path": "/v1/return/box/get-by-barcode",
+			"write": false,
+			"beta": true,
+			"fields": [
+				{
+					"name": "barcode",
+					"displayName": "Barcode",
+					"path": "barcode",
+					"required": true,
+					"description": "Return label barcode: lozon_id.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "returnShipment",
+			"value": "returnGiveoutInfo",
+			"name": "Information on Return Shipment",
+			"action": "Information on return shipment",
+			"description": "Method for getting information about return shipment. The value received in the /v1/return/giveout/list method is passed to the giveout_id parameter.",
+			"method": "POST",
+			"path": "/v1/return/giveout/info",
+			"write": false,
+			"fields": [
+				{
+					"name": "giveoutId",
+					"displayName": "Giveout ID",
+					"path": "giveout_id",
+					"required": true,
+					"description": "Shipment identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "returnShipment",
+			"value": "returnGiveoutList",
+			"name": "Return Shipments List",
+			"action": "Return shipments list",
+			"description": "Method for getting a list of active returns. A return shipment becomes active after scan a barcode. After the barcode is scanned for a second time, the status of an active return shipment switches to inactive.",
+			"method": "POST",
+			"path": "/v1/return/giveout/list",
+			"write": false,
+			"fields": [],
+			"page": {
+				"kind": "lastId",
+				"sizeKey": "limit",
+				"sizeRequired": true
+			},
+			"list": "giveouts"
+		},
+		{
+			"resource": "returnShipment",
+			"value": "returnGiveoutBarcode",
+			"name": "Value of Barcode for Return Shipments",
+			"action": "Value of barcode for return shipments",
+			"description": "Use this method to get the barcode from the response of the /v1/return/giveout/get-png and /v1/return/giveout/get-pdf methods in text format.",
+			"method": "POST",
+			"path": "/v1/return/giveout/barcode",
+			"write": false,
+			"fields": []
+		},
+		{
+			"resource": "return",
+			"value": "returnsSettingsUtilizationInfo",
+			"name": "Get Auto-disposal Settings",
+			"action": "Get auto-disposal settings",
+			"description": "Get auto-disposal settings.",
+			"method": "POST",
+			"path": "/v1/returns/settings/utilization/info",
+			"write": false,
+			"fields": []
+		},
+		{
+			"resource": "return",
+			"value": "returnsSettingsUtilizationHistory",
+			"name": "Get the History of Auto-disposal Changes",
+			"action": "Get the history of auto-disposal changes",
+			"description": "Get the history of auto-disposal changes.",
+			"method": "POST",
+			"path": "/v1/returns/settings/utilization/history",
+			"write": false,
+			"fields": [],
+			"list": "history"
+		},
+		{
+			"resource": "return",
+			"value": "returnsList",
+			"name": "Information About FBO and FBS Returns",
+			"action": "Information about FBO and FBS returns",
+			"description": "A method to retrieve information about FBO and FBS returns.",
+			"method": "POST",
+			"path": "/v1/returns/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterBarcode",
+					"displayName": "Barcode",
+					"path": "filter.barcode",
+					"group": "filters",
+					"description": "Filter by return label barcode.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterCompensationStatusId",
+					"displayName": "Compensation Status ID",
+					"path": "filter.compensation_status_id",
+					"group": "filters",
+					"description": "Filter by compensation status: - 1: sent; - 2: received; - 3: canceled; - 4: decompensation done.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "filterLogisticReturnDateTimeFrom",
+					"displayName": "Logistic Return Date Time From",
+					"path": "filter.logistic_return_date.time_from",
+					"group": "filters",
+					"description": "Beginning of the period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterLogisticReturnDateTimeTo",
+					"displayName": "Logistic Return Date Time To",
+					"path": "filter.logistic_return_date.time_to",
+					"group": "filters",
+					"description": "End of the period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterOfferId",
+					"displayName": "Offer ID",
+					"path": "filter.offer_id",
+					"group": "filters",
+					"description": "Filter by product identifier in the seller's system.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterOrderId",
+					"displayName": "Order ID",
+					"path": "filter.order_id",
+					"group": "filters",
+					"description": "Filter by order identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "filterPostingNumbers",
+					"displayName": "Posting Numbers",
+					"path": "filter.posting_numbers",
+					"group": "filters",
+					"description": "Filter by shipment number. Pass no more than 50 postings.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterProductName",
+					"displayName": "Product Name",
+					"path": "filter.product_name",
+					"group": "filters",
+					"description": "Filter by product name.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterReturnSchema",
+					"displayName": "Return Schema",
+					"path": "filter.return_schema",
+					"group": "filters",
+					"description": "Filter by delivery scheme: FBS or FBO.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterStorageTarifficationStartDateTimeFrom",
+					"displayName": "Storage Tariffication Start Date Time From",
+					"path": "filter.storage_tariffication_start_date.time_from",
+					"group": "filters",
+					"description": "Beginning of the period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterStorageTarifficationStartDateTimeTo",
+					"displayName": "Storage Tariffication Start Date Time To",
+					"path": "filter.storage_tariffication_start_date.time_to",
+					"group": "filters",
+					"description": "End of period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterVisualStatusChangeMomentTimeFrom",
+					"displayName": "Visual Status Change Moment Time From",
+					"path": "filter.visual_status_change_moment.time_from",
+					"group": "filters",
+					"description": "Beginning of the period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterVisualStatusChangeMomentTimeTo",
+					"displayName": "Visual Status Change Moment Time To",
+					"path": "filter.visual_status_change_moment.time_to",
+					"group": "filters",
+					"description": "End of period.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterVisualStatusName",
+					"displayName": "Visual Status Name",
+					"path": "filter.visual_status_name",
+					"group": "filters",
+					"description": "Filter by return status: - DisputeOpened: dispute with the customer has been opened; - OnSellerApproval: pending with the seller; - ArrivedAtReturnPlace: at the pick-up point; - OnSellerClarification: pending clarification by the seller; - OnSellerClarificationAfterPartialCompensation: pending clari.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "filterWarehouseId",
+					"displayName": "Warehouse ID",
+					"path": "filter.warehouse_id",
+					"group": "filters",
+					"description": "Filter by warehouse identifier. You can get it using the /v1/warehouse/list method.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"page": {
+				"kind": "lastId",
+				"sizeKey": "limit",
+				"max": 500,
+				"sizeRequired": true,
+				"hasNext": "has_next"
+			},
+			"list": "returns"
+		},
+		{
+			"resource": "return",
+			"value": "returnsSettingsUtilizationUpdate",
+			"name": "Update Auto-disposal Settings",
+			"action": "Update auto-disposal settings",
+			"description": "Update auto-disposal settings.",
+			"method": "POST",
+			"path": "/v1/returns/settings/utilization/update",
+			"write": true,
+			"groups": [
+				{
+					"name": "utilizationPrice",
+					"displayName": "Utilization Price"
+				},
+				{
+					"name": "utilizationPriceDefects",
+					"displayName": "Utilization Price Defects"
+				}
+			],
+			"fields": [
+				{
+					"name": "utilizationPriceEnabled",
+					"displayName": "Enabled",
+					"path": "utilization_price.enabled",
+					"required": true,
+					"description": "Whether auto-disposal for products without defects is enabled.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "utilizationPriceValue",
+					"displayName": "Value",
+					"path": "utilization_price.value",
+					"group": "utilizationPrice",
+					"description": "Price value. Required if enabled = true.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "utilizationPriceDefectsEnabled",
+					"displayName": "Enabled",
+					"path": "utilization_price_defects.enabled",
+					"required": true,
+					"description": "Whether auto-disposal for defective products is enabled.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "utilizationPriceDefectsValue",
+					"displayName": "Value",
+					"path": "utilization_price_defects.value",
+					"group": "utilizationPriceDefects",
+					"description": "Price value. Required if enabled = true.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			]
+		},
+		{
+			"resource": "cancellation",
+			"value": "conditionalCancellationApprove",
+			"name": "Approve rFBS Cancellation Request",
+			"action": "Approve rFBS cancellation request",
+			"description": "Use the method to approve rFBS cancellation requests in the ON_APPROVAL status. The order will be canceled and the money will be returned to the customer.",
+			"method": "POST",
+			"path": "/v2/conditional-cancellation/approve",
+			"write": true,
+			"fields": []
+		},
+		{
+			"resource": "cancellation",
+			"value": "conditionalCancellationList",
+			"name": "Get a List of rFBS Cancellation Requests",
+			"action": "Get a list of rFBS cancellation requests",
+			"description": "Method for getting a list of rFBS cancellation requests.",
+			"method": "POST",
+			"path": "/v2/conditional-cancellation/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				},
+				{
+					"name": "include",
+					"displayName": "Include"
+				}
+			],
+			"fields": [
+				{
+					"name": "filtersCancellationInitiator",
+					"displayName": "Cancellation Initiator",
+					"path": "filters.cancellation_initiator",
+					"group": "filters",
+					"description": "Cancellation initiator.",
+					"type": "multiOptions",
+					"options": [
+						{
+							"name": "Client",
+							"value": "CLIENT",
+							"description": "Customer"
+						},
+						{
+							"name": "Delivery",
+							"value": "DELIVERY",
+							"description": "Shipping provider"
+						},
+						{
+							"name": "Ozon",
+							"value": "OZON",
+							"description": "Ozon"
+						},
+						{
+							"name": "Seller",
+							"value": "SELLER",
+							"description": "Seller"
+						},
+						{
+							"name": "System",
+							"value": "SYSTEM",
+							"description": "System"
+						}
+					],
+					"default": []
+				},
+				{
+					"name": "filtersPostingNumber",
+					"displayName": "Posting Number",
+					"path": "filters.posting_number",
+					"group": "filters",
+					"description": "Filter by shipment number.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filtersState",
+					"displayName": "State",
+					"path": "filters.state",
+					"group": "filters",
+					"description": "Filter by cancellation request status.",
+					"type": "options",
+					"options": [
+						{
+							"name": "All",
+							"value": "ALL",
+							"description": "Any status requests"
+						},
+						{
+							"name": "Approved",
+							"value": "APPROVED",
+							"description": "Approved requests"
+						},
+						{
+							"name": "On approval",
+							"value": "ON_APPROVAL",
+							"description": "Requests under review"
+						},
+						{
+							"name": "Rejected",
+							"value": "REJECTED",
+							"description": "Rejected requests"
+						}
+					],
+					"default": "ALL"
+				},
+				{
+					"name": "withCounter",
+					"displayName": "Counter",
+					"path": "with.counter",
+					"group": "include",
+					"description": "Whether indication that the counter of requests in the ON_APPROVAL status should be displayed in the response.",
+					"type": "boolean",
+					"default": false
+				}
+			],
+			"page": {
+				"kind": "lastId",
+				"sizeKey": "limit",
+				"max": 500,
+				"sizeRequired": true,
+				"next": "last_id"
+			},
+			"list": "result"
+		},
+		{
+			"resource": "cancellation",
+			"value": "conditionalCancellationReject",
+			"name": "Reject rFBS Cancellation Request",
+			"action": "Reject rFBS cancellation request",
+			"description": "Use the method to reject rFBS cancellation requests in the ON_APPROVAL status. Provide a reason in the comment parameter. The order will remain in the same status and should be delivered to the customer.",
+			"method": "POST",
+			"path": "/v2/conditional-cancellation/reject",
+			"write": true,
+			"fields": []
+		},
+		{
+			"resource": "digitalPosting",
+			"value": "postingDigitalList",
+			"name": "Get Shipment List",
+			"action": "Get shipment list",
+			"description": "Returns a list of shipments for which digital product codes need to be uploaded. Method is available only to sellers working with digital products. To get a list of shipments in any status, use the /v3/posting/fbo/list method. You can leave feedback on this method in the comments section to the discussion in the Ozon for dev community.",
+			"method": "POST",
+			"path": "/v2/posting/digital/list",
+			"write": false,
+			"beta": true,
+			"groups": [
+				{
+					"name": "filters",
+					"displayName": "Filters"
+				},
+				{
+					"name": "include",
+					"displayName": "Include"
+				},
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "filterOrderNumbers",
+					"displayName": "Order Numbers",
+					"path": "filter.order_numbers",
+					"group": "filters",
+					"description": "Order numbers to which the shipments belong.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterPostingNumbers",
+					"displayName": "Posting Numbers",
+					"path": "filter.posting_numbers",
+					"group": "filters",
+					"description": "Shipment identifiers.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "filterSince",
+					"displayName": "Since",
+					"path": "filter.since",
+					"group": "filters",
+					"description": "Start date.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "filterTo",
+					"displayName": "To",
+					"path": "filter.to",
+					"group": "filters",
+					"description": "End date.",
+					"type": "dateTime",
+					"default": ""
+				},
+				{
+					"name": "sortDir",
+					"displayName": "Sort Direction",
+					"path": "sort_dir",
+					"group": "additionalFields",
+					"description": "Sorting direction.",
+					"type": "options",
+					"options": [
+						{
+							"name": "Ascending",
+							"value": "ASC",
+							"description": "Ascending"
+						},
+						{
+							"name": "Descending",
+							"value": "DESC",
+							"description": "Descending"
+						}
+					],
+					"default": "ASC"
+				},
+				{
+					"name": "withAnalyticsData",
+					"displayName": "Analytics Data",
+					"path": "with.analytics_data",
+					"group": "include",
+					"description": "Whether true to add analytics data.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withFinancialData",
+					"displayName": "Financial Data",
+					"path": "with.financial_data",
+					"group": "include",
+					"description": "Whether true to add financial data.",
+					"type": "boolean",
+					"default": false
+				},
+				{
+					"name": "withLegalInfo",
+					"displayName": "Legal Info",
+					"path": "with.legal_info",
+					"group": "include",
+					"description": "Whether true to add legal information.",
+					"type": "boolean",
+					"default": false
+				}
+			],
+			"page": {
+				"kind": "cursor",
+				"sizeKey": "limit",
+				"max": 100,
+				"sizeRequired": false,
+				"next": "cursor",
+				"hasNext": "has_next"
+			},
+			"list": "postings"
+		},
+		{
+			"resource": "digitalPosting",
+			"value": "postingDigitalCodesUpload",
+			"name": "Upload Digital Product Codes for Shipping",
+			"action": "Upload digital product codes for shipping",
+			"description": "Method is available only to sellers working with digital products. You can upload digital product codes within 24 hours of order confirmation. Pass all digital product codes for each product in the order in a single request. If you don't pass all codes, the request returns an error.",
+			"method": "POST",
+			"path": "/v1/posting/digital/codes/upload",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "exemplarsBySku",
+					"displayName": "Exemplars By SKU",
+					"path": "exemplars_by_sku",
+					"type": "fixedCollection",
+					"group": "additionalFields",
+					"description": "Data on digital product codes by SKU.",
+					"default": {},
+					"children": [
+						{
+							"name": "exemplarKeys",
+							"displayName": "Exemplar Keys",
+							"path": "exemplar_keys",
+							"description": "List of digital product codes. The number of codes must match the exemplar_qty parameter.",
+							"type": "stringList",
+							"default": ""
+						},
+						{
+							"name": "exemplarQty",
+							"displayName": "Exemplar Quantity",
+							"path": "exemplar_qty",
+							"description": "Number of digital product codes you pass to the customer. The sum of exemplar_qty and not_available_exemplar_qty must equal the number of codes in the order. You can get this value from the required_qty_for_digital_code parameter in the /v1/posting/digital/list method response.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						},
+						{
+							"name": "notAvailableExemplarQty",
+							"displayName": "Not Available Exemplar Quantity",
+							"path": "not_available_exemplar_qty",
+							"description": "Number of digital product codes that you cannot pass to the customer. The sum of exemplar_qty and not_available_exemplar_qty must equal the number of codes in the order. You can get this value from the required_qty_for_digital_code parameter in the /v1/posting/digital/list method response.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						},
+						{
+							"name": "sku",
+							"displayName": "SKU",
+							"path": "sku",
+							"description": "Product identifier in the Ozon system, SKU.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						}
+					]
+				},
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"group": "additionalFields",
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"list": "exemplars_by_sku"
+		},
+		{
+			"resource": "receipt",
+			"value": "receiptsSellerList",
+			"name": "Get List of Seller Receipts",
+			"action": "Get list of seller receipts",
+			"description": "Get list of seller receipts.",
+			"method": "POST",
+			"path": "/v1/receipts/seller/list",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "postingNumbers",
+					"displayName": "Posting Numbers",
+					"path": "posting_numbers",
+					"group": "additionalFields",
+					"description": "Filter by shipment numbers.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"page": {
+				"kind": "page",
+				"sizeKey": "page_size",
+				"max": 100,
+				"sizeRequired": false,
+				"hasNext": "has_next"
+			},
+			"list": "receipts"
+		},
+		{
+			"resource": "receipt",
+			"value": "receiptsGet",
+			"name": "Get Receipt in PDF Format",
+			"action": "Get receipt in PDF format",
+			"description": "Get receipt in PDF format.",
+			"method": "POST",
+			"path": "/v1/receipts/get",
+			"write": false,
+			"fields": [
+				{
+					"name": "receiptId",
+					"displayName": "Receipt ID",
+					"path": "receipt_id",
+					"required": true,
+					"description": "Receipt identifier. Get the parameter value using the /v1/receipts/seller/list method.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "receipt",
+			"value": "receiptsUpload",
+			"name": "Upload Receipt",
+			"action": "Upload receipt",
+			"description": "Upload receipt.",
+			"method": "POST",
+			"path": "/v1/receipts/upload",
+			"write": true,
+			"contentType": "multipart",
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "content",
+					"displayName": "Content",
+					"path": "content",
+					"required": true,
+					"description": "File content in binary format.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "operationType",
+					"displayName": "Operation Type",
+					"path": "operation_type",
+					"required": true,
+					"description": "Operation type. Get the parameter value using the /v1/receipts/seller/list method.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "parentReceiptId",
+					"displayName": "Parent Receipt ID",
+					"path": "parent_receipt_id",
+					"group": "additionalFields",
+					"description": "Parent receipt identifier. Pass the parameter with the identifier of the receipt to edit.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "postingNumbers",
+					"displayName": "Posting Numbers",
+					"path": "posting_numbers",
+					"required": true,
+					"description": "Shipment numbers.",
+					"type": "stringList",
+					"default": ""
+				},
+				{
+					"name": "receiptNumber",
+					"displayName": "Receipt Number",
+					"path": "receipt_number",
+					"required": true,
+					"description": "Receipt number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "type",
+					"displayName": "Type",
+					"path": "type",
+					"required": true,
+					"description": "Receipt type.",
+					"type": "options",
+					"options": [
+						{
+							"name": "Incoming",
+							"value": "INCOMING",
+							"description": "Sale"
+						},
+						{
+							"name": "Refund",
+							"value": "REFUND",
+							"description": "Refund"
+						}
+					],
+					"default": "INCOMING"
+				}
+			]
+		},
+		{
+			"resource": "logisticsOrder",
+			"value": "orderCancel",
+			"name": "Cancel Order",
+			"action": "Cancel order",
+			"description": "Cancels an order with all shipments. id from the /v1/cancel-reason/list-by-order method.",
+			"method": "POST",
+			"path": "/v1/order/cancel",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "orderNumber",
+					"displayName": "Order Number",
+					"path": "order_number",
+					"required": true,
+					"description": "Order number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "reasonId",
+					"displayName": "Reason ID",
+					"path": "reason_id",
+					"required": true,
+					"description": "Order cancellation reason identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "reasonMessage",
+					"displayName": "Reason Message",
+					"path": "reason_message",
+					"group": "additionalFields",
+					"description": "Order cancellation reason.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "logisticsOrder",
+			"value": "postingCancel",
+			"name": "Cancel Shipment from Order",
+			"action": "Cancel shipment from order",
+			"description": "Cancels a shipment within an order. id from the /v1/cancel-reason/list-by-posting method.",
+			"method": "POST",
+			"path": "/v1/posting/cancel",
+			"write": true,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "reasonId",
+					"displayName": "Reason ID",
+					"path": "reason_id",
+					"required": true,
+					"description": "Cancellation reason identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "reasonMessage",
+					"displayName": "Reason Message",
+					"path": "reason_message",
+					"group": "additionalFields",
+					"description": "Additional cancellation details.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "logisticsOrder",
+			"value": "cancelReasonListByPosting",
+			"name": "Cancellation Reasons for a Shipment",
+			"action": "Cancellation reasons for a shipment",
+			"description": "Returns possible cancellation reasons for shipments.",
+			"method": "POST",
+			"path": "/v1/cancel-reason/list-by-posting",
+			"write": true,
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"required": true,
+					"description": "Shipment number.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"list": "reasons"
+		},
+		{
+			"resource": "logisticsOrder",
+			"value": "cancelReasonList",
+			"name": "Cancellation Reasons for Shipments",
+			"action": "Cancellation reasons for shipments",
+			"description": "Returns possible cancellation reasons for shipments and orders.",
+			"method": "POST",
+			"path": "/v1/cancel-reason/list",
+			"write": false,
+			"fields": [],
+			"list": "reasons"
+		},
+		{
+			"resource": "logisticsOrder",
+			"value": "orderCancelCheck",
+			"name": "Check If Order Can Be Canceled",
+			"action": "Check if order can be canceled",
+			"description": "Returns possibility for a customer to cancel an order.",
+			"method": "POST",
+			"path": "/v1/order/cancel/check",
+			"write": false,
+			"fields": [
+				{
+					"name": "orderNumber",
+					"displayName": "Order Number",
+					"path": "order_number",
+					"required": true,
+					"description": "Order number.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "logisticsOrder",
+			"value": "postingCancelStatus",
+			"name": "Check Shipment Cancellation Status",
+			"action": "Check shipment cancellation status",
+			"description": "Check shipment cancellation status.",
+			"method": "POST",
+			"path": "/v1/posting/cancel/status",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "postingNumber",
+					"displayName": "Posting Number",
+					"path": "posting_number",
+					"group": "additionalFields",
+					"description": "Shipment identifier.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "logisticsOrder",
+			"value": "orderCreate",
+			"name": "Create Order",
+			"action": "Create order",
+			"description": "Creates an order for a customer and recipient in the Ozon system. Pass the delivery option from the /v2/delivery/checkout method response. The response may include not all shipments. Get the list of all shipments by the order_number parameter using the methods: - /v2/posting/fbo/list: for the FBO scheme; - /v3/posting/fbs/list: for the FBS scheme.",
+			"method": "POST",
+			"path": "/v2/order/create",
+			"write": true,
+			"groups": [
+				{
+					"name": "buyer",
+					"displayName": "Buyer"
+				},
+				{
+					"name": "delivery",
+					"displayName": "Delivery"
+				},
+				{
+					"name": "recipient",
+					"displayName": "Recipient"
+				}
+			],
+			"fields": [
+				{
+					"name": "buyerEmail",
+					"displayName": "Email",
+					"path": "buyer.email",
+					"required": true,
+					"description": "Email address.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "buyerFirstName",
+					"displayName": "First Name",
+					"path": "buyer.first_name",
+					"required": true,
+					"description": "Name.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "buyerLastName",
+					"displayName": "Last Name",
+					"path": "buyer.last_name",
+					"required": true,
+					"description": "Surname.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "buyerMiddleName",
+					"displayName": "Middle Name",
+					"path": "buyer.middle_name",
+					"group": "buyer",
+					"description": "Patronymic.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "buyerPhone",
+					"displayName": "Phone",
+					"path": "buyer.phone",
+					"required": true,
+					"description": "Phone number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryCourierApartment",
+					"displayName": "Courier Apartment",
+					"path": "delivery.courier.apartment",
+					"group": "delivery",
+					"description": "Apartment number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryCourierCity",
+					"displayName": "Courier City",
+					"path": "delivery.courier.city",
+					"group": "delivery",
+					"description": "City.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryCourierComment",
+					"displayName": "Courier Comment",
+					"path": "delivery.courier.comment",
+					"group": "delivery",
+					"description": "Comment.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryCourierCoordinatesLatitude",
+					"displayName": "Courier Coordinates Latitude",
+					"path": "delivery.courier.coordinates.latitude",
+					"group": "delivery",
+					"description": "Latitude.",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"name": "deliveryCourierCoordinatesLongitude",
+					"displayName": "Courier Coordinates Longitude",
+					"path": "delivery.courier.coordinates.longitude",
+					"group": "delivery",
+					"description": "Longitude.",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"name": "deliveryCourierCountry",
+					"displayName": "Courier Country",
+					"path": "delivery.courier.country",
+					"group": "delivery",
+					"description": "Country.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryCourierEntrance",
+					"displayName": "Courier Entrance",
+					"path": "delivery.courier.entrance",
+					"group": "delivery",
+					"description": "Entrance number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryCourierFloor",
+					"displayName": "Courier Floor",
+					"path": "delivery.courier.floor",
+					"group": "delivery",
+					"description": "Floor number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryCourierHouseNumber",
+					"displayName": "Courier House Number",
+					"path": "delivery.courier.house_number",
+					"group": "delivery",
+					"description": "Building number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryCourierIntercom",
+					"displayName": "Courier Intercom",
+					"path": "delivery.courier.intercom",
+					"group": "delivery",
+					"description": "Intercom code.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryCourierRegion",
+					"displayName": "Courier Region",
+					"path": "delivery.courier.region",
+					"group": "delivery",
+					"description": "Region.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryCourierStreet",
+					"displayName": "Courier Street",
+					"path": "delivery.courier.street",
+					"group": "delivery",
+					"description": "Street.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryCourierZipCode",
+					"displayName": "Courier Zip Code",
+					"path": "delivery.courier.zip_code",
+					"group": "delivery",
+					"description": "Index.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliveryPickUpMapPointId",
+					"displayName": "Pick Up Map Point ID",
+					"path": "delivery.pick_up.map_point_id",
+					"group": "delivery",
+					"description": "Pick-up point identifier on map.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "deliverySchema",
+					"displayName": "Delivery Schema",
+					"path": "delivery_schema",
+					"required": true,
+					"description": "Delivery scheme.",
+					"type": "options",
+					"options": [
+						{
+							"name": "FBO",
+							"value": "FBO",
+							"description": "FBO"
+						},
+						{
+							"name": "FBS",
+							"value": "FBS",
+							"description": "FBS"
+						},
+						{
+							"name": "Mix",
+							"value": "MIX",
+							"description": "At Ozon choice"
+						}
+					],
+					"default": "MIX"
+				},
+				{
+					"name": "recipientRecipientFirstName",
+					"displayName": "Recipient First Name",
+					"path": "recipient.recipient_first_name",
+					"required": true,
+					"description": "Name.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "recipientRecipientLastName",
+					"displayName": "Recipient Last Name",
+					"path": "recipient.recipient_last_name",
+					"required": true,
+					"description": "Surname.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "recipientRecipientMiddleName",
+					"displayName": "Recipient Middle Name",
+					"path": "recipient.recipient_middle_name",
+					"group": "recipient",
+					"description": "Patronymic.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "recipientRecipientPhone",
+					"displayName": "Recipient Phone",
+					"path": "recipient.recipient_phone",
+					"required": true,
+					"description": "Phone number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "splits",
+					"displayName": "Splits",
+					"path": "splits",
+					"type": "json",
+					"jsonKind": "array",
+					"required": true,
+					"description": "Details on shipments in order.",
+					"default": "[]",
+					"example": [
+						{
+							"delivery_method": {
+								"delivery_method_id": 0,
+								"delivery_type": "COURIER",
+								"logistic_date_range": {
+									"from": "",
+									"to": ""
+								},
+								"price": {
+									"currency_code": "",
+									"nanos": 0,
+									"units": 0
+								},
+								"timeslot_id": 0
+							},
+							"items": [
+								{
+									"offer_id": "",
+									"price": {},
+									"quantity": 0,
+									"sku": 0
+								}
+							],
+							"warehouse_id": 0
+						}
+					]
+				}
+			]
+		},
+		{
+			"resource": "logisticsOrder",
+			"value": "postingMarks",
+			"name": "Get Item Labels from Shipment",
+			"action": "Get item labels from shipment",
+			"description": "Returns item giveout statuses and \"Chestny ZNAK\" labeling codes for each shipment. The method returns labeling codes of received items in the issued_exemplars parameter. Specify them in the receipt and remove them from circulation.",
+			"method": "POST",
+			"path": "/v1/posting/marks",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "postingNumbers",
+					"displayName": "Posting Numbers",
+					"path": "posting_numbers",
+					"group": "additionalFields",
+					"description": "Shipment identifiers.",
+					"type": "stringList",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "logisticsOrder",
+			"value": "orderCancelStatus",
+			"name": "Get Order Cancellation Status",
+			"action": "Get order cancellation status",
+			"description": "Get order cancellation status.",
+			"method": "POST",
+			"path": "/v1/order/cancel/status",
+			"write": false,
+			"fields": [
+				{
+					"name": "orderNumber",
+					"displayName": "Order Number",
+					"path": "order_number",
+					"required": true,
+					"description": "Order number.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "logisticsOrder",
+			"value": "orderCodeGet",
+			"name": "Get Order Pick-up Code",
+			"action": "Get order pick-up code",
+			"description": "The method returns the order pick-up code for the customer. Use the received code to generate a QR-code.",
+			"method": "POST",
+			"path": "/v1/order/code/get",
+			"write": false,
+			"fields": [
+				{
+					"name": "orderNumber",
+					"displayName": "Order Number",
+					"path": "order_number",
+					"required": true,
+					"description": "Order number.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "logisticsOrder",
+			"value": "cancelReasonListByOrder",
+			"name": "Order Cancellation Reasons",
+			"action": "Order cancellation reasons",
+			"description": "Returns possible cancellation reasons for orders.",
+			"method": "POST",
+			"path": "/v1/cancel-reason/list-by-order",
+			"write": false,
+			"fields": [
+				{
+					"name": "orderNumber",
+					"displayName": "Order Number",
+					"path": "order_number",
+					"required": true,
+					"description": "Order number.",
+					"type": "string",
+					"default": ""
+				}
+			],
+			"list": "reasons"
+		},
+		{
+			"resource": "logisticsDelivery",
+			"value": "deliveryCheck",
+			"name": "Check Requirement to Provide Customer Email Address",
+			"action": "Check requirement to provide customer email address",
+			"description": "Checks if the customer email address must be provided to create an order.",
+			"method": "POST",
+			"path": "/v1/delivery/check",
+			"write": false,
+			"fields": [
+				{
+					"name": "clientPhone",
+					"displayName": "Client Phone",
+					"path": "client_phone",
+					"required": true,
+					"description": "Customer phone number.",
+					"type": "string",
+					"default": ""
+				}
+			]
+		},
+		{
+			"resource": "logisticsDelivery",
+			"value": "deliveryMap",
+			"name": "Display Points on Map",
+			"action": "Display points on map",
+			"description": "Returns pick-up points grouped into clusters within the area specified by the viewport parameter. viewport parameter to get a list of points or smaller clusters within a large cluster. To get information about a specific pick-up point, use the /v1/delivery/point/info method.",
+			"method": "POST",
+			"path": "/v1/delivery/map",
+			"write": false,
+			"groups": [
+				{
+					"name": "viewport",
+					"displayName": "Viewport"
+				},
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "viewportLeftBottomLat",
+					"displayName": "Left Bottom Lat",
+					"path": "viewport.left_bottom.lat",
+					"group": "viewport",
+					"description": "Latitude.",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"name": "viewportLeftBottomLong",
+					"displayName": "Left Bottom Long",
+					"path": "viewport.left_bottom.long",
+					"group": "viewport",
+					"description": "Longitude.",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"name": "viewportRightTopLat",
+					"displayName": "Right Top Lat",
+					"path": "viewport.right_top.lat",
+					"group": "viewport",
+					"description": "Latitude.",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"name": "viewportRightTopLong",
+					"displayName": "Right Top Long",
+					"path": "viewport.right_top.long",
+					"group": "viewport",
+					"description": "Longitude.",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"name": "zoom",
+					"displayName": "Zoom",
+					"path": "zoom",
+					"group": "additionalFields",
+					"description": "Map scale.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				}
+			],
+			"list": "clusters"
+		},
+		{
+			"resource": "logisticsDelivery",
+			"value": "deliveryCheckout",
+			"name": "Get Available Delivery Options",
+			"action": "Get available delivery options",
+			"description": "Checks availability of product delivery to a specified address or pick-up point and displays delivery times. Check product availability and routes during checkout to calculate delivery times.",
+			"method": "POST",
+			"path": "/v2/delivery/checkout",
+			"write": false,
+			"groups": [
+				{
+					"name": "deliveryType",
+					"displayName": "Delivery Type"
+				},
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "buyerPhone",
+					"displayName": "Buyer Phone",
+					"path": "buyer_phone",
+					"group": "additionalFields",
+					"description": "Customer phone number.",
+					"type": "string",
+					"default": ""
+				},
+				{
+					"name": "deliverySchema",
+					"displayName": "Delivery Schema",
+					"path": "delivery_schema",
+					"group": "additionalFields",
+					"description": "Delivery scheme.",
+					"type": "options",
+					"options": [
+						{
+							"name": "FBO",
+							"value": "FBO",
+							"description": "FBO"
+						},
+						{
+							"name": "FBS",
+							"value": "FBS",
+							"description": "FBS"
+						},
+						{
+							"name": "Mix",
+							"value": "MIX",
+							"description": "At Ozon choice"
+						}
+					],
+					"default": "MIX"
+				},
+				{
+					"name": "deliveryTypeCourierCoordinatesLatitude",
+					"displayName": "Courier Coordinates Latitude",
+					"path": "delivery_type.courier.coordinates.latitude",
+					"group": "deliveryType",
+					"description": "Latitude. Can't be zero.",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"name": "deliveryTypeCourierCoordinatesLongitude",
+					"displayName": "Courier Coordinates Longitude",
+					"path": "delivery_type.courier.coordinates.longitude",
+					"group": "deliveryType",
+					"description": "Longitude. Can't be zero.",
+					"type": "number",
+					"default": 0
+				},
+				{
+					"name": "deliveryTypePickUpMapPointId",
+					"displayName": "Pick Up Map Point ID",
+					"path": "delivery_type.pick_up.map_point_id",
+					"group": "deliveryType",
+					"description": "Pick-up point identifier.",
+					"type": "number",
+					"default": 0,
+					"integer": true
+				},
+				{
+					"name": "items",
+					"displayName": "Items",
+					"path": "items",
+					"type": "fixedCollection",
+					"required": true,
+					"description": "Product information.",
+					"default": {},
+					"children": [
+						{
+							"name": "offerId",
+							"displayName": "Offer ID",
+							"path": "offer_id",
+							"description": "Product identifier in the seller's system.",
+							"type": "string",
+							"default": ""
+						},
+						{
+							"name": "quantity",
+							"displayName": "Quantity",
+							"path": "quantity",
+							"description": "Product quantity.",
+							"type": "number",
+							"default": 0,
+							"integer": true,
+							"itemRequired": true
+						},
+						{
+							"name": "sku",
+							"displayName": "SKU",
+							"path": "sku",
+							"description": "Product identifier in the Ozon system, SKU.",
+							"type": "number",
+							"default": 0,
+							"integer": true
+						}
+					]
+				}
+			],
+			"list": "splits"
+		},
+		{
+			"resource": "logisticsDelivery",
+			"value": "deliveryPointInfo",
+			"name": "Get Pick-up Point Information",
+			"action": "Get pick-up point information",
+			"description": "Returns information about pick-up points.",
+			"method": "POST",
+			"path": "/v1/delivery/point/info",
+			"write": false,
+			"groups": [
+				{
+					"name": "additionalFields",
+					"displayName": "Additional Fields"
+				}
+			],
+			"fields": [
+				{
+					"name": "mapPointIds",
+					"displayName": "Map Point IDs",
+					"path": "map_point_ids",
+					"group": "additionalFields",
+					"description": "Identifiers of map points.",
+					"type": "stringList",
+					"default": ""
+				}
+			],
+			"list": "points"
+		},
+		{
+			"resource": "logisticsDelivery",
+			"value": "deliveryPointList",
+			"name": "Get Pick-up Point List",
+			"action": "Get pick-up point list",
+			"description": "Returns coordinates of all pick-up points without grouping them into clusters.",
+			"method": "POST",
+			"path": "/v1/delivery/point/list",
+			"write": false,
+			"fields": [],
+			"list": "points"
+		}
+	]
+}

@@ -1,0 +1,786 @@
+{
+	"/v1/analytics/category/comparison": {
+		"summary": "Get category comparison information",
+		"description": "Corresponds to the Analytics → Categories section in the seller account. Available to sellers with a Premium Pro subscription.",
+		"fields": {
+			"filter.brand_ids": "List of brand identifiers. Only turnover of the specified brands is returned.",
+			"filter.category.category_id": "Category identifier.",
+			"filter.category.category_type": "- CATEGORY_3 — level 3 category. - CATEGORY_2 — level 2 category. The response contains information on subcategories within the category. - CATEGORY_1 — level 1 category.",
+			"filter.category.is_own": "true to get only categories that had sales.",
+			"filter.clothing_for": "Gender: - MALE — men's; - FEMALE — women's; - BOYS — boys, children's clothing; - GIRLS — girls, children's clothing. Specify the parameter for the Footwear, Clothing, Haberdashery and accessories, and Jewelry categories.",
+			"filter.price_segment.from": "Start of the range.",
+			"filter.price_segment.to": "End of the range.",
+			"filter.seller_ids": "List of seller identifiers. Only turnover of the specified sellers is returned.",
+			"group": "Data grouping in the response: - CATEGORY_3 — by level 3 category; - SOURCE — by sales source; - SELLER — by seller; - BRAND — by brand; - CLUSTER — by shipment cluster; - PRICE_BOUNDARY — by price segment.",
+			"metric": "Filter by metrics: - GMV — sales volume in monetary terms; - GMV_GROWTH — sales volume growth in percent compared to the previous period; - ITEMS — number of products sold; - AIV — average price of one product sold; - AIV_GROWTH — growth of the average product price in percent; - SELLERS — number of unique sellers in the category or segment; - BRANDS — number of unique brands in the category or segment; - CLUSTERS — clusters, regions or cities with similar sales characteristics; - CATEGORY_SHARE — share of the category in total sales; - LEADER_SHARE — share of the leader in sales.",
+			"period": "Period: - WEEK — week, - MONTH — month, - QUARTER — quarter, - YEAR — year.",
+			"sort": "Sorting direction: - ASC — ascending, - DESC — descending."
+		}
+	},
+	"/v1/analytics/local-sale/clusters-items/info": {
+		"summary": "Get sales locality information by clusters",
+		"description": "Corresponds to the Analytics → Supply planning → Sales locality section in the seller account.",
+		"fields": {
+			"filter.delivery_schema": "Sales scheme: - ALL — all schemes; - FBO; - FBS.",
+			"filter.description_categories[].category_id": "Parent category identifier. Get it with the /v1/description-category/tree method.",
+			"filter.description_categories[].children_category_id": "Child category identifier. Get it with the /v1/description-category/tree method.",
+			"filter.description_categories[].type_id": "Product type identifier. Get it with the /v1/description-category/tree method.",
+			"filter.description_categories": "Product category.",
+			"filter.macrolocal_cluster_from_ids": "Shipment cluster identifier. Get it with the /v2/cluster/list method.",
+			"filter.macrolocal_cluster_to_ids": "Delivery cluster identifier. Get it with the /v2/cluster/list method.",
+			"filter.overpayment_reasons": "Overpayment reason: - NO_SUPPLIES_TO_CLUSTER — no supplies to the cluster; - MISSING_ITEMS_IN_CLUSTER — not all products were supplied to the cluster; - FREQUENT_OUT_OF_STOCK — products often run out of stock.",
+			"filter.period.from": "Start of the period.",
+			"filter.period.to": "End of the period.",
+			"filter.skus": "Product identifier in the Ozon system, SKU.",
+			"filter.supply_period": "Supply frequency: - ONE_WEEK — once a week; - TWO_WEEKS — once every two weeks; - FOUR_WEEKS — once every four weeks; - EIGHT_WEEKS — once every eight weeks.",
+			"sort_by": "Parameter to sort products by: - IMPACT_SHARE — share of impact on overpayment; - LOCALITY — share of local sales; - OVERPAYMENT_TOTAL — total logistics overpayment; - OVERPAYMENT_NON_LOCAL — markup for non-local sales; - OVERPAYMENT_DELTA — difference from the local sales tariff.",
+			"sort_dir": "Sorting direction: - ASC — ascending; - DESC — descending."
+		}
+	},
+	"/v1/analytics/local-sale/items-clusters/info": {
+		"summary": "Get product sales locality information by clusters",
+		"description": "Corresponds to the Analytics → Supply planning → Sales locality section in the seller account.",
+		"fields": {
+			"filter.delivery_schema": "Sales scheme: - ALL — all schemes; - FBO; - FBS.",
+			"filter.description_categories[].category_id": "Parent category identifier. Get it with the /v1/description-category/tree method.",
+			"filter.description_categories[].children_category_id": "Child category identifier. Get it with the /v1/description-category/tree method.",
+			"filter.description_categories[].type_id": "Product type identifier. Get it with the /v1/description-category/tree method.",
+			"filter.description_categories": "Product category.",
+			"filter.macrolocal_cluster_from_ids": "Shipment cluster identifier. Get it with the /v2/cluster/list method.",
+			"filter.macrolocal_cluster_to_ids": "Delivery cluster identifier. Get it with the /v2/cluster/list method.",
+			"filter.overpayment_reasons": "Overpayment reason: - NO_SUPPLIES_TO_CLUSTER — no supplies to the cluster; - MISSING_ITEMS_IN_CLUSTER — not all products were supplied to the cluster; - FREQUENT_OUT_OF_STOCK — products often run out of stock.",
+			"filter.period.from": "Start of the period.",
+			"filter.period.to": "End of the period.",
+			"filter.skus": "Product identifier in the Ozon system, SKU.",
+			"filter.supply_period": "Supply frequency: - ONE_WEEK — once a week; - TWO_WEEKS — once every two weeks; - FOUR_WEEKS — once every four weeks; - EIGHT_WEEKS — once every eight weeks.",
+			"sort_by": "Parameter to sort products by: - IMPACT_SHARE — share of impact on overpayment; - LOCALITY — share of local sales; - OVERPAYMENT_TOTAL — total logistics overpayment; - OVERPAYMENT_NON_LOCAL — markup for non-local sales; - OVERPAYMENT_DELTA — difference from the local sales tariff.",
+			"sort_dir": "Sorting direction: - ASC — ascending; - DESC — descending."
+		}
+	},
+	"/v1/analytics/local-sale/total": {
+		"summary": "Get overall sales locality information",
+		"description": "Corresponds to the Analytics → Supply planning → Sales locality section in the seller account.",
+		"fields": {
+			"overpayment_items.count": "Number of products in the response.",
+			"overpayment_items.with_top_overpayment_items": "true to get the products with the highest overpayment.",
+			"period.from": "Start of the period.",
+			"period.to": "End of the period."
+		}
+	},
+	"/v1/cargoes-label/create": {
+		"summary": "Generate cargo place labels",
+		"description": "Generates labels for cargo places from a supply request.",
+		"fields": {
+			"cargoes[].cargo_id": "Cargo place identifier.",
+			"cargoes": "Cargo place information.",
+			"supply_id": "Supply identifier."
+		}
+	},
+	"/v1/cargoes-label/get": {
+		"summary": "Get cargo place label identifier",
+		"description": "Returns the label generation status and a link to the PDF file with the labels.",
+		"fields": {
+			"operation_id": "Operation identifier."
+		}
+	},
+	"/v1/cargoes/create": {
+		"summary": "Set cargo places",
+		"description": "Passes cargo places and their product composition to a supply request.",
+		"fields": {
+			"cargoes": "Cargo place information. You can pass no more than 40 pallets or 30 boxes.",
+			"delete_current_version": "true if the previous cargo places must be deleted.",
+			"supply_id": "Supply identifier. Get it with the /v3/supply-order/get method, in the orders.supplies.supply_id response parameter."
+		}
+	},
+	"/v1/cargoes/label/transport-by-order/create": {
+		"summary": "Generate transport cargo place labels by supply identifier",
+		"fields": {
+			"order_id": "Supply identifier. Get the parameter value with the /v3/supply-order/get method."
+		}
+	},
+	"/v1/cargoes/label/transport-by-order/status": {
+		"summary": "Get the status of transport cargo place label generation by supply identifier",
+		"fields": {
+			"operation_id": "Operation identifier from the /v1/cargoes/label/transport-by-order/create method."
+		}
+	},
+	"/v1/cargoes/label/transport/create": {
+		"summary": "Generate transport cargo place labels by cargo place identifier",
+		"fields": {
+			"supply_id": "Supply identifier. Get the parameter value with the /v3/supply-order/get method.",
+			"transport_cargo_ids": "Transport cargo place identifiers. If omitted, the response contains labels for all transport cargo places in the supply."
+		}
+	},
+	"/v1/cargoes/label/transport/status": {
+		"summary": "Get the status of transport cargo place label generation by cargo place identifier",
+		"fields": {
+			"operation_id": "Operation identifier from the /v1/cargoes/label/transport/create method."
+		}
+	},
+	"/v1/cargoes/rules/get": {
+		"summary": "FBO cargo place setup checklist",
+		"description": "Gets a checklist with the rules for setting up cargo places.",
+		"fields": {
+			"supply_ids": "List of supply identifiers in the request. Maximum 100 identifiers."
+		}
+	},
+	"/v1/cargoes/supplies/get": {
+		"summary": "Get cargo place information in supplies",
+		"fields": {
+			"supply_ids": "List of supply identifiers."
+		}
+	},
+	"/v1/cargoes/transport/activate": {
+		"summary": "Enable or disable transport cargo places in a supply",
+		"description": "If a cargo place is created in the supply, transport cargo places cannot be disabled.",
+		"fields": {
+			"is_transport": "true to enable transport cargo places.",
+			"supply_id": "Supply identifier. Get the parameter value with the /v3/supply-order/get method."
+		}
+	},
+	"/v1/cargoes/transport/activate/status": {
+		"summary": "Get the status of enabling or disabling transport cargo places",
+		"fields": {
+			"operation_id": "Operation identifier from the /v1/cargoes/transport/activate method."
+		}
+	},
+	"/v1/cargoes/transport/bind": {
+		"summary": "Bind or unbind cargo places and transport cargo places",
+		"fields": {
+			"cargoes_unbind_transport_cargoes": "Identifiers of transport cargo places to unbind.",
+			"supply_id": "Supply identifier. Get the parameter value with the /v3/supply-order/get method.",
+			"transport_cargo_bind[].cargo_ids": "Cargo place identifiers.",
+			"transport_cargo_bind[].transport_cargo_id": "Transport cargo place identifier.",
+			"transport_cargo_bind": "Identifiers of cargo places and transport cargo places to bind."
+		}
+	},
+	"/v1/cargoes/transport/bind/status": {
+		"summary": "Get the status of binding or unbinding cargo places and transport cargo places",
+		"fields": {
+			"operation_id": "Operation identifier from the /v1/cargoes/transport/bind method."
+		}
+	},
+	"/v1/cargoes/transport/create": {
+		"summary": "Create a transport cargo place",
+		"fields": {
+			"supply_id": "Supply identifier. Get the parameter value with the /v3/supply-order/get method.",
+			"transport_cargoes[].count": "Number of transport cargo places.",
+			"transport_cargoes[].type": "Transport cargo place type: PALLET — pallet.",
+			"transport_cargoes": "Number of transport cargo places by type."
+		}
+	},
+	"/v1/cargoes/transport/create/status": {
+		"summary": "Get the status of transport cargo place creation",
+		"fields": {
+			"operation_id": "Operation identifier from the /v1/cargoes/transport/create method."
+		}
+	},
+	"/v1/carriage/act-discrepancy/pdf": {
+		"summary": "Get the discrepancy act for an FBS carriage",
+		"description": "The discrepancy act is available only for carriages with integration_type = ozon_trip in the closed status and only for sellers from CIS countries.",
+		"fields": {
+			"carriage_id": "Carriage identifier."
+		}
+	},
+	"/v1/carriage/container/approve": {
+		"summary": "Confirm cargo place contents",
+		"description": "Confirms the contents of cargo places.",
+		"fields": {
+			"container_ids": "Cargo place identifiers."
+		}
+	},
+	"/v1/carriage/container/cancel": {
+		"summary": "Cancel a cargo place",
+		"description": "Cancels cargo places.",
+		"fields": {
+			"container_ids": "Cargo place identifiers."
+		}
+	},
+	"/v1/carriage/container/create": {
+		"summary": "Create a cargo place",
+		"description": "Creates cargo places for a warehouse.",
+		"fields": {
+			"cargo_type": "Cargo place type: - box — box; - pallet — pallet.",
+			"containers_count": "Number of cargo places.",
+			"sort_type": "Sorting type: - sort — sortable; - non-sort — non-sortable.",
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/carriage/container/document/get": {
+		"summary": "Get cargo place documents: transport waybill and shipment list",
+		"description": "Gets the transport waybill and the shipment list for cargo places.",
+		"fields": {
+			"container_ids": "Cargo place identifiers."
+		}
+	},
+	"/v1/carriage/container/fill": {
+		"summary": "Fill a cargo place with shipments",
+		"description": "Adds shipments to a cargo place.",
+		"fields": {
+			"container_id": "Cargo place identifier.",
+			"posting_numbers": "Shipment numbers."
+		}
+	},
+	"/v1/carriage/container/get": {
+		"summary": "Get cargo place information",
+		"description": "Returns information about a cargo place.",
+		"fields": {
+			"container_id": "Cargo place identifier."
+		}
+	},
+	"/v1/carriage/container/label/get": {
+		"summary": "Get cargo place labels",
+		"description": "Returns labels for cargo places.",
+		"fields": {
+			"container_ids": "Cargo place identifiers."
+		}
+	},
+	"/v1/carriage/container/list": {
+		"summary": "Get a list of cargo places",
+		"description": "Returns a list of cargo places that match the filter.",
+		"fields": {
+			"filter.cargo_type": "Cargo place type: - box — box; - pallet — pallet.",
+			"filter.created_from": "Start date of the cargo place creation period.",
+			"filter.created_to": "End date of the cargo place creation period.",
+			"filter.sort_type": "Cargo place sorting type: - sort — sortable; - non-sort — non-sortable.",
+			"filter.statuses": "Cargo place status: - new — created but not confirmed; - formed — confirmed; - acceptance_in_progress — acceptance at the sorting center has started; - cancelled — disbanded because it was not delivered or was cancelled by the seller; - finished — disbanded at the sorting center; - approve_enqueued — the system queued a task to confirm the cargo place contents; - approve_in_process — cargo place contents confirmation is in progress; - approved — cargo place contents are confirmed; - approve_failed — cargo place contents could not be confirmed, the cargo place remains empty; - added — added to a pallet; - cancellation_enqueded — the system queued a cancellation task.",
+			"filter.warehouse_id": "Seller warehouse identifier.",
+			"sort_dir": "Sorting direction: - ASC — ascending; - DESC — descending."
+		}
+	},
+	"/v1/carriage/container/place-into": {
+		"summary": "Place boxes on a pallet",
+		"description": "Places boxes on a pallet.",
+		"fields": {
+			"child_container_ids": "Cargo place identifiers.",
+			"parent_container_id": "Parent cargo place identifier — the pallet."
+		}
+	},
+	"/v1/carriage/container/remove-from": {
+		"summary": "Remove boxes from a pallet",
+		"description": "Removes boxes from a pallet.",
+		"fields": {
+			"child_container_ids": "Cargo place identifiers.",
+			"parent_container_id": "Parent cargo place identifier — the pallet."
+		}
+	},
+	"/v1/carriage/container/remove-postings": {
+		"summary": "Remove shipments from a cargo place",
+		"description": "Removes shipments from a cargo place.",
+		"fields": {
+			"container_id": "Cargo place identifier.",
+			"posting_numbers": "Shipment numbers."
+		}
+	},
+	"/v1/carriage/container/status/get": {
+		"summary": "Get FBS cargo place status",
+		"description": "Returns the status of FBS cargo places.",
+		"fields": {
+			"container_ids": "Cargo place identifiers."
+		}
+	},
+	"/v1/carriage/container/task/info": {
+		"summary": "Get cargo place task status",
+		"description": "Returns the status of a cargo place task.",
+		"fields": {
+			"task_id": "Task identifier. Get it in the response of the /v1/carriage/container/fill or /v1/carriage/container/approve method."
+		}
+	},
+	"/v1/delivery-method/return/settings/get": {
+		"summary": "Get rFBS and rFBS Express return settings",
+		"fields": {
+			"delivery_method_id": "Delivery method identifier. Get the parameter value with the /v2/delivery-method/list method."
+		}
+	},
+	"/v1/draft/crossdock/create": {
+		"summary": "Create a cross-docking supply request draft",
+		"description": "You can create supply request drafts: - 2 times per minute; - 50 times per hour; - 500 times per day. If you exceed the limit, a 429 error is returned.",
+		"fields": {
+			"cluster_info.items[].quantity": "Quantity.",
+			"cluster_info.items[].sku": "Product identifier in the Ozon system, SKU.",
+			"cluster_info.items": "Product composition of the supply request.",
+			"cluster_info.macrolocal_cluster_id": "Destination cluster identifier. Get the parameter value with the /v1/cluster/list method.",
+			"deletion_sku_mode": "Mode for removing SKUs that did not make it into the supply. Possible values: - PARTIAL — the system removes only the SKU units that failed validation; - FULL — the system removes all units of a SKU if at least one unit of that SKU failed validation.",
+			"delivery_info.drop_off_warehouse.warehouse_id": "Warehouse identifier.",
+			"delivery_info.drop_off_warehouse.warehouse_type": "Type of warehouse, pickup point or sorting center: - DELIVERY_POINT — pickup point; - SORTING_CENTER — sorting center; - CROSS_DOCK — cross-docking; - ORDERS_RECEIVING_POINT — specialized order receiving point; - FULL_FILLMENT — fulfillment.",
+			"delivery_info.seller_warehouse_id": "Seller warehouse identifier. Required if type = PICKUP. Get the parameter value with the /v1/warehouse/fbo/seller/list method.",
+			"delivery_info.type": "Supply type: - DROPOFF — order shipment to a drop-off point; - PICKUP — order shipment to a courier."
+		}
+	},
+	"/v1/draft/direct/create": {
+		"summary": "Create a direct supply request draft",
+		"description": "You can create supply request drafts: - 2 times per minute; - 50 times per hour; - 500 times per day. If you exceed the limit, a 429 error is returned.",
+		"fields": {
+			"cluster_info.items[].quantity": "Quantity.",
+			"cluster_info.items[].sku": "Product identifier in the Ozon system, SKU.",
+			"cluster_info.items": "Product composition of the supply request.",
+			"cluster_info.macrolocal_cluster_id": "Destination cluster identifier. Get the parameter value with the /v1/cluster/list method.",
+			"deletion_sku_mode": "Mode for removing SKUs that did not make it into the supply. Possible values: - PARTIAL — the system removes only the SKU units that failed validation; - FULL — the system removes all units of a SKU if at least one unit of that SKU failed validation."
+		}
+	},
+	"/v1/draft/multi-cluster/create": {
+		"summary": "Create a supply request draft for multiple clusters",
+		"description": "You can create supply request drafts: - 2 times per minute; - 50 times per hour; - 500 times per day. If you exceed the limit, a 429 error is returned.",
+		"fields": {
+			"clusters_info": "Cluster information.",
+			"deletion_sku_mode": "Mode for removing SKUs that did not make it into the supply. Possible values: - PARTIAL — the system removes only the SKU units that failed validation; - FULL — the system removes all units of a SKU if at least one unit of that SKU failed validation.",
+			"delivery_info.drop_off_warehouse.warehouse_id": "Warehouse identifier.",
+			"delivery_info.drop_off_warehouse.warehouse_type": "Drop-off point type: - DELIVERY_POINT — pickup point; - SORTING_CENTER — sorting center; - CROSS_DOCK — cross-docking; - ORDERS_RECEIVING_POINT — order receiving point; - FULL_FILLMENT — fulfillment.",
+			"delivery_info.seller_warehouse_id": "Seller warehouse identifier.",
+			"delivery_info.type": "Supply type: - DROPOFF — delivery to a drop-off point; - PICKUP — courier delivery from the seller warehouse."
+		}
+	},
+	"/v1/polygon/delete": {
+		"summary": "Delete a polygon from the delivery area",
+		"fields": {
+			"delivery_method_id": "Delivery method identifier.",
+			"polygon_id": "Polygon identifier.",
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/polygon/list": {
+		"summary": "Get a list of polygons set for a delivery method",
+		"fields": {
+			"delivery_method_id": "Delivery method identifier.",
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/polygon/time/coordinates/update": {
+		"summary": "Update delivery polygon coordinates",
+		"fields": {
+			"coordinates": "New delivery polygon coordinates in the format [[[lat,long],[lat,long]]].",
+			"delivery_method_id": "Delivery method identifier.",
+			"polygon_id": "Polygon identifier.",
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/polygon/time/set": {
+		"summary": "Set a new delivery time in a polygon",
+		"fields": {
+			"current_time": "Current delivery time in minutes.",
+			"delivery_method_id": "Delivery method identifier.",
+			"new_time": "New delivery time in minutes.",
+			"polygon_id": "Polygon identifier.",
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/product/import/prices": {
+		"fields": {
+			"prices[].auto_add_to_ozon_actions_list_enabled": "Attribute to enable or disable automatically adding the product to promotions: - ENABLED — enable; - DISABLED — disable; - UNKNOWN — change nothing, passed by default. For example, if you previously enabled automatic adding and don't want to disable it, pass UNKNOWN.",
+			"prices[].declared_price": "Declared value of the product. See the Seller Knowledge Base for more on declared value."
+		}
+	},
+	"/v1/product/placement-zone/info": {
+		"summary": "Get product placement zones by SKU before supply",
+		"description": "You can send no more than 10 requests per second. See the Seller Knowledge Base for more on placement zones.",
+		"fields": {
+			"skus": "List of product identifiers in the Ozon system, SKU."
+		}
+	},
+	"/v1/returns/settings/utilization/history": {
+		"summary": "Get the history of auto-disposal changes"
+	},
+	"/v1/returns/settings/utilization/info": {
+		"summary": "Get auto-disposal settings"
+	},
+	"/v1/returns/settings/utilization/update": {
+		"summary": "Update auto-disposal settings",
+		"fields": {
+			"utilization_price.enabled": "true if auto-disposal for products without defects is enabled.",
+			"utilization_price.value": "Price value. Required if enabled = true.",
+			"utilization_price_defects.enabled": "true if auto-disposal for defective products is enabled.",
+			"utilization_price_defects.value": "Price value. Required if enabled = true."
+		}
+	},
+	"/v1/review/comment/list": {
+		"fields": {
+			"filter.published_from": "Start of the period. Reviews created after this date are returned.",
+			"filter.published_to": "End of the period. Reviews created before this date are returned.",
+			"filter.sku": "Product identifier in the Ozon system, SKU."
+		}
+	},
+	"/v1/supply-order/act/accept": {
+		"summary": "Approve an act",
+		"fields": {
+			"act_id": "Act identifier from the /v1/supply-order/act/summary/get or /v1/supply-order/act/product/get methods."
+		}
+	},
+	"/v1/supply-order/act/accept/status": {
+		"summary": "Get the act approval status",
+		"fields": {
+			"operation_id": "Operation identifier from the /v1/supply-order/act/accept method."
+		}
+	},
+	"/v1/supply-order/act/product/get": {
+		"summary": "Get information about products in an act",
+		"fields": {
+			"supply_id": "Supply identifier."
+		}
+	},
+	"/v1/supply-order/act/summary/get": {
+		"summary": "Get act information",
+		"fields": {
+			"order_id": "Supply request identifier from the /v3/supply-order/list method."
+		}
+	},
+	"/v1/supply-order/content/update": {
+		"summary": "Edit product composition",
+		"description": "Edits the product composition of a supply request. To check the editing status, use the /v1/supply-order/content/update/status method.",
+		"fields": {
+			"items[].quant": "Quant size.",
+			"items[].quantity": "Product quantity.",
+			"items[].sku": "Product identifier in the Ozon system, SKU.",
+			"items": "New product composition of the supply request. Maximum 5000 products.",
+			"order_id": "Supply request identifier.",
+			"supply_id": "Supply identifier."
+		}
+	},
+	"/v1/supply-order/content/update/status": {
+		"summary": "Get the product composition editing status",
+		"description": "Gets the status of editing the product composition.",
+		"fields": {
+			"operation_id": "Operation identifier."
+		}
+	},
+	"/v1/supply-order/content/update/validation": {
+		"summary": "Validate the new product composition",
+		"description": "Use this method if the /v1/supply-order/content/update/status method returned the SUPPLY_CONTENT_NOT_VALID error.",
+		"fields": {
+			"new_bundle_id": "Identifier of the new product composition of the supply.",
+			"supply_id": "Supply identifier."
+		}
+	},
+	"/v1/supply-order/details": {
+		"summary": "Get detailed supply request information",
+		"fields": {
+			"order_id": "Supply request identifier."
+		}
+	},
+	"/v1/warehouse/archive": {
+		"fields": {
+			"return_point_id": "Return point identifier. Get the parameter value with the /v1/warehouse/fbs/update/return-point/list method."
+		}
+	},
+	"/v1/warehouse/erfbs/aggregator/create": {
+		"summary": "Create a warehouse with the Ozon Partners delivery method",
+		"description": "Creates a warehouse for the realFBS Express scheme.",
+		"fields": {
+			"address_coordinates.latitude": "Latitude.",
+			"address_coordinates.longitude": "Longitude.",
+			"delivery_method.courier_comment": "Comment for the courier.",
+			"delivery_method.courier_phones": "Phone numbers to contact the courier.",
+			"delivery_method.cut_in": "Assembly time.",
+			"delivery_method.deliver_to_pvz": "true if Ozon Express delivery goes to an Ozon pickup point.",
+			"delivery_method.delivery_costs.max_order_price": "Maximum order price in kopecks.",
+			"delivery_method.delivery_costs.max_weight": "Maximum weight in kilograms.",
+			"delivery_method.delivery_costs.min_order_price": "Minimum order price in kopecks.",
+			"delivery_method.delivery_costs.min_weight": "Minimum weight in kilograms.",
+			"delivery_method.delivery_costs.seller_payment": "Price in kopecks.",
+			"delivery_method.is_courier_phone_same_as_warehouse": "true if the courier phone number matches the warehouse phone number. If is_courier_phone_same_as_warehouse = true, the current phone number is specified in courier_phones.",
+			"delivery_method.name": "Delivery method name.",
+			"delivery_method.return_settings.contact_days": "Number of days within which you will contact the customer. Required if return_method = COURIER.",
+			"delivery_method.return_settings.post_office_zipcode": "Russian Post office postal code for easy return.",
+			"delivery_method.return_settings.return_method": "Return methods: - UNSPECIFIED — not specified, - COURIER — by courier, - TRANSPORT_COMPANY — by transport company.",
+			"delivery_method.return_settings.return_point_id": "Return point identifier. Get the parameter value with the /v1/warehouse/rfbs/return-point/list method.",
+			"delivery_method.return_settings.transport_company_name": "Transport company name. Required if return_method = TRANSPORT_COMPANY.",
+			"is_auto_assembly": "true if automatic assembly is available at the warehouse.",
+			"min_order_value": "Minimum order value.",
+			"name": "Warehouse name.",
+			"phone": "Warehouse phone number.",
+			"timetable_warehouse.holidays[].day": "Day in YYYY-MM-DD format.",
+			"timetable_warehouse.holidays[].from": "Day off start time in HH:MM format.",
+			"timetable_warehouse.holidays[].to": "Day off end time in HH:MM format.",
+			"timetable_warehouse.holidays": "Warehouse days off.",
+			"timetable_warehouse.working_days[].day": "Working day: - UNSPECIFIED — not specified, - MONDAY — Monday, - TUESDAY — Tuesday, - WEDNESDAY — Wednesday, - THURSDAY — Thursday, - FRIDAY — Friday, - SATURDAY — Saturday, - SUNDAY — Sunday.",
+			"timetable_warehouse.working_days[].from": "Working day start time in HH:MM format.",
+			"timetable_warehouse.working_days[].to": "Working day end time in HH:MM format.",
+			"timetable_warehouse.working_days": "Warehouse working days."
+		}
+	},
+	"/v1/warehouse/erfbs/aggregator/delivery-method/update": {
+		"summary": "Update the Ozon Partners delivery method",
+		"description": "Updates a delivery method for the rFBS Express scheme.",
+		"fields": {
+			"courier_comment": "Comment for the courier.",
+			"courier_phones": "Phone numbers to contact the courier.",
+			"cut_in": "Assembly time.",
+			"deliver_to_pvz": "true if Ozon Express delivery goes to an Ozon pickup point.",
+			"delivery_costs.max_order_price": "Maximum order price in kopecks.",
+			"delivery_costs.max_weight": "Maximum weight in kilograms.",
+			"delivery_costs.min_order_price": "Minimum order price in kopecks.",
+			"delivery_costs.min_weight": "Minimum weight in kilograms.",
+			"delivery_costs.seller_payment": "Price in kopecks.",
+			"delivery_method_id": "Delivery method identifier.",
+			"is_courier_phone_same_as_warehouse": "true if the courier phone number matches the warehouse phone number. If is_courier_phone_same_as_warehouse = true, the current phone number is specified in courier_phones.",
+			"name": "Delivery method name.",
+			"return_settings.contact_days": "Number of days within which you will contact the customer. Required if return_method = COURIER.",
+			"return_settings.post_office_zipcode": "Russian Post office postal code.",
+			"return_settings.return_method": "Return method: - COURIER — by courier; - TRANSPORT_COMPANY — by transport company.",
+			"return_settings.return_point_id": "Return point identifier. Get the parameter value with the /v1/warehouse/rfbs/return-point/list method.",
+			"return_settings.transport_company_name": "Transport company name. Required if return_method = TRANSPORT_COMPANY.",
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/warehouse/erfbs/non-integrated/create": {
+		"summary": "Create a warehouse with the You or a third-party service delivery method",
+		"description": "Creates a warehouse for the realFBS Express scheme.",
+		"fields": {
+			"address_coordinates.latitude": "Latitude.",
+			"address_coordinates.longitude": "Longitude.",
+			"delivery_method.courier_cutoff": "Speed of handing over for delivery.",
+			"delivery_method.cut_in": "Assembly time.",
+			"delivery_method.delivery_polygons[].id": "Polygon identifier.",
+			"delivery_method.delivery_polygons[].time": "Time in minutes in which the product is delivered within this polygon.",
+			"delivery_method.delivery_polygons": "Delivery polygons created with /v1/polygon/create, with the delivery time for each.",
+			"delivery_method.name": "Delivery method name.",
+			"delivery_method.return_settings.contact_days": "Number of days within which you will contact the customer. Required if return_method = COURIER.",
+			"delivery_method.return_settings.post_office_zipcode": "Russian Post office postal code for easy return.",
+			"delivery_method.return_settings.return_method": "Return methods: - COURIER — by courier, - TRANSPORT_COMPANY — by transport company.",
+			"delivery_method.return_settings.transport_company_name": "Transport company name if the return method is TRANSPORT_COMPANY.",
+			"is_auto_assembly": "true if automatic assembly is available at the warehouse.",
+			"min_order_value": "Minimum order value in rubles.",
+			"name": "Warehouse name.",
+			"phone": "Warehouse phone number.",
+			"timetable_warehouse.holidays[].day": "Day in YYYY-MM-DD format.",
+			"timetable_warehouse.holidays[].from": "Day off start time in HH:MM format.",
+			"timetable_warehouse.holidays[].to": "Day off end time in HH:MM format.",
+			"timetable_warehouse.holidays": "Warehouse days off.",
+			"timetable_warehouse.working_days[].day": "Working day: - MONDAY — Monday, - TUESDAY — Tuesday, - WEDNESDAY — Wednesday, - THURSDAY — Thursday, - FRIDAY — Friday, - SATURDAY — Saturday, - SUNDAY — Sunday.",
+			"timetable_warehouse.working_days[].from": "Working day start time in HH:MM format.",
+			"timetable_warehouse.working_days[].to": "Working day end time in HH:MM format.",
+			"timetable_warehouse.working_days": "Warehouse working days."
+		}
+	},
+	"/v1/warehouse/erfbs/non-integrated/delivery-method/update": {
+		"summary": "Update the You or a third-party service delivery method",
+		"description": "Updates a delivery method for the rFBS Express scheme.",
+		"fields": {
+			"courier_cutoff": "Shipment speed.",
+			"cut_in": "Assembly time.",
+			"delivery_method_id": "Delivery method identifier.",
+			"name": "Delivery method name.",
+			"return_settings.contact_days": "Number of days within which you will contact the customer. Required if return_method = COURIER.",
+			"return_settings.post_office_zipcode": "Russian Post office postal code.",
+			"return_settings.return_method": "Return method: - COURIER — by courier; - TRANSPORT_COMPANY — by transport company.",
+			"return_settings.transport_company_name": "Transport company name. Required if return_method = TRANSPORT_COMPANY.",
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/warehouse/erfbs/update": {
+		"summary": "Update a warehouse",
+		"description": "Updates a warehouse for the realFBS Express scheme.",
+		"fields": {
+			"is_auto_assembly": "true if automatic assembly is available at the warehouse.",
+			"min_order_value": "Minimum order value.",
+			"name": "Warehouse name.",
+			"phone": "Warehouse phone number.",
+			"timetable_warehouse.holidays[].day": "Day in YYYY-MM-DD format.",
+			"timetable_warehouse.holidays[].from": "Day off start time in HH:MM format.",
+			"timetable_warehouse.holidays[].to": "Day off end time in HH:MM format.",
+			"timetable_warehouse.holidays": "Warehouse days off.",
+			"timetable_warehouse.working_days[].day": "Working day: - UNSPECIFIED — not specified, - MONDAY — Monday, - TUESDAY — Tuesday, - WEDNESDAY — Wednesday, - THURSDAY — Thursday, - FRIDAY — Friday, - SATURDAY — Saturday, - SUNDAY — Sunday.",
+			"timetable_warehouse.working_days[].from": "Working day start time in HH:MM format.",
+			"timetable_warehouse.working_days[].to": "Working day end time in HH:MM format.",
+			"timetable_warehouse.working_days": "Warehouse working days.",
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/warehouse/fbo/seller/list": {
+		"summary": "Get a list of seller warehouses"
+	},
+	"/v1/warehouse/fbs/create": {
+		"fields": {
+			"courier_return_warehouse_info.comment": "Comment for the courier.",
+			"courier_return_warehouse_info.courier_return_warehouse_id": "Return point identifier from the /v1/warehouse/fbs/create/return-point/list method.",
+			"courier_return_warehouse_info.is_courier_return_warehouse_match": "true to make the created warehouse a return warehouse.",
+			"return_point_id": "Return point identifier. Get the parameter value with the /v1/warehouse/fbs/create/return-point/list method."
+		}
+	},
+	"/v1/warehouse/fbs/create/return-point/list": {
+		"summary": "Get a list of return points for warehouse creation",
+		"fields": {
+			"coordinates.latitude": "Latitude.",
+			"coordinates.longitude": "Longitude.",
+			"country_code": "Country code in ISO 2 format.",
+			"search.address": "Return point address.",
+			"search.types": "Return point type: - PVZ — pickup point; - PPZ — order receiving point; - SC — sorting center.",
+			"selected_dropoff_point_id": "Identifier of the drop-off point selected at the warehouse."
+		}
+	},
+	"/v1/warehouse/fbs/first-mile/update": {
+		"fields": {
+			"courier_return_warehouse_info.comment": "Comment for the courier.",
+			"courier_return_warehouse_info.courier_return_warehouse_id": "Return point identifier from the /v1/warehouse/fbs/create/return-point/list method.",
+			"courier_return_warehouse_info.is_courier_return_warehouse_match": "true to select the warehouse as a return warehouse.",
+			"return_point_id": "Return point identifier. Get the parameter value with the /v1/warehouse/fbs/update/return-point/list method."
+		}
+	},
+	"/v1/warehouse/fbs/return-mile/check": {
+		"summary": "Check whether a return mile must be set for a warehouse",
+		"fields": {
+			"country_code": "Country code in ISO 2 format.",
+			"first_mile_type": "First mile type: - PICK_UP — order shipment to a courier; - DROP_OFF — order shipment to a drop-off point.",
+			"is_kgt": "Indicates a large-sized product.",
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/warehouse/fbs/return-mile/info": {
+		"summary": "Get return mile information",
+		"fields": {
+			"warehouse_ids": "Warehouse identifiers."
+		}
+	},
+	"/v1/warehouse/fbs/update/return-point/list": {
+		"summary": "Get a list of return points for warehouse update",
+		"fields": {
+			"current_dropoff_point_id": "Identifier of the drop-off point selected at the warehouse.",
+			"current_return_point_id": "Return point currently set. Get the parameter value with the /v1/warehouse/fbs/return-mile/info method.",
+			"search.address": "Return point address.",
+			"search.types": "Return point type: - PVZ — pickup point; - PPZ — order receiving point; - SC — sorting center.",
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/warehouse/ozon/list": {
+		"summary": "Get a list of Ozon warehouses",
+		"description": "Returns a list of Ozon warehouses that work under the FBO and FBO Fresh schemes, and return warehouses.",
+		"fields": {
+			"warehouse_types": "Ozon warehouse type: - FULL_FILLMENT — fulfillment; - FULL_FILLMENT_RETURNS — returns warehouse; - FULL_FILLMENT_DEFECT — defects warehouse; - EXPRESS_DARK_STORE — fresh; - CROSS_DOCK — cross-dock; - SORTING_CENTER — sorting center; - PHARMACY — pharmacy warehouse; - DISTRIBUTION_CENTER — distribution center; - ORDERS_RECEIVING_POINT — order receiving points; - OUTSOURCE_FF — outsourced warehouses; - B2B — B2B warehouse; - EXTERNAL_FF — partner warehouses."
+		}
+	},
+	"/v1/warehouse/rfbs/pause": {
+		"summary": "Pause an rFBS warehouse",
+		"description": "Hides the warehouse products from the storefront. You don't need to change stock.",
+		"fields": {
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/warehouse/rfbs/return-point/list": {
+		"summary": "Get a list of return points for an rFBS warehouse",
+		"description": "Use the method when creating and updating rFBS and rFBS Express warehouses.",
+		"fields": {
+			"filters.address": "Return point address.",
+			"filters.coordinates.latitude": "Latitude.",
+			"filters.coordinates.longitude": "Longitude.",
+			"filters.country_code": "Country code in ISO 2 format.",
+			"filters.ids": "Return point identifiers.",
+			"filters.types": "Return point type: - PVZ — pickup point; - PPZ — order receiving point.",
+			"filters.warehouse_id": "Warehouse identifier. Pass it to get return points for updating a warehouse. Don't pass it for a new warehouse."
+		}
+	},
+	"/v1/warehouse/rfbs/unpause": {
+		"summary": "Unpause an rFBS warehouse",
+		"description": "Returns the warehouse products to the storefront.",
+		"fields": {
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v1/warehouse/unarchive": {
+		"fields": {
+			"return_point_id": "Return point identifier. Get the parameter value with the /v1/warehouse/fbs/update/return-point/list method."
+		}
+	},
+	"/v2/cargoes/create/info": {
+		"summary": "Get cargo place setup information",
+		"description": "Returns information about the cargo place setup operation.",
+		"fields": {
+			"operation_id": "Operation identifier."
+		}
+	},
+	"/v2/cargoes/delete": {
+		"summary": "Delete cargo places and transport cargo places in a supply request",
+		"fields": {
+			"cargo_ids": "List of identifiers of cargo places to delete.",
+			"supply_id": "Supply identifier. Get the parameter value with the /v3/supply-order/get method.",
+			"transport_cargo_deletion_type": "Transport cargo place deletion type: - UNBIND_CONTAINED_CARGOES — delete only the transport cargo place and unbind all cargo places from it; - DELETE_CONTAINED_CARGOES — delete the transport cargo place together with its cargo places.",
+			"transport_cargo_ids": "List of identifiers of transport cargo places to delete."
+		}
+	},
+	"/v2/cargoes/delete/status": {
+		"summary": "Get the status of cargo place and transport cargo place deletion",
+		"fields": {
+			"operation_id": "Operation identifier from the /v2/cargoes/delete method."
+		}
+	},
+	"/v2/cargoes/get": {
+		"summary": "Get cargo place information",
+		"fields": {
+			"supplies[].cargo_ids": "Cargo place identifiers.",
+			"supplies[].supply_id": "Supply identifier.",
+			"supplies": "Supply information."
+		}
+	},
+	"/v2/draft/create/info": {
+		"summary": "Get supply request draft information",
+		"description": "You can create supply request drafts 2 times per minute and 50 times per hour. If you exceed the limit, a 429 error is returned.",
+		"fields": {
+			"draft_id": "Draft identifier from the /v1/draft/crossdock/create, /v1/draft/direct/create or /v1/draft/multi-cluster/create methods."
+		}
+	},
+	"/v2/draft/supply/create": {
+		"summary": "Create a supply request from a draft",
+		"description": "You can create supply requests from a draft: - 2 times per minute; - 50 times per hour; - 500 times per day. If you exceed the limit, a 429 error is returned.",
+		"fields": {
+			"draft_id": "Draft identifier from the /v2/draft/create/info method.",
+			"selected_cluster_warehouses[].macrolocal_cluster_id": "Destination cluster identifier.",
+			"selected_cluster_warehouses[].storage_warehouse_id": "Destination warehouse identifier. Get the parameter value with the /v2/draft/create/info method. Only for supplies of the DIRECT type.",
+			"selected_cluster_warehouses": "Information about the cluster and its warehouses. Pass one cluster for cross-docking and direct supply, or a list of all clusters for a multi-cluster supply.",
+			"supply_type": "Supply type: - CROSSDOCK — cross-docking; - DIRECT — direct; - MULTI_CLUSTER — for multiple clusters.",
+			"timeslot.from_in_timezone": "Timeslot start.",
+			"timeslot.to_in_timezone": "Timeslot end."
+		}
+	},
+	"/v2/draft/supply/create/status": {
+		"summary": "Get supply request creation information",
+		"fields": {
+			"draft_id": "Draft identifier. Get the parameter value with the /v2/draft/supply/create method."
+		}
+	},
+	"/v2/draft/timeslot/info": {
+		"summary": "Get a list of available timeslots",
+		"fields": {
+			"date_from": "Start date of the period of available timeslots.",
+			"date_to": "End date of the period of available timeslots. The maximum period is 28 days from the current date.",
+			"draft_id": "Draft identifier from the /v2/draft/create/info method.",
+			"selected_cluster_warehouses[].macrolocal_cluster_id": "Destination cluster identifier.",
+			"selected_cluster_warehouses[].storage_warehouse_id": "Storage warehouse identifier. Only for supplies of the DIRECT type.",
+			"selected_cluster_warehouses": "Information about the cluster and its warehouses. Pass one cluster for cross-docking and direct supply, or a list of all clusters for a multi-cluster supply.",
+			"supply_type": "Supply type: - CROSSDOCK — cross-docking; - DIRECT — direct; - MULTI_CLUSTER — for multiple clusters."
+		}
+	},
+	"/v2/polygon/bind": {
+		"summary": "Bind a delivery method to a polygon",
+		"fields": {
+			"delivery_method_id": "Delivery method identifier.",
+			"polygon_id": "Polygon identifier.",
+			"time": "Delivery time in minutes.",
+			"warehouse_id": "Warehouse identifier."
+		}
+	},
+	"/v2/review/change-status": {
+		"summary": "Change review status",
+		"description": "Available to sellers with a Review Management or Premium Pro subscription.",
+		"fields": {
+			"review_ids": "List of review identifiers.",
+			"status": "New review status: - NEW — new; - VIEWED — viewed; - PROCESSED — processed."
+		}
+	},
+	"/v2/review/comment/delete": {
+		"summary": "Delete a review comment",
+		"description": "Available to sellers with a Review Management or Premium Pro subscription.",
+		"fields": {
+			"comment_id": "Comment identifier.",
+			"sku": "Product identifier in the Ozon system, SKU."
+		}
+	},
+	"/v2/review/count": {
+		"summary": "Get the number of reviews by status",
+		"description": "Available to sellers with a Review Management or Premium Pro subscription."
+	},
+	"/v2/review/info": {
+		"summary": "Get review information",
+		"description": "Available to sellers with a Review Management or Premium Pro subscription.",
+		"fields": {
+			"review_id": "Review identifier."
+		}
+	}
+}
