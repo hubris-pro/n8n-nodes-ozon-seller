@@ -56,5 +56,23 @@ export class OzonSellerApi implements ICredentialType {
 			body: {},
 			json: true,
 		},
+		rules: [
+			{
+				type: 'responseCode',
+				properties: {
+					value: 401,
+					message:
+						'Ozon does not accept this Client ID and API key: check both, or generate a new key (keys expire after 3 months)',
+				},
+			},
+			{
+				type: 'responseCode',
+				properties: {
+					value: 403,
+					message:
+						'Ozon refused the key. Either the key is restricted to other IP addresses, or Ozon has blocked API access for the seller account ("Company is blocked"): then contact Ozon seller support.',
+				},
+			},
+		],
 	};
 }
