@@ -53,7 +53,7 @@ const nodes = [
 	tool('Product limits', 'ozonSellerTool', { resource: 'product', operation: 'getLimits' }, 600),
 	tool(
 		'Finance balance',
-		'ozonFinanceTool',
+		'ozonSellerTool',
 		{
 			resource: 'finance',
 			operation: 'financeBalance',

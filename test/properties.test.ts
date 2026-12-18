@@ -1,11 +1,7 @@
 import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 import { describe, expect, it } from 'vitest';
-import { EXTRA_PROPERTIES as financeExtra } from '../nodes/OzonFinance/handlers';
 import { EXTRA_PROPERTIES as sellerExtra } from '../nodes/OzonSeller/handlers';
-import ozonFinance from '../nodes/shared/catalog/ozonFinance.json';
-import ozonOrders from '../nodes/shared/catalog/ozonOrders.json';
 import ozonSeller from '../nodes/shared/catalog/ozonSeller.json';
-import ozonSupply from '../nodes/shared/catalog/ozonSupply.json';
 import type { Catalog } from '../nodes/shared/catalog/types';
 import type { ExtraProperties } from '../nodes/shared/properties';
 import { catalogProperties, fieldProperty, operationProperties } from '../nodes/shared/properties';
@@ -13,9 +9,6 @@ import { field, operation } from './helpers';
 
 const catalogs: Array<[string, Catalog, ExtraProperties]> = [
 	['ozonSeller', ozonSeller as unknown as Catalog, sellerExtra],
-	['ozonOrders', ozonOrders as unknown as Catalog, {}],
-	['ozonSupply', ozonSupply as unknown as Catalog, {}],
-	['ozonFinance', ozonFinance as unknown as Catalog, financeExtra],
 ];
 
 const shows = (p: INodeProperties, resource: string, operationValue: string) =>
@@ -149,8 +142,8 @@ describe('extra properties of custom handlers', () => {
 	});
 
 	it('adds the report parameters to every createReport operation, keeping their own conditions', () => {
-		const catalog = ozonFinance as unknown as Catalog;
-		const props = catalogProperties(catalog, financeExtra);
+		const catalog = ozonSeller as unknown as Catalog;
+		const props = catalogProperties(catalog, sellerExtra);
 		const reports = catalog.operations.filter((o) => o.custom === 'createReport');
 
 		expect(reports.length).toBeGreaterThan(0);
@@ -203,7 +196,6 @@ describe('fieldProperty', () => {
 
 describe('subscription notes', () => {
 	const seller = catalogProperties(ozonSeller as unknown as Catalog, sellerExtra);
-	const finance = catalogProperties(ozonFinance as unknown as Catalog, financeExtra);
 	const operationOption = (props: INodeProperties[], resource: string, value: string) =>
 		(
 			props.find(
@@ -233,10 +225,10 @@ describe('subscription notes', () => {
 	});
 
 	it('tells about limited data, without the name mark, for a method that works without it', () => {
-		const option = operationOption(finance, 'analytics', 'analyticsData');
+		const option = operationOption(seller, 'analytics', 'analyticsData');
 
 		expect(option.name).not.toContain('(Premium)');
-		expect(noticeOf(finance, 'analytics', 'analyticsData')?.displayName).toContain('limited data');
+		expect(noticeOf(seller, 'analytics', 'analyticsData')?.displayName).toContain('limited data');
 	});
 
 	it('names the subscription of a resource whose every operation needs it', () => {

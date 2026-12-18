@@ -4,7 +4,7 @@
 
 Ноды n8n для [Seller API Ozon](https://docs.ozon.ru/api/seller/). Они покрывают весь API, доступный продавцу (451 метод): товары и контент, цены, остатки, акции, отзывы, вопросы, чат с покупателями, заказы FBS, rFBS и FBO, этикетки и документы отгрузки, возвраты, поставки, склады, финансы, отчёты и аналитику. Вебхук-триггер реагирует на push-уведомления Ozon, а триггер-опрос следит за отзывами, вопросами и другими списками, о которых Ozon не уведомляет.
 
-Каждая нода работает в воркфлоу сама по себе и как инструмент AI Agent в n8n.
+Нода Ozon Seller работает в воркфлоу сама по себе и как инструмент AI Agent в n8n.
 
 - [Установка](#установка)
 - [Ключ API](#ключ-api)
@@ -33,19 +33,21 @@
 
 ## Ноды
 
-| Нода | Для чего | Ресурсы |
-| --- | --- | --- |
-| **Ozon Seller** | Товары и покупатели | Account, Barcode, Category, Certificate, Chat, Discount Request, Marking, Ozon Promotion, Price, Pricing Strategy, Product, Push Notification URL, Question, Review, Review Collection, Seller Promotion, Seller Rating, Stock |
-| **Ozon Orders** | Заказы и доставка | Digital Posting, FBO Posting, FBS Assembly, FBS Cargo Place, FBS Posting, FBS Shipment, Ozon Logistics Delivery, Ozon Logistics Order, Pass, Receipt, Return, Return Shipment, rFBS Cancellation, rFBS Delivery, rFBS Return |
-| **Ozon Supply** | Склады и поставки | Delivery Polygon, FBO Cargo Place, FBO Removal, FBO Supply Act, FBO Supply Draft, FBO Supply Order, FBO Transport Cargo Place, FBP Draft, FBP Supply, FBS Warehouse Setup, rFBS Warehouse Setup, Warehouse |
-| **Ozon Finance** | Деньги и цифры | Analytics, Finance, Invoice, Report, Search Query |
+**Ozon Seller** — одна нода на весь API: выберите ресурс, затем операцию. Ресурсы по разделам:
 
-Как работают ноды:
+| Раздел | Ресурсы |
+| --- | --- |
+| Товары и покупатели | Account, Barcode, Category, Certificate, Chat, Discount Request, Marking, Ozon Promotion, Price, Pricing Strategy, Product, Push Notification URL, Question, Review, Review Collection, Seller Promotion, Seller Rating, Stock |
+| Заказы и доставка | Digital Posting, FBO Posting, FBS Assembly, FBS Cargo Place, FBS Posting, FBS Shipment, Ozon Logistics Delivery, Ozon Logistics Order, Pass, Receipt, Return, Return Shipment, rFBS Cancellation, rFBS Delivery, rFBS Return |
+| Склады и поставки | Delivery Polygon, FBO Cargo Place, FBO Removal, FBO Supply Act, FBO Supply Draft, FBO Supply Order, FBO Transport Cargo Place, FBP Draft, FBP Supply, FBS Warehouse Setup, rFBS Warehouse Setup, Warehouse |
+| Деньги и цифры | Analytics, Finance, Invoice, Report, Search Query |
+
+Как работает нода:
 
 - **Списки** возвращают по одному item на элемент. У методов с пагинацией есть **Return All** и **Limit**. Нода сама листает курсоры, `last_id`, смещения и страницы Ozon и учитывает размеры страниц, которые принимает каждый метод.
 - **Поля** повторяют документацию Ozon. Обязательные видны сразу, необязательные лежат в **Additional Fields**, **Filters** и похожих коллекциях. Списки ID вводятся через запятую. Даты без часового пояса читаются в часовом поясе воркфлоу и уходят в Ozon в UTC. Глубоко вложенные структуры (например, характеристики товара) задаются JSON-ом, пример есть в описании поля.
 - **Файлы** становятся бинарными данными: этикетки FBS, акты и накладные, чеки, штрихкоды возвратов, документы грузомест. Если Ozon отвечает ссылкой (задания на этикетки, отчёты, промокоды, этикетки грузомест), опция **Download File** скачивает файл.
-- **Отчёты** (Ozon Finance → Report → любой метод создания) ждут, пока Ozon сформирует отчёт, и скачивают его. Выключите **Wait for Report**, чтобы получить только код отчёта.
+- **Отчёты** (Report → любой метод создания) ждут, пока Ozon сформирует отчёт, и скачивают его. Выключите **Wait for Report**, чтобы получить только код отчёта.
 - **Chat → Send File** берёт файл из входного бинарного поля.
 - **Ошибки** объясняют, что делать: у ключа нет роли, кабинет заблокирован, нужна подписка, превышен лимит и когда повторить. Запросы на чтение нода повторяет после ошибки сервера или короткого ожидания лимита. Запросы, которые меняют данные, не повторяются никогда.
 
@@ -66,30 +68,30 @@
 
 Ozon открывает каждый метод определённым ролям API-ключа. Описание операции в n8n начинается с нужной роли, а ошибка «доступ запрещён» называет роль, которую надо добавить ключу. Роль Admin открывает всё, Admin read only открывает всё чтение. Узкие роли:
 
-| Нода | Ресурсы | Чтение | Запись |
-| --- | --- | --- | --- |
-| Ozon Seller | Product, Price, Stock, Marking | Product read-only | Product (остатки: Product или Stocks) |
-| Ozon Seller | Review, Review Collection | Review read only | Review |
-| Ozon Seller | Question | Question read only | Question |
-| Ozon Seller | Chat | Chat read-only | Chat |
-| Ozon Seller | Ozon Promotion, Seller Promotion | Actions read-only | Actions |
-| Ozon Seller | Discount Request | Actions read-only или Want discount | Want discount |
-| Ozon Seller | Pricing Strategy | Pricing strategy read-only | Pricing strategy |
-| Ozon Seller | Certificate | Certification read-only | Certification |
-| Ozon Seller | Barcode | - | Barcode |
-| Ozon Seller | Push Notification URL | Notification | Notification |
-| Ozon Seller | Account, Seller Rating, Category | Company, Rating, Description Category | - |
-| Ozon Orders | FBS Posting, FBS Shipment, FBS Assembly, FBS Cargo Place, rFBS Delivery | Posting FBS read-only (часть: Posting FBS) | Posting FBS |
-| Ozon Orders | FBO Posting, Digital Posting | Posting FBO | Posting FBO |
-| Ozon Orders | Return, Return Shipment, rFBS Return | Returns read-only (часть: Returns) | Returns |
-| Ozon Orders | rFBS Cancellation | Cancelation read-only | Cancelation |
-| Ozon Orders | Ozon Logistics Order, Ozon Logistics Delivery | Admin | Admin |
-| Ozon Supply | FBO Supply Order, Draft, Act, Cargo Place, Transport Cargo Place | Supply order ReadOnly | Supply order |
-| Ozon Supply | FBP Draft, FBP Supply | FBP read-only | FBP, FBP draft или FBP order |
-| Ozon Supply | Warehouse, FBS Warehouse Setup, rFBS Warehouse Setup | Warehouse | Warehouse |
-| Ozon Supply | Delivery Polygon | Poligon | Poligon |
-| Ozon Finance | Finance, Analytics, Search Query, Report | Report | Report |
-| Ozon Finance | Invoice | Admin read only | Invoice |
+| Ресурсы | Чтение | Запись |
+| --- | --- | --- |
+| Product, Price, Stock, Marking | Product read-only | Product (остатки: Product или Stocks) |
+| Review, Review Collection | Review read only | Review |
+| Question | Question read only | Question |
+| Chat | Chat read-only | Chat |
+| Ozon Promotion, Seller Promotion | Actions read-only | Actions |
+| Discount Request | Actions read-only или Want discount | Want discount |
+| Pricing Strategy | Pricing strategy read-only | Pricing strategy |
+| Certificate | Certification read-only | Certification |
+| Barcode | - | Barcode |
+| Push Notification URL | Notification | Notification |
+| Account, Seller Rating, Category | Company, Rating, Description Category | - |
+| FBS Posting, FBS Shipment, FBS Assembly, FBS Cargo Place, rFBS Delivery | Posting FBS read-only (часть: Posting FBS) | Posting FBS |
+| FBO Posting, Digital Posting | Posting FBO | Posting FBO |
+| Return, Return Shipment, rFBS Return | Returns read-only (часть: Returns) | Returns |
+| rFBS Cancellation | Cancelation read-only | Cancelation |
+| Ozon Logistics Order, Ozon Logistics Delivery | Admin | Admin |
+| FBO Supply Order, Draft, Act, Cargo Place, Transport Cargo Place | Supply order ReadOnly | Supply order |
+| FBP Draft, FBP Supply | FBP read-only | FBP, FBP draft или FBP order |
+| Warehouse, FBS Warehouse Setup, rFBS Warehouse Setup | Warehouse | Warehouse |
+| Delivery Polygon | Poligon | Poligon |
+| Finance, Analytics, Search Query, Report | Report | Report |
+| Invoice | Admin read only | Invoice |
 
 Роль read-only открывает только чтение, полная роль с тем же названием открывает и чтение, и запись. Проверка кредов вызывает `/v1/roles`: метод работает с ключом любой роли.
 
@@ -97,15 +99,15 @@ Ozon открывает каждый метод определённым рол�
 
 Часть методов Ozon работает только с платной подпиской в кабинете продавца. В n8n у такой операции после названия стоит «(Premium)» — и в списке операций, и в списке действий при добавлении ноды, описание начинается с нужной подписки, а под операцией появляется заметка о ней; ресурсы «Review» и «Question» называют подписку прямо в списке ресурсов.
 
-| Нода | Ресурс | Операции | Нужно |
-| --- | --- | --- | --- |
-| Ozon Seller | Review | все: Get Many, Get, Count by Status, Reply, Get Comments, Delete Comment, Change Status | «Управление отзывами» или Premium Pro |
-| Ozon Seller | Question | все: Get Many, Get, Count by Status, Answer, Get Answers, Delete Answer, Change Status, Get Top Products | Premium Plus |
-| Ozon Seller | Chat | Send Message, Send File, Start, Mark as Read | Premium Plus или Premium Pro |
-| Ozon Seller | Price | Get Details on Product Prices | Premium Pro |
-| Ozon Finance | Finance | Sales Report per Day | Premium Plus или Premium Pro |
-| Ozon Finance | Analytics | Get Category Comparison Information | Premium Pro |
-| Ozon Finance | Search Query | Get List of Popular Search Queries, Get List of Search Queries by Text | Premium Pro |
+| Ресурс | Операции | Нужно |
+| --- | --- | --- |
+| Review | все: Get Many, Get, Count by Status, Reply, Get Comments, Delete Comment, Change Status | «Управление отзывами» или Premium Pro |
+| Question | все: Get Many, Get, Count by Status, Answer, Get Answers, Delete Answer, Change Status, Get Top Products | Premium Plus |
+| Chat | Send Message, Send File, Start, Mark as Read | Premium Plus или Premium Pro |
+| Price | Get Details on Product Prices | Premium Pro |
+| Finance | Sales Report per Day | Premium Plus или Premium Pro |
+| Analytics | Get Category Comparison Information | Premium Pro |
+| Search Query | Get List of Popular Search Queries, Get List of Search Queries by Text | Premium Pro |
 
 Три операции аналитики работают и без подписки, но отдают урезанные данные: Analytics Data (большинство метрик и группировок требуют Premium Plus или Premium Pro), Get Details on Your Product Queries, Get Query Details by Product. Об этом говорит их заметка; пометки «(Premium)» у них нет.
 
@@ -117,8 +119,8 @@ Ozon разрешает 50 запросов в секунду на Client ID, у
 
 - **Ответы на отзывы с ИИ.** Ozon Seller Poll Trigger (New Review) → AI Agent с промптом о ваших товарах → Ozon Seller → Review → Reply.
 - **Поддержка в чате.** Ozon Seller Trigger (New Chat Message) → AI Agent с Ozon Seller как инструментом (Chat → Get History, Product → Get Details, FBS Posting → Get) → Chat → Send Message.
-- **Этикетки для новых заказов.** Ozon Seller Trigger (New Shipment) → Ozon Orders → FBS Posting → Get Labels → PDF на принтер или в мессенджер.
-- **Ежедневные финансы.** Расписание → Ozon Finance → Finance → Get Accruals by Day → таблица.
+- **Этикетки для новых заказов.** Ozon Seller Trigger (New Shipment) → Ozon Seller → FBS Posting → Get Labels → PDF на принтер или в мессенджер.
+- **Ежедневные финансы.** Расписание → Ozon Seller → Finance → Get Accruals by Day → таблица.
 - **Цены из таблицы.** Строки таблицы → Ozon Seller → Price → Update.
 
 ## Метка запросов

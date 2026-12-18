@@ -12,7 +12,7 @@ const key = ozonKeyFrom('OZON_KEY_FILE');
 await login();
 const creds = { ozonSellerApi: await ensureCredential('Ozon e2e', key) };
 const catalogs = Object.fromEntries(
-	['ozonSeller', 'ozonOrders', 'ozonSupply', 'ozonFinance'].map((n) => [
+	['ozonSeller'].map((n) => [
 		n,
 		JSON.parse(readFileSync(new URL(`../nodes/shared/catalog/${n}.json`, import.meta.url), 'utf8')),
 	]),

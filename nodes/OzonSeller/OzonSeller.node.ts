@@ -22,7 +22,7 @@ export class OzonSeller implements INodeType {
 		version: [1],
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Manage products, prices, stocks and promotions, answer reviews and questions and chat with buyers on Ozon',
+			'Manage products, prices, stocks, promotions, orders, supplies, finances, reviews and buyer chat on Ozon',
 		defaults: { name: 'Ozon Seller' },
 		inputs: [NodeConnectionTypes.Main],
 		outputs: [NodeConnectionTypes.Main],

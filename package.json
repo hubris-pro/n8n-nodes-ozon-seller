@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-ozon-seller",
-	"version": "0.1.3",
+	"version": "0.2.0",
 	"publishConfig": {
 		"access": "public"
 	},
@@ -48,9 +48,6 @@
 		],
 		"nodes": [
 			"dist/nodes/OzonSeller/OzonSeller.node.js",
-			"dist/nodes/OzonOrders/OzonOrders.node.js",
-			"dist/nodes/OzonSupply/OzonSupply.node.js",
-			"dist/nodes/OzonFinance/OzonFinance.node.js",
 			"dist/nodes/OzonSellerTrigger/OzonSellerTrigger.node.js",
 			"dist/nodes/OzonSellerPollTrigger/OzonSellerPollTrigger.node.js"
 		]

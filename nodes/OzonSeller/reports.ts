@@ -1,11 +1,15 @@
-import type { IDataObject, IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
+import type {
+	IDataObject,
+	IExecuteFunctions,
+	INodeExecutionData,
+	INodeProperties,
+} from 'n8n-workflow';
 import { NodeOperationError, sleep } from 'n8n-workflow';
 import { ozonBody } from '../shared/api';
 import { buildBody, getPath, parameterSource } from '../shared/body';
 import type { CatalogOperation } from '../shared/catalog/types';
 import type { OperationHandler } from '../shared/execute';
 import { downloadItem } from '../shared/execute';
-import type { ExtraProperties } from '../shared/properties';
 
 export const REPORT_INFO_PATH = '/v1/report/info';
 /** Pause between checks of a report that is being generated. */
@@ -73,7 +77,7 @@ const REPORT_FILE: CatalogOperation['output'] = {
 };
 
 /** Report → create: asks Ozon for a report, waits for it and downloads the file. */
-const createReport: OperationHandler = async (ctx, itemIndex, op) => {
+export const createReport: OperationHandler = async (ctx, itemIndex, op) => {
 	const answer = await ozonBody<unknown>(ctx, {
 		path: op.path,
 		body: buildBody(op, parameterSource(ctx, itemIndex)),
@@ -96,45 +100,40 @@ const createReport: OperationHandler = async (ctx, itemIndex, op) => {
 	return [await downloadItem(ctx, itemIndex, { ...op, output: REPORT_FILE }, url, info)];
 };
 
-/** Hand-written operations of this node, by catalog `custom` name or "resource.operation". */
-export const HANDLERS: Record<string, OperationHandler> = { createReport };
-
-/** Parameters the hand-written operations add. */
-export const EXTRA_PROPERTIES: ExtraProperties = {
-	createReport: [
-		{
-			displayName: 'Wait for Report',
-			name: 'waitForReport',
-			type: 'boolean',
-			default: true,
-			description:
-				'Whether to wait until Ozon has generated the report. Otherwise the node returns the report code for Report → Get.',
-		},
-		{
-			displayName: 'Max Wait (Minutes)',
-			name: 'waitMinutes',
-			type: 'number',
-			typeOptions: { minValue: 1, maxValue: 60 },
-			default: 5,
-			description: 'How long to wait for the report before failing',
-			displayOptions: { show: { waitForReport: [true] } },
-		},
-		{
-			displayName: 'Download File',
-			name: 'downloadFile',
-			type: 'boolean',
-			default: true,
-			description: 'Whether to download the report file and put it in a binary field',
-			displayOptions: { show: { waitForReport: [true] } },
-		},
-		{
-			displayName: 'Put Output File in Field',
-			name: 'binaryPropertyName',
-			type: 'string',
-			default: 'data',
-			required: true,
-			description: 'Name of the output binary field to put the file in',
-			displayOptions: { show: { waitForReport: [true], downloadFile: [true] } },
-		},
-	],
-};
+/** Parameters of Report → create. */
+export const CREATE_REPORT_PROPERTIES: INodeProperties[] = [
+	{
+		displayName: 'Wait for Report',
+		name: 'waitForReport',
+		type: 'boolean',
+		default: true,
+		description:
+			'Whether to wait until Ozon has generated the report. Otherwise the node returns the report code for Report → Get.',
+	},
+	{
+		displayName: 'Max Wait (Minutes)',
+		name: 'waitMinutes',
+		type: 'number',
+		typeOptions: { minValue: 1, maxValue: 60 },
+		default: 5,
+		description: 'How long to wait for the report before failing',
+		displayOptions: { show: { waitForReport: [true] } },
+	},
+	{
+		displayName: 'Download File',
+		name: 'downloadFile',
+		type: 'boolean',
+		default: true,
+		description: 'Whether to download the report file and put it in a binary field',
+		displayOptions: { show: { waitForReport: [true] } },
+	},
+	{
+		displayName: 'Put Output File in Field',
+		name: 'binaryPropertyName',
+		type: 'string',
+		default: 'data',
+		required: true,
+		description: 'Name of the output binary field to put the file in',
+		displayOptions: { show: { waitForReport: [true], downloadFile: [true] } },
+	},
+];

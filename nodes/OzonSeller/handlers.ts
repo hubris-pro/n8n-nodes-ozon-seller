@@ -3,6 +3,7 @@ import { buildBody, parameterSource } from '../shared/body';
 import type { OperationHandler } from '../shared/execute';
 import { runOperation } from '../shared/execute';
 import type { ExtraProperties } from '../shared/properties';
+import { CREATE_REPORT_PROPERTIES, createReport } from './reports';
 
 /** Chat → Send File: the file comes from an input binary field and goes to Ozon as base64. */
 const sendFile: OperationHandler = async (ctx, itemIndex, op) => {
@@ -23,7 +24,7 @@ const sendFile: OperationHandler = async (ctx, itemIndex, op) => {
 };
 
 /** Hand-written operations of this node, by catalog `custom` name or "resource.operation". */
-export const HANDLERS: Record<string, OperationHandler> = { sendFile };
+export const HANDLERS: Record<string, OperationHandler> = { sendFile, createReport };
 
 /** Parameters the hand-written operations add. */
 export const EXTRA_PROPERTIES: ExtraProperties = {
@@ -44,4 +45,5 @@ export const EXTRA_PROPERTIES: ExtraProperties = {
 			description: 'Name of the file in the chat. Leave empty to use the name of the input file.',
 		},
 	],
+	createReport: CREATE_REPORT_PROPERTIES,
 };

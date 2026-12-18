@@ -1,25 +1,17 @@
-// Hand-made decisions the OpenAPI documents cannot give: which node and resource an operation
-// belongs to, human names of the key operations, and fixes of the automatic detection.
-
-export const NODES = {
-	ozonSeller: 'Products, prices, stocks, promotions, reviews, questions and buyer chat',
-	ozonOrders: 'FBS, rFBS and FBO orders, shipping, returns and cancellations',
-	ozonSupply: 'Warehouses, FBO and FBP supplies, cargo places and delivery areas',
-	ozonFinance: 'Transactions, financial reports, analytics and invoices',
-};
+// Hand-made decisions the OpenAPI documents cannot give: which resource an operation belongs to,
+// human names of the key operations, and fixes of the automatic detection.
 
 /** First matching rule wins. `name` is the resource name shown in the editor. */
 export const RESOURCES = [
-	// Ozon Seller
-	{ node: 'ozonSeller', value: 'account', name: 'Account', paths: [/^\/v1\/roles$/, /^\/v1\/seller\//] },
-	{ node: 'ozonSeller', value: 'sellerRating', name: 'Seller Rating', paths: [/^\/v1\/rating\//] },
-	{ node: 'ozonSeller', value: 'notificationUrl', name: 'Push Notification URL', paths: [/^\/v1\/notification\//] },
-	{ node: 'ozonSeller', value: 'category', name: 'Category', paths: [/^\/v1\/description-category\//, /^\/v1\/product\/placement-zone\//] },
-	{ node: 'ozonSeller', value: 'barcode', name: 'Barcode', paths: [/^\/v1\/barcode\//] },
-	{ node: 'ozonSeller', value: 'certificate', name: 'Certificate', paths: [/^\/v\d\/product\/certific/, /^\/v1\/brand\//] },
-	{ node: 'ozonSeller', value: 'marking', name: 'Marking', paths: [/^\/v1\/product\/marking\//] },
+	// Seller
+	{ value: 'account', name: 'Account', paths: [/^\/v1\/roles$/, /^\/v1\/seller\//] },
+	{ value: 'sellerRating', name: 'Seller Rating', paths: [/^\/v1\/rating\//] },
+	{ value: 'notificationUrl', name: 'Push Notification URL', paths: [/^\/v1\/notification\//] },
+	{ value: 'category', name: 'Category', paths: [/^\/v1\/description-category\//, /^\/v1\/product\/placement-zone\//] },
+	{ value: 'barcode', name: 'Barcode', paths: [/^\/v1\/barcode\//] },
+	{ value: 'certificate', name: 'Certificate', paths: [/^\/v\d\/product\/certific/, /^\/v1\/brand\//] },
+	{ value: 'marking', name: 'Marking', paths: [/^\/v1\/product\/marking\//] },
 	{
-		node: 'ozonSeller',
 		value: 'price',
 		name: 'Price',
 		paths: [
@@ -32,7 +24,6 @@ export const RESOURCES = [
 		],
 	},
 	{
-		node: 'ozonSeller',
 		value: 'stock',
 		name: 'Stock',
 		paths: [
@@ -43,27 +34,25 @@ export const RESOURCES = [
 			/^\/v\d\/product\/digital\/stocks\/import$/,
 		],
 	},
-	{ node: 'ozonSeller', value: 'product', name: 'Product', paths: [/^\/v\d\/products?\//] },
-	{ node: 'ozonSeller', value: 'discountRequest', name: 'Discount Request', paths: [/^\/v\d\/actions\/discounts-task\//] },
-	{ node: 'ozonSeller', value: 'ozonPromotion', name: 'Ozon Promotion', paths: [/^\/v\d\/actions(\/|$)/] },
-	{ node: 'ozonSeller', value: 'sellerPromotion', name: 'Seller Promotion', paths: [/^\/v1\/seller-actions\//] },
-	{ node: 'ozonSeller', value: 'pricingStrategy', name: 'Pricing Strategy', paths: [/^\/v1\/pricing-strategy\//] },
-	{ node: 'ozonSeller', value: 'reviewCollection', name: 'Review Collection', paths: [/^\/v1\/review\/first-reviews-collection\//] },
-	{ node: 'ozonSeller', value: 'review', name: 'Review', paths: [/^\/v\d\/review\//] },
-	{ node: 'ozonSeller', value: 'question', name: 'Question', paths: [/^\/v1\/question\//] },
-	{ node: 'ozonSeller', value: 'chat', name: 'Chat', paths: [/^\/v\d\/chat\//] },
+	{ value: 'product', name: 'Product', paths: [/^\/v\d\/products?\//] },
+	{ value: 'discountRequest', name: 'Discount Request', paths: [/^\/v\d\/actions\/discounts-task\//] },
+	{ value: 'ozonPromotion', name: 'Ozon Promotion', paths: [/^\/v\d\/actions(\/|$)/] },
+	{ value: 'sellerPromotion', name: 'Seller Promotion', paths: [/^\/v1\/seller-actions\//] },
+	{ value: 'pricingStrategy', name: 'Pricing Strategy', paths: [/^\/v1\/pricing-strategy\//] },
+	{ value: 'reviewCollection', name: 'Review Collection', paths: [/^\/v1\/review\/first-reviews-collection\//] },
+	{ value: 'review', name: 'Review', paths: [/^\/v\d\/review\//] },
+	{ value: 'question', name: 'Question', paths: [/^\/v1\/question\//] },
+	{ value: 'chat', name: 'Chat', paths: [/^\/v\d\/chat\//] },
 
-	// Ozon Orders
-	{ node: 'ozonOrders', value: 'pass', name: 'Pass', paths: [/^\/v1\/pass\//, /^\/v1\/carriage\/pass\//, /^\/v1\/return\/pass\//] },
-	{ node: 'ozonOrders', value: 'fbsContainer', name: 'FBS Cargo Place', paths: [/^\/v1\/carriage\/container\//] },
+	// Orders
+	{ value: 'pass', name: 'Pass', paths: [/^\/v1\/pass\//, /^\/v1\/carriage\/pass\//, /^\/v1\/return\/pass\//] },
+	{ value: 'fbsContainer', name: 'FBS Cargo Place', paths: [/^\/v1\/carriage\/container\//] },
 	{
-		node: 'ozonOrders',
 		value: 'fbsAssembly',
 		name: 'FBS Assembly',
 		paths: [/^\/v\d\/posting\/fbs\/ship/, /^\/v\d\/fbs\/posting\/product\/exemplar\//, /^\/v1\/assembly\/fbs\//],
 	},
 	{
-		node: 'ozonOrders',
 		value: 'fbsShipment',
 		name: 'FBS Shipment',
 		paths: [
@@ -75,62 +64,57 @@ export const RESOURCES = [
 		],
 	},
 	{
-		node: 'ozonOrders',
 		value: 'rfbsDelivery',
 		name: 'rFBS Delivery',
 		paths: [/^\/v\d\/fbs\/posting\/(tracking-number|delivering|last-mile|delivered)/, /^\/v1\/posting\/fbs\/timeslot\//, /^\/v1\/posting\/cutoff\//],
 	},
 	{
-		node: 'ozonOrders',
 		value: 'fbsPosting',
 		name: 'FBS Posting',
 		paths: [/^\/v\d\/posting\/fbs\//, /^\/v\d\/posting\/multiboxqty\//, /^\/v1\/posting\/global\//, /^\/v1\/posting\/unpaid-legal\//],
 	},
-	{ node: 'ozonOrders', value: 'fboPosting', name: 'FBO Posting', paths: [/^\/v\d\/posting\/fbo\//] },
-	{ node: 'ozonOrders', value: 'rfbsReturn', name: 'rFBS Return', paths: [/^\/v\d\/returns\/rfbs\//] },
-	{ node: 'ozonOrders', value: 'returnShipment', name: 'Return Shipment', paths: [/^\/v1\/return\/giveout\//, /^\/v1\/returns\/company\//, /^\/v1\/return\/box\//] },
-	{ node: 'ozonOrders', value: 'return', name: 'Return', paths: [/^\/v1\/returns\//] },
-	{ node: 'ozonOrders', value: 'cancellation', name: 'rFBS Cancellation', paths: [/^\/v\d\/conditional-cancellation\//] },
-	{ node: 'ozonOrders', value: 'digitalPosting', name: 'Digital Posting', paths: [/^\/v\d\/posting\/digital\//] },
-	{ node: 'ozonOrders', value: 'receipt', name: 'Receipt', paths: [/^\/v1\/receipts\//] },
+	{ value: 'fboPosting', name: 'FBO Posting', paths: [/^\/v\d\/posting\/fbo\//] },
+	{ value: 'rfbsReturn', name: 'rFBS Return', paths: [/^\/v\d\/returns\/rfbs\//] },
+	{ value: 'returnShipment', name: 'Return Shipment', paths: [/^\/v1\/return\/giveout\//, /^\/v1\/returns\/company\//, /^\/v1\/return\/box\//] },
+	{ value: 'return', name: 'Return', paths: [/^\/v1\/returns\//] },
+	{ value: 'cancellation', name: 'rFBS Cancellation', paths: [/^\/v\d\/conditional-cancellation\//] },
+	{ value: 'digitalPosting', name: 'Digital Posting', paths: [/^\/v\d\/posting\/digital\//] },
+	{ value: 'receipt', name: 'Receipt', paths: [/^\/v1\/receipts\//] },
 	{
-		node: 'ozonOrders',
 		value: 'logisticsOrder',
 		name: 'Ozon Logistics Order',
 		paths: [/^\/v\d\/order\//, /^\/v1\/posting\/(cancel|marks)/, /^\/v1\/cancel-reason\//],
 	},
-	{ node: 'ozonOrders', value: 'logisticsDelivery', name: 'Ozon Logistics Delivery', paths: [/^\/v\d\/delivery\//] },
+	{ value: 'logisticsDelivery', name: 'Ozon Logistics Delivery', paths: [/^\/v\d\/delivery\//] },
 
-	// Ozon Supply
-	{ node: 'ozonSupply', value: 'fbsWarehouse', name: 'FBS Warehouse Setup', paths: [/^\/v1\/warehouse\/fbs\//] },
-	{ node: 'ozonSupply', value: 'rfbsWarehouse', name: 'rFBS Warehouse Setup', paths: [/^\/v1\/warehouse\/(erfbs|rfbs)\//] },
-	{ node: 'ozonSupply', value: 'deliveryPolygon', name: 'Delivery Polygon', paths: [/^\/v\d\/polygon\//] },
-	{ node: 'ozonSupply', value: 'fboSupplyAct', name: 'FBO Supply Act', paths: [/^\/v1\/supply-order\/act\//] },
-	{ node: 'ozonSupply', value: 'fboSupplyOrder', name: 'FBO Supply Order', paths: [/^\/v\d\/supply-order\//, /^\/v1\/supplier\//] },
+	// Supply
+	{ value: 'fbsWarehouse', name: 'FBS Warehouse Setup', paths: [/^\/v1\/warehouse\/fbs\//] },
+	{ value: 'rfbsWarehouse', name: 'rFBS Warehouse Setup', paths: [/^\/v1\/warehouse\/(erfbs|rfbs)\//] },
+	{ value: 'deliveryPolygon', name: 'Delivery Polygon', paths: [/^\/v\d\/polygon\//] },
+	{ value: 'fboSupplyAct', name: 'FBO Supply Act', paths: [/^\/v1\/supply-order\/act\//] },
+	{ value: 'fboSupplyOrder', name: 'FBO Supply Order', paths: [/^\/v\d\/supply-order\//, /^\/v1\/supplier\//] },
 	{
-		node: 'ozonSupply',
 		value: 'fboSupplyDraft',
 		name: 'FBO Supply Draft',
 		paths: [/^\/v\d\/draft\//, /^\/v\d\/cluster\//, /^\/v1\/warehouse\/fbo\//],
 	},
 	{
-		node: 'ozonSupply',
 		value: 'fboTransportCargo',
 		name: 'FBO Transport Cargo Place',
 		paths: [/^\/v1\/cargoes\/transport\//, /^\/v1\/cargoes\/label\/transport/, /^\/v1\/cargoes\/supplies\//],
 	},
-	{ node: 'ozonSupply', value: 'fboCargo', name: 'FBO Cargo Place', paths: [/^\/v\d\/cargoes/] },
-	{ node: 'ozonSupply', value: 'fbpDraft', name: 'FBP Draft', paths: [/^\/v1\/fbp\/draft\//, /^\/v1\/fbp\/warehouse\//] },
-	{ node: 'ozonSupply', value: 'fbpSupply', name: 'FBP Supply', paths: [/^\/v1\/fbp\//, /^\/v1\/posting\/fbp\//] },
-	{ node: 'ozonSupply', value: 'removal', name: 'FBO Removal', paths: [/^\/v1\/removal\//] },
-	{ node: 'ozonSupply', value: 'warehouse', name: 'Warehouse', paths: [/^\/v\d\/warehouse\//, /^\/v\d\/delivery-method\//] },
+	{ value: 'fboCargo', name: 'FBO Cargo Place', paths: [/^\/v\d\/cargoes/] },
+	{ value: 'fbpDraft', name: 'FBP Draft', paths: [/^\/v1\/fbp\/draft\//, /^\/v1\/fbp\/warehouse\//] },
+	{ value: 'fbpSupply', name: 'FBP Supply', paths: [/^\/v1\/fbp\//, /^\/v1\/posting\/fbp\//] },
+	{ value: 'removal', name: 'FBO Removal', paths: [/^\/v1\/removal\//] },
+	{ value: 'warehouse', name: 'Warehouse', paths: [/^\/v\d\/warehouse\//, /^\/v\d\/delivery-method\//] },
 
-	// Ozon Finance
-	{ node: 'ozonFinance', value: 'report', name: 'Report', paths: [/^\/v\d\/report\//, /^\/v1\/finance\/cash-flow-statement\//] },
-	{ node: 'ozonFinance', value: 'finance', name: 'Finance', paths: [/^\/v\d\/finance\//] },
-	{ node: 'ozonFinance', value: 'analytics', name: 'Analytics', paths: [/^\/v\d\/analytics\//] },
-	{ node: 'ozonFinance', value: 'searchQuery', name: 'Search Query', paths: [/^\/v1\/search-queries\//] },
-	{ node: 'ozonFinance', value: 'invoice', name: 'Invoice', paths: [/^\/v\d\/invoice\//] },
+	// Finance
+	{ value: 'report', name: 'Report', paths: [/^\/v\d\/report\//, /^\/v1\/finance\/cash-flow-statement\//] },
+	{ value: 'finance', name: 'Finance', paths: [/^\/v\d\/finance\//] },
+	{ value: 'analytics', name: 'Analytics', paths: [/^\/v\d\/analytics\//] },
+	{ value: 'searchQuery', name: 'Search Query', paths: [/^\/v1\/search-queries\//] },
+	{ value: 'invoice', name: 'Invoice', paths: [/^\/v\d\/invoice\//] },
 ];
 
 /** Older versions kept next to a newer one, because they do something the newer one does not. */
@@ -317,7 +301,7 @@ for (const [path, output] of Object.entries(FILES)) {
 // The file to send comes from an input binary field, not from base64 typed by hand.
 OPERATIONS['/v1/chat/send/file'] = { ...OPERATIONS['/v1/chat/send/file'], omit: ['base64_content', 'name'], custom: 'sendFile' };
 
-// Report creation waits for the report and downloads it (see nodes/OzonFinance/handlers.ts).
+// Report creation waits for the report and downloads it (see nodes/OzonSeller/handlers.ts).
 for (const path of [
 	'/v1/report/products/create',
 	'/v2/report/returns/create',

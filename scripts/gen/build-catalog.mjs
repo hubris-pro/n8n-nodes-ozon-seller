@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds nodes/shared/catalog/<node>.json from the official Ozon Seller API documents in .specs/.
+// Builds nodes/shared/catalog/ozonSeller.json from the official Ozon Seller API documents in .specs/.
 // Structure comes from the Russian document (it is the most complete), texts from the English one,
 // texts of methods missing in English from scripts/gen/translations.json.
 //
@@ -23,7 +23,6 @@ import {
 	EXCLUDE,
 	KEEP_DEPRECATED,
 	KEEP_PATHS,
-	NODES,
 	OPERATIONS,
 	RESOURCES,
 	WORDS,
@@ -881,14 +880,15 @@ const selected = selectPaths();
 // An override for a method that is not in the catalog (renamed, retired) would be lost silently.
 const stale = Object.keys(OPERATIONS).filter((p) => !selected.includes(p));
 if (stale.length) throw new Error(`overrides name methods not in the catalog: ${stale.join(', ')}`);
-const byNode = {};
+// n8n verifies a package with one regular node only: every resource goes into the Ozon Seller node.
+const resources = new Map();
+const operations = [];
 for (const p of selected) {
 	const operation = buildOperation(p);
 	if (!operation) continue;
 	const rule = resourceOf(p);
-	byNode[rule.node] ??= { resources: new Map(), operations: [] };
-	byNode[rule.node].resources.set(rule.value, rule.name);
-	byNode[rule.node].operations.push(operation);
+	resources.set(rule.value, rule.name);
+	operations.push(operation);
 }
 
 /**
@@ -936,44 +936,39 @@ function separateNames(operations) {
 }
 
 // unique values inside a resource
-for (const { operations } of Object.values(byNode)) {
-	separateNames(operations);
-	const seen = new Map();
-	for (const o of operations) {
-		const key = `${o.resource}.${o.value}`;
-		if (seen.has(key))
-			throw new Error(`duplicate operation ${key}: ${seen.get(key)} and ${o.path}`);
-		seen.set(key, o.path);
-	}
-	const names = new Map();
-	for (const o of operations) {
-		const key = `${o.resource}.${o.name}`;
-		if (names.has(key)) o.name = `${o.name} (${o.path.split('/')[1]})`;
-		names.set(key, o.path);
-	}
+separateNames(operations);
+const seenOperations = new Map();
+for (const o of operations) {
+	const key = `${o.resource}.${o.value}`;
+	if (seenOperations.has(key))
+		throw new Error(`duplicate operation ${key}: ${seenOperations.get(key)} and ${o.path}`);
+	seenOperations.set(key, o.path);
+}
+const operationNames = new Map();
+for (const o of operations) {
+	const key = `${o.resource}.${o.name}`;
+	if (operationNames.has(key)) o.name = `${o.name} (${o.path.split('/')[1]})`;
+	operationNames.set(key, o.path);
 }
 
 const outDir = path.join(ROOT, 'nodes/shared/catalog');
 fs.mkdirSync(outDir, { recursive: true });
-let total = 0;
-for (const node of Object.keys(NODES)) {
-	const data = byNode[node];
-	if (!data) continue;
-	const order = RESOURCES.filter((r) => r.node === node).map((r) => r.value);
-	const resources = [...data.resources]
+const order = RESOURCES.map((r) => r.value);
+operations.sort(
+	(a, b) => order.indexOf(a.resource) - order.indexOf(b.resource) || a.name.localeCompare(b.name),
+);
+const catalog = clean({
+	node: 'ozonSeller',
+	source: SOURCE_DATE,
+	resources: [...resources]
 		.map(([value, name]) => ({ value, name }))
-		.sort((a, b) => a.name.localeCompare(b.name));
-	const operations = data.operations.sort(
-		(a, b) => order.indexOf(a.resource) - order.indexOf(b.resource) || a.name.localeCompare(b.name),
-	);
-	total += operations.length;
-	const catalog = clean({ node, source: SOURCE_DATE, resources, operations });
-	const cyrillic = JSON.stringify(catalog).match(/[^"]{0,40}[\u0400-\u04FF][^"]{0,40}/);
-	if (cyrillic) throw new Error(`${node}: Russian text left in the catalog: ${cyrillic[0]}`);
-	fs.writeFileSync(path.join(outDir, `${node}.json`), JSON.stringify(catalog, null, '\t') + '\n');
-	console.log(`${node}: ${resources.length} resources, ${operations.length} operations`);
-}
-console.log(`total ${total} operations`);
+		.sort((a, b) => a.name.localeCompare(b.name)),
+	operations,
+});
+const cyrillic = JSON.stringify(catalog).match(/[^"]{0,40}[\u0400-\u04FF][^"]{0,40}/);
+if (cyrillic) throw new Error(`Russian text left in the catalog: ${cyrillic[0]}`);
+fs.writeFileSync(path.join(outDir, 'ozonSeller.json'), JSON.stringify(catalog, null, '\t') + '\n');
+console.log(`ozonSeller: ${catalog.resources.length} resources, ${operations.length} operations`);
 for (const w of warnings) console.warn(`warning: ${w}`);
 
 const missingCount = Object.keys(missing).length;

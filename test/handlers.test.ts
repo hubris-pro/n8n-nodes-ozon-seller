@@ -1,11 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-	HANDLERS as financeHandlers,
-	reportCode,
-	waitForReport,
-} from '../nodes/OzonFinance/handlers';
 import { HANDLERS as sellerHandlers } from '../nodes/OzonSeller/handlers';
-import ozonFinance from '../nodes/shared/catalog/ozonFinance.json';
+import { reportCode, waitForReport } from '../nodes/OzonSeller/reports';
 import ozonSeller from '../nodes/shared/catalog/ozonSeller.json';
 import type { Catalog, CatalogOperation } from '../nodes/shared/catalog/types';
 import { callsTo, fakeContext, ok, routes, type FakeResponse } from './helpers';
@@ -70,8 +65,8 @@ describe('reportCode', () => {
 });
 
 describe('Report → create', () => {
-	const op = find(ozonFinance, 'report', 'reportProductsCreate');
-	const create = financeHandlers.createReport;
+	const op = find(ozonSeller, 'report', 'reportProductsCreate');
+	const create = sellerHandlers.createReport;
 	const FILE = 'https://cdn.ozon.ru/reports/products.xlsx';
 
 	/** Create answers with a code; info answers follow the given statuses. */

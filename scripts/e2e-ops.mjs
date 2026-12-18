@@ -76,7 +76,7 @@ const CREATES = new Set([
 	'/v1/pricing-strategy/create',
 ]);
 const PAUSE_MS = Number(process.env.PAUSE_MS ?? 400);
-const NODES = ['ozonSeller', 'ozonOrders', 'ozonSupply', 'ozonFinance'];
+const NODES = ['ozonSeller'];
 const catalog = (node) =>
 	JSON.parse(
 		readFileSync(new URL(`../nodes/shared/catalog/${node}.json`, import.meta.url), 'utf8'),

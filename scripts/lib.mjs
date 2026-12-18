@@ -139,9 +139,6 @@ export async function deleteWorkflow(id) {
 
 const NODE_TYPES = {
 	ozonSeller: 'n8n-nodes-ozon-seller.ozonSeller',
-	ozonOrders: 'n8n-nodes-ozon-seller.ozonOrders',
-	ozonSupply: 'n8n-nodes-ozon-seller.ozonSupply',
-	ozonFinance: 'n8n-nodes-ozon-seller.ozonFinance',
 };
 
 export function ozonNode(node, name, parameters, creds, extra = {}) {

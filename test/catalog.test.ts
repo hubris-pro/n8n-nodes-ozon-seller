@@ -4,20 +4,12 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import ozonFinance from '../nodes/shared/catalog/ozonFinance.json';
-import ozonOrders from '../nodes/shared/catalog/ozonOrders.json';
 import ozonSeller from '../nodes/shared/catalog/ozonSeller.json';
-import ozonSupply from '../nodes/shared/catalog/ozonSupply.json';
 import type { Catalog, CatalogField } from '../nodes/shared/catalog/types';
 
 const ROOT = resolve(__dirname, '..');
 
-const catalogs: Array<[string, Catalog]> = [
-	['ozonSeller', ozonSeller as unknown as Catalog],
-	['ozonOrders', ozonOrders as unknown as Catalog],
-	['ozonSupply', ozonSupply as unknown as Catalog],
-	['ozonFinance', ozonFinance as unknown as Catalog],
-];
+const catalogs: Array<[string, Catalog]> = [['ozonSeller', ozonSeller as unknown as Catalog]];
 
 const CYRILLIC = /[\u0400-\u04FF]/;
 const dup = (values: string[]) => values.filter((v, i) => values.indexOf(v) !== i);

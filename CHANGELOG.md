@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- One action node: Ozon Orders, Ozon Supply and Ozon Finance are now resources of **Ozon Seller**, as n8n verification allows one regular node per package. The triggers stay.
+- Breaking: a workflow with an Ozon Orders, Ozon Supply or Ozon Finance node needs the node replaced by Ozon Seller with the same resource and operation. A few parameters whose names clashed after the merge got new internal names (for example `language` of the report and finance methods); fill them in again.
+
 ## 0.1.3
 
 - Every operation names the API key role it needs at the start of its description (Admin always works); a missing-role or access-denied error names the role to add.
