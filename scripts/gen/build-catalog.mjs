@@ -19,7 +19,15 @@ import {
 	responseInfo,
 	shortText,
 } from './schema.mjs';
-import { EXCLUDE, KEEP_DEPRECATED, KEEP_PATHS, NODES, OPERATIONS, RESOURCES, WORDS } from './overrides.mjs';
+import {
+	EXCLUDE,
+	KEEP_DEPRECATED,
+	KEEP_PATHS,
+	NODES,
+	OPERATIONS,
+	RESOURCES,
+	WORDS,
+} from './overrides.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const REPORT = process.argv.includes('--report');
@@ -27,6 +35,28 @@ const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'ut
 
 const ru = readJson('.specs/seller.ru.openapi.json');
 const en = readJson('.specs/seller.en.openapi.json');
+// Roles of Ozon API keys with their methods, from /v1/roles of a key that has every role.
+const ROLES = readJson('scripts/gen/roles.json').roles;
+const BROAD_ROLES = ['Admin', 'Admin read only'];
+// Role names the seller account shows in Russian only.
+const ROLE_NAMES = { 'Сервис Бухгалтерия': 'Accounting Service' };
+
+/** The narrowest key roles that open a method; Admin is named only when nothing narrower does. */
+function rolesOf(apiPath) {
+	const all = ROLES.filter((r) => r.methods.includes(apiPath)).map(
+		(r) => ROLE_NAMES[r.name] ?? r.name,
+	);
+	const narrow = all.filter((r) => !BROAD_ROLES.includes(r));
+	// A method nearly every role opens (/v1/roles) works with a key of any role.
+	if (narrow.length > 6) return ['any'];
+	if (narrow.length)
+		return narrow.sort(
+			(a, b) => Number(/read.?only/i.test(b)) - Number(/read.?only/i.test(a)) || a.localeCompare(b),
+		);
+	if (all.includes('Admin read only')) return ['Admin read only'];
+	return all.length ? ['Admin'] : undefined;
+}
+
 const translationsFile = path.join(ROOT, 'scripts/gen/translations.json');
 const translations = fs.existsSync(translationsFile)
 	? JSON.parse(fs.readFileSync(translationsFile, 'utf8'))
@@ -58,7 +88,26 @@ function humanize(key) {
 		.join(' ');
 }
 
-const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'with', 'via', 'per']);
+const SMALL = new Set([
+	'a',
+	'an',
+	'and',
+	'as',
+	'at',
+	'by',
+	'for',
+	'from',
+	'in',
+	'into',
+	'of',
+	'on',
+	'or',
+	'the',
+	'to',
+	'with',
+	'via',
+	'per',
+]);
 
 function titleCase(sentence) {
 	return sentence
@@ -77,7 +126,10 @@ function titleCase(sentence) {
 }
 
 function sentenceCase(text) {
-	const t = text.replace(/\s*\((version|версия) \d+\)\s*/gi, ' ').replace(/[.\s]+$/, '').trim();
+	const t = text
+		.replace(/\s*\((version|версия) \d+\)\s*/gi, ' ')
+		.replace(/[.\s]+$/, '')
+		.trim();
 	return t[0].toUpperCase() + t.slice(1);
 }
 
@@ -121,7 +173,20 @@ const versionOf = (p) => Number(/^\/v(\d+)\//.exec(p)?.[1] ?? 0);
 
 /** Date the documents were taken; methods Ozon turned off before it are left out. */
 const SOURCE_DATE = '2026-12-17';
-const MONTHS = { января: 1, февраля: 2, марта: 3, апреля: 4, мая: 5, июня: 6, июля: 7, августа: 8, сентября: 9, октября: 10, ноября: 11, декабря: 12 };
+const MONTHS = {
+	января: 1,
+	февраля: 2,
+	марта: 3,
+	апреля: 4,
+	мая: 5,
+	июня: 6,
+	июля: 7,
+	августа: 8,
+	сентября: 9,
+	октября: 10,
+	ноября: 11,
+	декабря: 12,
+};
 
 /** "YYYY-MM-DD" when Ozon turns the method off, from a warning in its description. */
 function retirementDate(op) {
@@ -152,9 +217,12 @@ function selectPaths() {
 		list.sort((a, b) => versionOf(b) - versionOf(a));
 		chosen.push(list[0], ...list.slice(1).filter((p) => KEEP_PATHS.has(p)));
 	}
-	const dropped = [...opsRu.keys()].filter((p) => opsRu.get(p).op.deprecated && !chosen.includes(p));
+	const dropped = [...opsRu.keys()].filter(
+		(p) => opsRu.get(p).op.deprecated && !chosen.includes(p),
+	);
 	const orphans = dropped.filter((p) => !chosen.some((c) => unversioned(c) === unversioned(p)));
-	if (orphans.length) warnings.push(`deprecated without a newer version, left out: ${orphans.join(', ')}`);
+	if (orphans.length)
+		warnings.push(`deprecated without a newer version, left out: ${orphans.join(', ')}`);
 	return chosen.sort();
 }
 
@@ -167,7 +235,15 @@ function resourceOf(p) {
 
 // ---------- fields ----------
 
-const PAGE_KEYS = new Set(['last_id', 'cursor', 'offset', 'page', 'page_size', 'limit', 'page_token']);
+const PAGE_KEYS = new Set([
+	'last_id',
+	'cursor',
+	'offset',
+	'page',
+	'page_size',
+	'limit',
+	'page_token',
+]);
 const SCALARS = new Set(['string', 'integer', 'number', 'boolean']);
 
 function kindOf(schema) {
@@ -191,7 +267,11 @@ const isSimpleObject = (schema) => {
 	});
 };
 
-const GROUP_NAMES = { filter: ['filters', 'Filters'], filters: ['filters', 'Filters'], with: ['include', 'Include'] };
+const GROUP_NAMES = {
+	filter: ['filters', 'Filters'],
+	filters: ['filters', 'Filters'],
+	with: ['include', 'Include'],
+};
 
 const DATE_TEXT = /YYYY-MM-DD/;
 
@@ -223,13 +303,21 @@ function scalarField(ctx, key, schemaRu, segs, required, group) {
 		description: shortText(text, 300) || undefined,
 	};
 	const list = s.type === 'array' || (s.items && !s.properties);
-	const item = list ? derefRu(s.items) ?? {} : s;
+	const item = list ? (derefRu(s.items) ?? {}) : s;
 	// Description, pattern and the request example tell a date sent as a plain string.
 	const sample = exampleAt(ctx.requestExample, fieldPath);
-	const dateHints = [ruDesc, text, s.pattern ?? '', typeof sample === 'string' && /^(YYYY-MM-DD|\d{4}-\d{2}-\d{2})$/.test(sample) ? 'YYYY-MM-DD' : '']
-		.join(' ');
+	const dateHints = [
+		ruDesc,
+		text,
+		s.pattern ?? '',
+		typeof sample === 'string' && /^(YYYY-MM-DD|\d{4}-\d{2}-\d{2})$/.test(sample)
+			? 'YYYY-MM-DD'
+			: '',
+	].join(' ');
 	const enumValues = item.enum;
-	const enumText = enumDescriptions(descEn ?? (rawEn?.items ? derefEn(rawEn.items)?.description : '') ?? '');
+	const enumText = enumDescriptions(
+		descEn ?? (rawEn?.items ? derefEn(rawEn.items)?.description : '') ?? '',
+	);
 	if (enumValues?.length) {
 		field.type = list ? 'multiOptions' : 'options';
 		field.options = enumValues
@@ -253,7 +341,11 @@ function scalarField(ctx, key, schemaRu, segs, required, group) {
 		field.type = 'number';
 		field.default = typeof s.default === 'number' ? s.default : 0;
 		if (s.type === 'integer') field.integer = true;
-	} else if (s.format === 'date-time' || s.format === 'date' || (s.type === 'string' && DATE_TEXT.test(dateHints))) {
+	} else if (
+		s.format === 'date-time' ||
+		s.format === 'date' ||
+		(s.type === 'string' && DATE_TEXT.test(dateHints))
+	) {
 		// A date picker also for strings whose description asks for YYYY-MM-DD; several methods take a
 		// plain date although the schema says date-time.
 		field.type = 'dateTime';
@@ -282,7 +374,8 @@ function humanizeValue(value) {
 	if (VALUE_NAMES[String(value).toLowerCase()]) return VALUE_NAMES[String(value).toLowerCase()];
 	let v = String(value);
 	// camelCase values ("descriptionType", "modelID") read as words.
-	if (/^[a-z]+[A-Z][A-Za-z0-9]*$/.test(v)) v = v.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
+	if (/^[a-z]+[A-Z][A-Za-z0-9]*$/.test(v))
+		v = v.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase();
 	if (/^[A-Z0-9_]+$/.test(v) || /^[a-z0-9_ -]+$/.test(v)) {
 		return v
 			.toLowerCase()
@@ -304,11 +397,16 @@ function dedupeOptionNames(options) {
 function stripEnumList(text, values) {
 	let cut = text.length;
 	for (const value of values) {
-		const re = new RegExp(`(?:^|[\\s:,;(])-?\\s*${String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*(?:—|–|-|:)`);
+		const re = new RegExp(
+			`(?:^|[\\s:,;(])-?\\s*${String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*(?:—|–|-|:)`,
+		);
 		const m = re.exec(text);
 		if (m && m.index < cut) cut = m.index;
 	}
-	const head = text.slice(0, cut).replace(/[\s:,;—–-]+$/, '').trim();
+	const head = text
+		.slice(0, cut)
+		.replace(/[\s:,;—–-]+$/, '')
+		.trim();
 	if (!head) return undefined;
 	return /[.!?]$/.test(head) ? head : `${head}.`;
 }
@@ -348,7 +446,12 @@ function objectFields(ctx, schemaRu, prefix, parentRequired, group, depth, out) 
 		if (ctx.asList.includes(segs.join('.'))) {
 			// Documented as an object, but Ozon takes a list of such objects: a JSON list field.
 			const fieldPath = segs.join('.');
-			const descEn = enFieldDescription(ctx.apiPath, ctx.enRoot, fieldPath, enFieldSchema(ctx.enRoot, fieldPath));
+			const descEn = enFieldDescription(
+				ctx.apiPath,
+				ctx.enRoot,
+				fieldPath,
+				enFieldSchema(ctx.enRoot, fieldPath),
+			);
 			out.push({
 				name: camel(segs),
 				displayName: humanize(ctx.displayPrefix.concat(key).join(' ')),
@@ -398,7 +501,8 @@ function objectFields(ctx, schemaRu, prefix, parentRequired, group, depth, out) 
 			const fieldPath = segs.join('.');
 			const rawEn = enFieldSchema(ctx.enRoot, fieldPath);
 			const descEn = enFieldDescription(ctx.apiPath, ctx.enRoot, fieldPath, rawEn);
-			if (descEn === undefined && child.description) note(ctx.apiPath, 'field', fieldPath, child.description);
+			if (descEn === undefined && child.description)
+				note(ctx.apiPath, 'field', fieldPath, child.description);
 			out.push({
 				name: camel(segs),
 				displayName: humanize(ctx.displayPrefix.concat(key).join(' ')),
@@ -457,15 +561,21 @@ function exampleOf(schema, depth = 0) {
 function maxOf(schemaRu, schemaEn) {
 	const s = derefRu(schemaRu);
 	if (typeof s?.maximum === 'number') return s.maximum;
-	const texts = [schemaRu?.description, s?.description, schemaEn?.description].filter(Boolean).join(' ');
+	const texts = [schemaRu?.description, s?.description, schemaEn?.description]
+		.filter(Boolean)
+		.join(' ');
 	const m =
-		/(?:maximum|max\.?|up to|не больше|максимум|максимальное(?: значение)?(?: —)?|до)\s*(?:is|—|-|:)?\s*`?(\d[\d\s]*)`?/i.exec(texts);
+		/(?:maximum|max\.?|up to|не больше|максимум|максимальное(?: значение)?(?: —)?|до)\s*(?:is|—|-|:)?\s*`?(\d[\d\s]*)`?/i.exec(
+			texts,
+		);
 	return m ? Number(m[1].replace(/\s/g, '')) : undefined;
 }
 
 function minOf(schemaRu, schemaEn) {
 	const s = derefRu(schemaRu);
-	const texts = [schemaRu?.description, s?.description, schemaEn?.description].filter(Boolean).join(' ');
+	const texts = [schemaRu?.description, s?.description, schemaEn?.description]
+		.filter(Boolean)
+		.join(' ');
 	const m = /(?:minimum|минимум)\s*(?:is|—|-|:)?\s*`?(\d+)/i.exec(texts);
 	const fromText = m ? Number(m[1]) : undefined;
 	const fromSchema = typeof s?.minimum === 'number' ? s.minimum : undefined;
@@ -502,7 +612,8 @@ function listPathOf(respSchema) {
 		const entries = Object.entries(c?.properties ?? {});
 		const lists = entries.filter(([k, v]) => kindOf(v) === 'objectList' && !/^errors?$/.test(k));
 		// Split only a container whose other properties are counters and cursors, not data.
-		const META = /^(has_next|last_id|cursor|next_cursor|page|page_token|next_page_token|offset|counter|timestamp)$|(^|_)(count|total)(_|$)/;
+		const META =
+			/^(has_next|last_id|cursor|next_cursor|page|page_token|next_page_token|offset|counter|timestamp)$|(^|_)(count|total)(_|$)/;
 		const others = entries.filter(([k]) => !lists.some(([l]) => l === k) && !META.test(k));
 		if (lists.length !== 1 || others.length) return [];
 		return lists.map(([k]) => (prefix ? `${prefix}.${k}` : k));
@@ -537,7 +648,10 @@ function paginationOf(rootRu, rootEn, respSchema) {
 		sizeKey,
 		max: sizeKey ? (maxOf(sizeRu, sizeEn) ?? derefRu(sizeRu)?.default) : undefined,
 		min: sizeKey ? minOf(sizeRu, sizeEn) : undefined,
-		sizes: sizeKey && derefRu(sizeRu)?.enum ? [...derefRu(sizeRu).enum].sort((a, b) => a - b) : undefined,
+		sizes:
+			sizeKey && derefRu(sizeRu)?.enum
+				? [...derefRu(sizeRu).enum].sort((a, b) => a - b)
+				: undefined,
 		sizeRequired: sizeKey ? (s.required ?? []).includes(sizeKey) : undefined,
 		next:
 			kind === 'lastId'
@@ -560,7 +674,12 @@ function paginationOf(rootRu, rootEn, respSchema) {
 function firstPageOf(schemaRu) {
 	const s = derefRu(schemaRu);
 	const text = `${schemaRu?.description ?? ''} ${s?.description ?? ''}`;
-	if (s?.minimum === 0 || s?.default === 0 || /(Минимум|минимальное значение)\s*—\s*`?0|пропустить/i.test(text)) return 0;
+	if (
+		s?.minimum === 0 ||
+		s?.default === 0 ||
+		/(Минимум|минимальное значение)\s*—\s*`?0|пропустить/i.test(text)
+	)
+		return 0;
 	return 1;
 }
 
@@ -577,7 +696,8 @@ const WRITE_VERBS =
 	/^(create|update|delete|remove|set|add|bind|unbind|link|archive|unarchive|upload|send|mark|approve|accept|decline|reject|cancel|generate|enable|disable|start|stop|repeat|leave|connect|change|edit|move|transfer|split|pass|confirm|register|registrate|toggle|activate|deactivate|fill|place|put|reset|open|import|indicate|specify|perform|collect|assemble|reschedule|verify|check and save|save|turn|call|pause|resume|unpause|validate)\b/i;
 const READ_VERBS =
 	/^(get|list|info|information|search|check|number|available|count|chat history|details|directory|tree|status|find|question details|products with|certificate information|competitor|strategy info|possible|characteristic|category|report|analytics|data|sales|balance|transaction|total|summary|shipment list|warehouse|clusters?|delivery|points?|returns?|stocks?|barcode value|value of|label|act|acts|lists?|order|posting)\b/i;
-const READ_LAST = /^(list|get|info|search|count|status|tree|values|attribute|history|summary|totals|map|top|candidates|types|details|data|limit|description|is-enabled|params|options|timetable|rules|counter|bundle|available_warehouses|accordance-types|rating-by-sku|subscription|wrong-volume|discounted|restrictions|get-by-barcode|get-pdf|get-png|get-barcode|get-postings|get-container-labels|change-restrictions|competitors|by-day|json|text|turnover|stocks|prices|balance|compensation|decompensation|mutual-settlement|buyout|document-b2b-sales|realization)$/;
+const READ_LAST =
+	/^(list|get|info|search|count|status|tree|values|attribute|history|summary|totals|map|top|candidates|types|details|data|limit|description|is-enabled|params|options|timetable|rules|counter|bundle|available_warehouses|accordance-types|rating-by-sku|subscription|wrong-volume|discounted|restrictions|get-by-barcode|get-pdf|get-png|get-barcode|get-postings|get-container-labels|change-restrictions|competitors|by-day|json|text|turnover|stocks|prices|balance|compensation|decompensation|mutual-settlement|buyout|document-b2b-sales|realization)$/;
 
 /** Changes data: never repeated after a server error. Decided by the English name first. */
 function isWrite(p, summaryEn) {
@@ -621,7 +741,8 @@ function buildOperation(p) {
 		summary = op.summary ?? p;
 	}
 	let descriptionText = opEn ? (opEn.description ?? '') : t.description;
-	if (descriptionText === undefined && plainText(op.description)) note(p, 'description', '', op.description);
+	if (descriptionText === undefined && plainText(op.description))
+		note(p, 'description', '', op.description);
 	if (descriptionText === undefined) descriptionText = '';
 
 	const rootRu = requestSchema(op);
@@ -631,7 +752,9 @@ function buildOperation(p) {
 	const page = detected && fix.page ? { ...detected, ...fix.page } : detected;
 	if (page?.kind === 'lastId' && !page.next && !page.lastIdFrom) {
 		// Without a token in the answer, the next last_id is the "id" of the last element.
-		const keys = Object.keys(listItemSchema(resp.schema, fix.list ?? listPathOf(resp.schema))?.properties ?? {});
+		const keys = Object.keys(
+			listItemSchema(resp.schema, fix.list ?? listPathOf(resp.schema))?.properties ?? {},
+		);
 		if (keys.includes('id')) page.lastIdFrom = 'id';
 	}
 	if (page?.kind === 'lastId' && !page.next && !page.lastIdFrom) {
@@ -641,7 +764,18 @@ function buildOperation(p) {
 		apiPath: p,
 		enRoot: rootEn,
 		groups: new Map(),
-		pageKeys: new Set(page ? [page.kind === 'lastId' ? 'last_id' : page.kind === 'pageToken' ? 'page_token' : page.kind, page.sizeKey].filter(Boolean) : []),
+		pageKeys: new Set(
+			page
+				? [
+						page.kind === 'lastId'
+							? 'last_id'
+							: page.kind === 'pageToken'
+								? 'page_token'
+								: page.kind,
+						page.sizeKey,
+					].filter(Boolean)
+				: [],
+		),
 		displayPrefix: [],
 		objects: [],
 		asList: fix.asList ?? [],
@@ -649,7 +783,8 @@ function buildOperation(p) {
 	};
 	const fields = [];
 	if (rootRu) objectFields(ctx, rootRu, [], true, 'additionalFields', 0, fields);
-	if (fix.omit) fields.splice(0, fields.length, ...fields.filter((f) => !fix.omit.includes(f.path)));
+	if (fix.omit)
+		fields.splice(0, fields.length, ...fields.filter((f) => !fix.omit.includes(f.path)));
 	for (const f of fields) {
 		if (fix.require?.includes(f.path)) {
 			f.required = true;
@@ -665,14 +800,18 @@ function buildOperation(p) {
 	const missingRequired = (fix.require ?? []).filter(
 		(path) => !fields.some((f) => f.path === path || f.path.startsWith(`${path}.`)),
 	);
-	if (missingRequired.length) throw new Error(`${p}: require names unknown fields ${missingRequired.join(', ')}`);
-	if (fields.some((f) => f.group === 'additionalFields')) ctx.groups.set('additionalFields', 'Additional Fields');
+	if (missingRequired.length)
+		throw new Error(`${p}: require names unknown fields ${missingRequired.join(', ')}`);
+	if (fields.some((f) => f.group === 'additionalFields'))
+		ctx.groups.set('additionalFields', 'Additional Fields');
 
 	const binaryTypes = resp.types.filter((x) => x !== 'application/json' && x !== 'example');
 	const list = fix.list !== undefined ? fix.list || undefined : listPathOf(resp.schema);
 	const respRoot = derefRu(resp.schema);
 	const unwrap =
-		respRoot?.properties && Object.keys(respRoot.properties).length === 1 && respRoot.properties.result
+		respRoot?.properties &&
+		Object.keys(respRoot.properties).length === 1 &&
+		respRoot.properties.result
 			? 'result'
 			: undefined;
 
@@ -690,6 +829,7 @@ function buildOperation(p) {
 		write: fix.write ?? isWrite(p, opEn?.summary ?? t.summary ?? ''),
 		beta: (op.tags ?? []).includes('BetaMethod') || undefined,
 		premium: premiumOf(op),
+		roles: rolesOf(p),
 		premiumPartial: premiumOf(op) ? premiumPartialOf(op) : undefined,
 		contentType: requestContentType(op) === 'multipart' && !fix.json ? 'multipart' : undefined,
 		groups: [...ctx.groups]
@@ -702,17 +842,26 @@ function buildOperation(p) {
 		unwrap: list ? undefined : unwrap,
 		output:
 			fix.output ??
-			(binaryTypes.length ? { kind: 'binary', mime: binaryTypes[0], fileName: fileNameOf(p, binaryTypes[0]) } : undefined),
+			(binaryTypes.length
+				? { kind: 'binary', mime: binaryTypes[0], fileName: fileNameOf(p, binaryTypes[0]) }
+				: undefined),
 		custom: fix.custom,
 		objects: ctx.objects.length ? ctx.objects : undefined,
 	};
 	if (!operation.groups.length) delete operation.groups;
-	if (operation.name.toLowerCase() === resourceName.toLowerCase()) operation.name = titleCase(summary);
+	if (operation.name.toLowerCase() === resourceName.toLowerCase())
+		operation.name = titleCase(summary);
 	return operation;
 }
 
 function fileNameOf(p, mime) {
-	const ext = mime.includes('pdf') ? 'pdf' : mime.includes('png') ? 'png' : mime.includes('csv') ? 'csv' : 'bin';
+	const ext = mime.includes('pdf')
+		? 'pdf'
+		: mime.includes('png')
+			? 'png'
+			: mime.includes('csv')
+				? 'csv'
+				: 'bin';
 	return `${p.split('/').filter(Boolean).slice(1).join('-')}.${ext}`;
 }
 
@@ -748,16 +897,22 @@ for (const p of selected) {
  */
 function signature(field) {
 	if (field.type === 'options' || field.type === 'multiOptions') {
-		return `${field.type}:${(field.options ?? []).map((o) => o.value).sort().join('|')}`;
+		return `${field.type}:${(field.options ?? [])
+			.map((o) => o.value)
+			.sort()
+			.join('|')}`;
 	}
-	if (field.type === 'fixedCollection') return `fixedCollection:${(field.children ?? []).map(signature).join(',')}`;
+	if (field.type === 'fixedCollection')
+		return `fixedCollection:${(field.children ?? []).map(signature).join(',')}`;
 	if (field.type === 'json') return `json:${field.jsonKind}`;
 	return field.type;
 }
 function separateNames(operations) {
 	const owner = new Map();
 	// Named operations (the ones people use most) claim plain names first.
-	const ordered = [...operations].sort((a, b) => Number(!OPERATIONS[a.path]?.name) - Number(!OPERATIONS[b.path]?.name));
+	const ordered = [...operations].sort(
+		(a, b) => Number(!OPERATIONS[a.path]?.name) - Number(!OPERATIONS[b.path]?.name),
+	);
 	const claim = (name, sig) => {
 		if (!owner.has(name)) owner.set(name, sig);
 		return owner.get(name) === sig;
@@ -767,7 +922,12 @@ function separateNames(operations) {
 	for (const op of ordered) {
 		for (const field of op.fields) {
 			if (claim(field.name, signature(field))) continue;
-			const suffix = field.type === 'fixedCollection' ? 'Items' : field.type === 'json' ? 'Json' : field.type[0].toUpperCase() + field.type.slice(1);
+			const suffix =
+				field.type === 'fixedCollection'
+					? 'Items'
+					: field.type === 'json'
+						? 'Json'
+						: field.type[0].toUpperCase() + field.type.slice(1);
 			let name = `${field.name}${suffix}`;
 			for (let n = 2; !claim(name, signature(field)); n++) name = `${field.name}${suffix}${n}`;
 			field.name = name;
@@ -781,7 +941,8 @@ for (const { operations } of Object.values(byNode)) {
 	const seen = new Map();
 	for (const o of operations) {
 		const key = `${o.resource}.${o.value}`;
-		if (seen.has(key)) throw new Error(`duplicate operation ${key}: ${seen.get(key)} and ${o.path}`);
+		if (seen.has(key))
+			throw new Error(`duplicate operation ${key}: ${seen.get(key)} and ${o.path}`);
 		seen.set(key, o.path);
 	}
 	const names = new Map();
@@ -819,10 +980,18 @@ const missingCount = Object.keys(missing).length;
 if (REPORT || missingCount) {
 	const dir = path.join(ROOT, 'scripts/gen/out');
 	fs.mkdirSync(dir, { recursive: true });
-	fs.writeFileSync(path.join(dir, 'missing-translations.json'), JSON.stringify(missing, null, '\t') + '\n');
+	fs.writeFileSync(
+		path.join(dir, 'missing-translations.json'),
+		JSON.stringify(missing, null, '\t') + '\n',
+	);
 }
 if (missingCount) {
-	const fieldCount = Object.values(missing).reduce((n, m) => n + Object.keys(m.fields ?? {}).length, 0);
-	console.error(`missing English texts: ${missingCount} methods, ${fieldCount} fields → scripts/gen/out/missing-translations.json`);
+	const fieldCount = Object.values(missing).reduce(
+		(n, m) => n + Object.keys(m.fields ?? {}).length,
+		0,
+	);
+	console.error(
+		`missing English texts: ${missingCount} methods, ${fieldCount} fields → scripts/gen/out/missing-translations.json`,
+	);
 	if (!REPORT) process.exitCode = 1;
 }

@@ -238,6 +238,27 @@ describe('catalog fields Ozon validates beyond its documents', () => {
 	});
 });
 
+describe('catalog key roles', () => {
+	const all = catalogs.flatMap(([, c]) => c.operations);
+	const byPath = (path: string) => all.find((o) => o.path === path) as (typeof all)[number];
+
+	it('names the read-only role first and the full role of a reading method', () => {
+		expect(byPath('/v2/review/list').roles).toEqual(['Review read only', 'Review']);
+	});
+
+	it('gives a writing method only the roles that may write', () => {
+		expect(byPath('/v1/review/comment/create').roles).toEqual(['Review']);
+	});
+
+	it('names Admin only when no narrower role opens the method', () => {
+		expect(byPath('/v2/order/create').roles).toEqual(['Admin']);
+	});
+
+	it('marks a method every role opens as any role', () => {
+		expect(byPath('/v1/roles').roles).toEqual(['any']);
+	});
+});
+
 describe('catalog write flags', () => {
 	const all = catalogs.flatMap(([, c]) => c.operations);
 

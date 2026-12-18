@@ -73,6 +73,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/pass/create",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "arrivalPasses",
@@ -150,6 +153,9 @@
 			"method": "POST",
 			"path": "/v1/return/pass/create",
 			"write": true,
+			"roles": [
+				"Returns"
+			],
 			"fields": [
 				{
 					"name": "arrivalPassesItems2",
@@ -238,6 +244,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/pass/delete",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "arrivalPassIds",
@@ -269,6 +278,9 @@
 			"method": "POST",
 			"path": "/v1/return/pass/delete",
 			"write": true,
+			"roles": [
+				"Returns"
+			],
 			"fields": [
 				{
 					"name": "arrivalPassIds",
@@ -290,6 +302,12 @@
 			"method": "POST",
 			"path": "/v1/pass/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Returns read-only",
+				"Posting FBS",
+				"Returns"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -364,6 +382,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/pass/update",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "arrivalPassesItems",
@@ -451,6 +472,9 @@
 			"method": "POST",
 			"path": "/v1/return/pass/update",
 			"write": true,
+			"roles": [
+				"Returns"
+			],
 			"fields": [
 				{
 					"name": "arrivalPassesItems3",
@@ -529,6 +553,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/cancel",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "containerIds",
@@ -550,6 +577,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/approve",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "containerIds",
@@ -571,6 +601,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/create",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "cargoType",
@@ -621,6 +654,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/fill",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "containerId",
@@ -652,6 +688,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/list",
 			"write": false,
+			"roles": [
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -755,6 +794,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/document/get",
 			"write": false,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "containerIds",
@@ -782,6 +824,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/get",
 			"write": false,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "containerId",
@@ -804,6 +849,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/label/get",
 			"write": false,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "containerIds",
@@ -831,6 +879,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/task/info",
 			"write": false,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "taskId",
@@ -853,6 +904,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/status/get",
 			"write": false,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "containerIds",
@@ -875,6 +929,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/place-into",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "childContainerIds",
@@ -906,6 +963,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/remove-from",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "childContainerIds",
@@ -937,6 +997,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/container/remove-postings",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "containerId",
@@ -968,6 +1031,9 @@
 			"method": "POST",
 			"path": "/v6/fbs/posting/product/exemplar/set",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1036,6 +1102,9 @@
 			"method": "POST",
 			"path": "/v6/fbs/posting/product/exemplar/create-or-get",
 			"write": false,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -1057,6 +1126,10 @@
 			"method": "POST",
 			"path": "/v1/assembly/fbs/product/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -1139,6 +1212,10 @@
 			"method": "POST",
 			"path": "/v1/assembly/fbs/posting/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -1217,6 +1294,10 @@
 			"method": "POST",
 			"path": "/v5/fbs/posting/product/exemplar/status",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -1238,6 +1319,9 @@
 			"method": "POST",
 			"path": "/v4/posting/fbs/ship",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "include",
@@ -1294,6 +1378,9 @@
 			"method": "POST",
 			"path": "/v4/posting/fbs/ship/package",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -1355,6 +1442,9 @@
 			"method": "POST",
 			"path": "/v1/fbs/posting/product/exemplar/update",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -1376,6 +1466,9 @@
 			"method": "POST",
 			"path": "/v5/fbs/posting/product/exemplar/validate",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -1426,6 +1519,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/courier-contact/set",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1481,6 +1577,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/act/get-barcode",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "id",
@@ -1508,6 +1608,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/set-postings",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "carriageId",
@@ -1540,6 +1643,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/approve",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1578,6 +1684,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/create",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1624,6 +1733,9 @@
 			"method": "POST",
 			"path": "/v1/carriage/cancel",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "carriageId",
@@ -1646,6 +1758,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/act/get-pdf",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "id",
@@ -1673,6 +1789,10 @@
 			"method": "POST",
 			"path": "/v1/carriage/ettn/status",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "carriageId",
@@ -1695,6 +1815,10 @@
 			"method": "POST",
 			"path": "/v1/assembly/carriage/product/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -1762,6 +1886,10 @@
 			"method": "POST",
 			"path": "/v1/assembly/carriage/posting/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -1829,6 +1957,10 @@
 			"method": "POST",
 			"path": "/v1/carriage/courier-contact/get",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "carriageId",
@@ -1852,6 +1984,10 @@
 			"method": "POST",
 			"path": "/v1/carriage/act-discrepancy/pdf",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "carriageId",
@@ -1880,6 +2016,10 @@
 			"method": "POST",
 			"path": "/v1/posting/carriage-available/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1918,6 +2058,10 @@
 			"method": "POST",
 			"path": "/v2/carriage/delivery/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -1968,6 +2112,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/act/get-postings",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "idString",
@@ -1990,6 +2138,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/act/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -2060,6 +2212,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/act/get-container-labels",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "id",
@@ -2087,6 +2243,10 @@
 			"method": "POST",
 			"path": "/v1/carriage/get",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "carriageId",
@@ -2109,6 +2269,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/act/check-status",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "id",
@@ -2132,6 +2296,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/act/get-barcode/text",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "id",
@@ -2155,6 +2323,9 @@
 			"method": "POST",
 			"path": "/v2/fbs/posting/tracking-number/set",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "trackingNumbers",
@@ -2197,6 +2368,9 @@
 			"method": "POST",
 			"path": "/v2/fbs/posting/delivered",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumberStringList",
@@ -2219,6 +2393,9 @@
 			"method": "POST",
 			"path": "/v2/fbs/posting/delivering",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumberStringList",
@@ -2241,6 +2418,9 @@
 			"method": "POST",
 			"path": "/v2/fbs/posting/last-mile",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumberStringList",
@@ -2263,6 +2443,9 @@
 			"method": "POST",
 			"path": "/v1/posting/fbs/timeslot/change-restrictions",
 			"write": false,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -2284,6 +2467,9 @@
 			"method": "POST",
 			"path": "/v1/posting/fbs/timeslot/set",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "newTimeslotFrom",
@@ -2327,6 +2513,9 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/cancel",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -2374,6 +2563,9 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/product/cancel",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "cancelReasonId",
@@ -2446,6 +2638,10 @@
 			"method": "POST",
 			"path": "/v3/posting/fbs/package-label/create",
 			"write": true,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumbers",
@@ -2468,6 +2664,10 @@
 			"method": "POST",
 			"path": "/v1/posting/global/etgb",
 			"write": true,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -2502,6 +2702,10 @@
 			"method": "POST",
 			"path": "/v3/posting/fbs/get",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "include",
@@ -2593,6 +2797,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/get-by-barcode",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "barcode",
@@ -2615,6 +2823,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/cancel-reason/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [],
 			"list": "result"
 		},
@@ -2627,6 +2839,10 @@
 			"method": "POST",
 			"path": "/v1/posting/fbs/restrictions",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -2649,6 +2865,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/package-label/get",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "taskId",
@@ -2677,6 +2897,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/package-label",
 			"write": true,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumberStringList",
@@ -2703,6 +2927,10 @@
 			"method": "POST",
 			"path": "/v1/posting/fbs/product/traceable/attribute",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -2725,6 +2953,10 @@
 			"method": "POST",
 			"path": "/v4/posting/fbs/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -2938,6 +3170,10 @@
 			"method": "POST",
 			"path": "/v4/posting/fbs/unfulfilled/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -3133,6 +3369,10 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/product/country/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -3161,6 +3401,10 @@
 			"method": "POST",
 			"path": "/v1/posting/unpaid-legal/product/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [],
 			"page": {
 				"kind": "cursor",
@@ -3180,6 +3424,9 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/arbitration",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumberStringList",
@@ -3202,6 +3449,9 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/awaiting-delivery",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumberStringList",
@@ -3224,6 +3474,9 @@
 			"method": "POST",
 			"path": "/v2/posting/fbs/product/country/set",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "countryIsoCode",
@@ -3264,6 +3517,10 @@
 			"method": "POST",
 			"path": "/v1/posting/fbs/cancel-reason",
 			"write": true,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "relatedPostingNumbers",
@@ -3286,6 +3543,9 @@
 			"method": "POST",
 			"path": "/v3/posting/multiboxqty/set",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "multiBoxQty",
@@ -3318,6 +3578,9 @@
 			"method": "POST",
 			"path": "/v1/posting/fbs/traceable/split",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -3340,6 +3603,9 @@
 			"method": "POST",
 			"path": "/v1/posting/fbs/split",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -3381,6 +3647,9 @@
 			"method": "POST",
 			"path": "/v1/posting/fbs/pick-up-code/verify",
 			"write": true,
+			"roles": [
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "pickupCode",
@@ -3411,6 +3680,9 @@
 			"method": "POST",
 			"path": "/v2/posting/fbo/get",
 			"write": false,
+			"roles": [
+				"Posting FBO"
+			],
 			"groups": [
 				{
 					"name": "include",
@@ -3479,6 +3751,9 @@
 			"method": "POST",
 			"path": "/v3/posting/fbo/list",
 			"write": false,
+			"roles": [
+				"Posting FBO"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -3619,6 +3894,9 @@
 			"method": "POST",
 			"path": "/v1/posting/fbo/cancel-reason/list",
 			"write": false,
+			"roles": [
+				"Admin read only"
+			],
 			"fields": [],
 			"list": "reasons"
 		},
@@ -3631,6 +3909,10 @@
 			"method": "POST",
 			"path": "/v2/returns/rfbs/list",
 			"write": false,
+			"roles": [
+				"Returns read-only",
+				"Returns"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -3704,6 +3986,10 @@
 			"method": "POST",
 			"path": "/v2/returns/rfbs/get",
 			"write": false,
+			"roles": [
+				"Returns read-only",
+				"Returns"
+			],
 			"fields": [
 				{
 					"name": "returnId",
@@ -3726,6 +4012,9 @@
 			"method": "POST",
 			"path": "/v1/returns/rfbs/action/set",
 			"write": true,
+			"roles": [
+				"Returns"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -3801,6 +4090,9 @@
 			"method": "POST",
 			"path": "/v1/return/giveout/get-pdf",
 			"write": false,
+			"roles": [
+				"Returns"
+			],
 			"fields": [],
 			"output": {
 				"kind": "binary",
@@ -3817,6 +4109,9 @@
 			"method": "POST",
 			"path": "/v1/return/giveout/get-png",
 			"write": false,
+			"roles": [
+				"Returns"
+			],
 			"fields": [],
 			"output": {
 				"kind": "binary",
@@ -3833,6 +4128,9 @@
 			"method": "POST",
 			"path": "/v1/return/giveout/is-enabled",
 			"write": false,
+			"roles": [
+				"Returns"
+			],
 			"fields": []
 		},
 		{
@@ -3844,6 +4142,10 @@
 			"method": "POST",
 			"path": "/v1/returns/company/fbs/info",
 			"write": false,
+			"roles": [
+				"Returns read-only",
+				"Returns"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -3901,6 +4203,9 @@
 			"method": "POST",
 			"path": "/v1/return/giveout/barcode-reset",
 			"write": true,
+			"roles": [
+				"Returns"
+			],
 			"fields": [],
 			"output": {
 				"kind": "binary",
@@ -3918,6 +4223,10 @@
 			"path": "/v1/return/box/get-by-barcode",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Returns read-only",
+				"Returns"
+			],
 			"fields": [
 				{
 					"name": "barcodeNumber",
@@ -3940,6 +4249,9 @@
 			"method": "POST",
 			"path": "/v1/return/giveout/info",
 			"write": false,
+			"roles": [
+				"Returns"
+			],
 			"fields": [
 				{
 					"name": "giveoutId",
@@ -3962,6 +4274,10 @@
 			"method": "POST",
 			"path": "/v1/return/giveout/list",
 			"write": false,
+			"roles": [
+				"Returns read-only",
+				"Returns"
+			],
 			"fields": [],
 			"page": {
 				"kind": "lastId",
@@ -3980,6 +4296,9 @@
 			"method": "POST",
 			"path": "/v1/return/giveout/barcode",
 			"write": false,
+			"roles": [
+				"Returns"
+			],
 			"fields": []
 		},
 		{
@@ -3991,6 +4310,11 @@
 			"method": "POST",
 			"path": "/v1/returns/settings/utilization/info",
 			"write": false,
+			"roles": [
+				"Returns read-only",
+				"Returns",
+				"Warehouse"
+			],
 			"fields": []
 		},
 		{
@@ -4002,6 +4326,11 @@
 			"method": "POST",
 			"path": "/v1/returns/settings/utilization/history",
 			"write": false,
+			"roles": [
+				"Returns read-only",
+				"Returns",
+				"Warehouse"
+			],
 			"fields": [],
 			"list": "history"
 		},
@@ -4014,6 +4343,10 @@
 			"method": "POST",
 			"path": "/v1/returns/list",
 			"write": false,
+			"roles": [
+				"Returns read-only",
+				"Returns"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -4182,6 +4515,10 @@
 			"method": "POST",
 			"path": "/v1/returns/settings/utilization/update",
 			"write": true,
+			"roles": [
+				"Returns",
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "utilizationPrice",
@@ -4246,6 +4583,9 @@
 			"method": "POST",
 			"path": "/v2/conditional-cancellation/approve",
 			"write": true,
+			"roles": [
+				"Cancelation"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -4283,6 +4623,10 @@
 			"method": "POST",
 			"path": "/v2/conditional-cancellation/list",
 			"write": false,
+			"roles": [
+				"Cancelation read-only",
+				"Cancelation"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -4398,6 +4742,9 @@
 			"method": "POST",
 			"path": "/v2/conditional-cancellation/reject",
 			"write": true,
+			"roles": [
+				"Cancelation"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -4436,6 +4783,9 @@
 			"path": "/v2/posting/digital/list",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Posting FBO"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -4558,6 +4908,9 @@
 			"method": "POST",
 			"path": "/v1/posting/digital/codes/upload",
 			"write": true,
+			"roles": [
+				"Posting FBO"
+			],
 			"fields": [
 				{
 					"name": "exemplarsBySku",
@@ -4629,6 +4982,11 @@
 			"method": "POST",
 			"path": "/v1/receipts/seller/list",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Posting FBO",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -4665,6 +5023,11 @@
 			"method": "POST",
 			"path": "/v1/receipts/get",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Posting FBO",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "receiptId",
@@ -4692,6 +5055,10 @@
 			"method": "POST",
 			"path": "/v1/receipts/upload",
 			"write": true,
+			"roles": [
+				"Posting FBO",
+				"Posting FBS"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -4951,6 +5318,9 @@
 			"method": "POST",
 			"path": "/v2/order/create",
 			"write": true,
+			"roles": [
+				"Admin"
+			],
 			"groups": [
 				{
 					"name": "buyer",
@@ -5305,6 +5675,9 @@
 			"method": "POST",
 			"path": "/v1/order/code/get",
 			"write": false,
+			"roles": [
+				"Admin"
+			],
 			"fields": [
 				{
 					"name": "orderNumber",
@@ -5438,6 +5811,9 @@
 			"method": "POST",
 			"path": "/v2/delivery/checkout",
 			"write": false,
+			"roles": [
+				"Admin"
+			],
 			"groups": [
 				{
 					"name": "deliveryType",

@@ -313,6 +313,24 @@ describe('describeOzonError', () => {
 		expect(info.details).toEqual(['second']);
 	});
 
+	it('names the role to give the key when the role is missing', () => {
+		expect(
+			errorHint({
+				statusCode: 403,
+				message: 'Api-key is missing a required role',
+				roles: ['Review read only', 'Review'],
+			}),
+		).toBe(
+			'The API key has no role for this method. Generate a key with the role Review read only or Review (or Admin) in Settings → Seller API.',
+		);
+	});
+
+	it('names the roles in a plain access denied error', () => {
+		expect(
+			errorHint({ statusCode: 403, message: 'access denied', roles: ['Posting FBS'] }),
+		).toContain('the role Posting FBS (or Admin)');
+	});
+
 	it('explains "chat disabled" as chats switched off for the account', () => {
 		expect(
 			errorHint({

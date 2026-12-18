@@ -85,6 +85,9 @@
 			"method": "POST",
 			"path": "/v1/seller/info",
 			"write": false,
+			"roles": [
+				"Company"
+			],
 			"fields": []
 		},
 		{
@@ -96,6 +99,9 @@
 			"method": "POST",
 			"path": "/v1/seller/ozon-logistics/info",
 			"write": false,
+			"roles": [
+				"Company"
+			],
 			"fields": []
 		},
 		{
@@ -107,6 +113,9 @@
 			"method": "POST",
 			"path": "/v1/roles",
 			"write": false,
+			"roles": [
+				"any"
+			],
 			"fields": []
 		},
 		{
@@ -118,6 +127,9 @@
 			"method": "POST",
 			"path": "/v1/rating/index/fbs/info",
 			"write": false,
+			"roles": [
+				"Rating"
+			],
 			"fields": []
 		},
 		{
@@ -129,6 +141,9 @@
 			"method": "POST",
 			"path": "/v1/rating/summary",
 			"write": false,
+			"roles": [
+				"Rating"
+			],
 			"fields": []
 		},
 		{
@@ -140,6 +155,9 @@
 			"method": "POST",
 			"path": "/v1/rating/history",
 			"write": false,
+			"roles": [
+				"Rating"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -194,6 +212,9 @@
 			"method": "POST",
 			"path": "/v1/rating/index/fbs/posting/list",
 			"write": false,
+			"roles": [
+				"Rating"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -251,6 +272,9 @@
 			"method": "POST",
 			"path": "/v1/notification/update",
 			"write": true,
+			"roles": [
+				"Notification"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -404,6 +428,9 @@
 			"method": "POST",
 			"path": "/v1/notification/check",
 			"write": false,
+			"roles": [
+				"Notification"
+			],
 			"fields": [
 				{
 					"name": "url",
@@ -425,6 +452,9 @@
 			"method": "POST",
 			"path": "/v1/notification/set",
 			"write": true,
+			"roles": [
+				"Notification"
+			],
 			"fields": [
 				{
 					"name": "types",
@@ -562,6 +592,9 @@
 			"method": "POST",
 			"path": "/v1/notification/delete",
 			"write": true,
+			"roles": [
+				"Notification"
+			],
 			"fields": [
 				{
 					"name": "id",
@@ -584,6 +617,9 @@
 			"method": "POST",
 			"path": "/v1/notification/enable",
 			"write": true,
+			"roles": [
+				"Notification"
+			],
 			"fields": [
 				{
 					"name": "enabled",
@@ -615,6 +651,9 @@
 			"method": "POST",
 			"path": "/v1/notification/list",
 			"write": false,
+			"roles": [
+				"Notification"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -688,6 +727,9 @@
 			"method": "POST",
 			"path": "/v1/notification/push-type/list",
 			"write": false,
+			"roles": [
+				"Notification"
+			],
 			"fields": [],
 			"list": "types"
 		},
@@ -700,6 +742,9 @@
 			"method": "POST",
 			"path": "/v1/description-category/attribute",
 			"write": false,
+			"roles": [
+				"Description Category"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -774,6 +819,9 @@
 			"method": "POST",
 			"path": "/v1/description-category/attribute/values",
 			"write": false,
+			"roles": [
+				"Description Category"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -879,6 +927,9 @@
 			"path": "/v1/description-category/dependent-attributes",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Description Category"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -919,6 +970,9 @@
 			"path": "/v1/description-category/dependent-attributes/values",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Description Category"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -985,6 +1039,12 @@
 			"method": "POST",
 			"path": "/v1/product/placement-zone/info",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Supply order ReadOnly",
+				"Product",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -1007,6 +1067,9 @@
 			"method": "POST",
 			"path": "/v1/description-category/attribute/values/search",
 			"write": false,
+			"roles": [
+				"Description Category"
+			],
 			"fields": [
 				{
 					"name": "attributeId",
@@ -1069,6 +1132,9 @@
 			"method": "POST",
 			"path": "/v1/description-category/tree",
 			"write": false,
+			"roles": [
+				"Description Category"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1123,6 +1189,9 @@
 			"method": "POST",
 			"path": "/v1/barcode/add",
 			"write": true,
+			"roles": [
+				"Barcode"
+			],
 			"fields": [
 				{
 					"name": "barcodes",
@@ -1165,6 +1234,9 @@
 			"method": "POST",
 			"path": "/v1/barcode/generate",
 			"write": true,
+			"roles": [
+				"Barcode"
+			],
 			"fields": [
 				{
 					"name": "productIds",
@@ -1186,6 +1258,9 @@
 			"method": "POST",
 			"path": "/v1/barcode/delete",
 			"write": true,
+			"roles": [
+				"Barcode"
+			],
 			"fields": [
 				{
 					"name": "barcodes",
@@ -1228,6 +1303,10 @@
 			"method": "POST",
 			"path": "/v1/product/certificate/info",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Certification"
+			],
 			"fields": [
 				{
 					"name": "certificateNumber",
@@ -1250,6 +1329,11 @@
 			"method": "POST",
 			"path": "/v1/product/certificate/list",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Certification",
+				"Product"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1304,6 +1388,9 @@
 			"method": "POST",
 			"path": "/v2/product/certificate/create",
 			"write": true,
+			"roles": [
+				"Certification"
+			],
 			"groups": [
 				{
 					"name": "params",
@@ -1591,6 +1678,9 @@
 			"method": "POST",
 			"path": "/v1/product/certificate/delete",
 			"write": true,
+			"roles": [
+				"Certification"
+			],
 			"fields": [
 				{
 					"name": "certificateId",
@@ -1614,6 +1704,12 @@
 			"method": "GET",
 			"path": "/v1/product/certificate/types",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Product read-only",
+				"Certification",
+				"Product"
+			],
 			"fields": [],
 			"list": "result"
 		},
@@ -1626,6 +1722,10 @@
 			"method": "POST",
 			"path": "/v2/product/certification/options",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Certification"
+			],
 			"fields": [],
 			"list": "option"
 		},
@@ -1638,6 +1738,10 @@
 			"method": "POST",
 			"path": "/v2/product/certification/params",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Certification"
+			],
 			"groups": [
 				{
 					"name": "params",
@@ -1926,6 +2030,10 @@
 			"method": "POST",
 			"path": "/v1/product/certificate/bind",
 			"write": true,
+			"roles": [
+				"Certification",
+				"Product"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1973,6 +2081,11 @@
 			"method": "GET",
 			"path": "/v1/product/certificate/accordance-types",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Certification",
+				"Product"
+			],
 			"fields": [],
 			"list": "result"
 		},
@@ -1985,6 +2098,12 @@
 			"method": "GET",
 			"path": "/v2/product/certificate/accordance-types/list",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Product read-only",
+				"Certification",
+				"Product"
+			],
 			"fields": [],
 			"unwrap": "result"
 		},
@@ -1997,6 +2116,9 @@
 			"method": "POST",
 			"path": "/v1/brand/company-certification/list",
 			"write": false,
+			"roles": [
+				"Brand"
+			],
 			"fields": [],
 			"page": {
 				"kind": "page",
@@ -2016,6 +2138,12 @@
 			"method": "POST",
 			"path": "/v2/product/certification/list",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Product read-only",
+				"Certification",
+				"Product"
+			],
 			"fields": [],
 			"page": {
 				"kind": "page",
@@ -2036,6 +2164,11 @@
 			"method": "POST",
 			"path": "/v2/product/certificate/products/list",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Certification",
+				"Product"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -2085,6 +2218,10 @@
 			"method": "POST",
 			"path": "/v1/product/certificate/rejection_reasons/list",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Certification"
+			],
 			"fields": [],
 			"list": "result"
 		},
@@ -2097,6 +2234,10 @@
 			"method": "POST",
 			"path": "/v1/product/certificate/status/list",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Certification"
+			],
 			"fields": [],
 			"list": "result"
 		},
@@ -2109,6 +2250,10 @@
 			"method": "POST",
 			"path": "/v1/product/certificate/product_status/list",
 			"write": false,
+			"roles": [
+				"Certification read-only",
+				"Certification"
+			],
 			"fields": [],
 			"list": "result"
 		},
@@ -2121,6 +2266,9 @@
 			"method": "POST",
 			"path": "/v1/product/certificate/unbind",
 			"write": true,
+			"roles": [
+				"Certification"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -2168,6 +2316,9 @@
 			"method": "POST",
 			"path": "/v1/product/marking/gtin/add",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "skuGtinPairs",
@@ -2211,6 +2362,9 @@
 			"method": "POST",
 			"path": "/v1/product/marking/gtin/delete",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "skuGtinPairs",
@@ -2254,6 +2408,10 @@
 			"method": "POST",
 			"path": "/v1/product/marking/info/list",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -2371,6 +2529,10 @@
 			"path": "/v1/product/prices/details",
 			"write": false,
 			"premium": "Premium Pro",
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -2393,6 +2555,10 @@
 			"method": "POST",
 			"path": "/v1/product/info/discounted",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "discountedSkus",
@@ -2415,6 +2581,12 @@
 			"method": "POST",
 			"path": "/v5/product/info/prices",
 			"write": false,
+			"roles": [
+				"Pricing strategy read-only",
+				"Product read-only",
+				"Pricing strategy",
+				"Product"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -2630,6 +2802,12 @@
 			"method": "POST",
 			"path": "/v1/product/action/timer/status",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Product read-only",
+				"Actions",
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "productIds",
@@ -2652,6 +2830,9 @@
 			"method": "POST",
 			"path": "/v1/product/update/discount",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "discount",
@@ -2685,6 +2866,9 @@
 			"method": "POST",
 			"path": "/v1/product/import/prices",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "prices",
@@ -2878,6 +3062,10 @@
 			"method": "POST",
 			"path": "/v1/product/action/timer/update",
 			"write": true,
+			"roles": [
+				"Actions",
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "productIds",
@@ -2899,6 +3087,10 @@
 			"method": "POST",
 			"path": "/v1/product/info/stocks-by-warehouse/fbo",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -2944,6 +3136,11 @@
 			"method": "POST",
 			"path": "/v2/product/info/stocks-by-warehouse/fbs",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product",
+				"Stocks"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -2989,6 +3186,11 @@
 			"method": "POST",
 			"path": "/v1/product/info/warehouse/stocks",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product",
+				"Stocks"
+			],
 			"fields": [
 				{
 					"name": "warehouseId",
@@ -3020,6 +3222,13 @@
 			"method": "POST",
 			"path": "/v4/product/info/stocks",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Product read-only",
+				"Posting FBS",
+				"Product",
+				"Stocks"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -3237,6 +3446,10 @@
 			"method": "POST",
 			"path": "/v2/products/stocks",
 			"write": true,
+			"roles": [
+				"Product",
+				"Stocks"
+			],
 			"fields": [
 				{
 					"name": "stocks",
@@ -3299,6 +3512,9 @@
 			"method": "POST",
 			"path": "/v1/product/digital/stocks/import",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "stocksItems",
@@ -3342,6 +3558,9 @@
 			"method": "POST",
 			"path": "/v1/product/archive",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "productId",
@@ -3364,6 +3583,9 @@
 			"method": "POST",
 			"path": "/v1/product/update/offer-id",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "updateOfferId",
@@ -3405,6 +3627,9 @@
 			"method": "POST",
 			"path": "/v1/product/import-by-sku",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "itemsItems",
@@ -3487,6 +3712,9 @@
 			"method": "POST",
 			"path": "/v3/product/import",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "items",
@@ -3543,6 +3771,9 @@
 			"method": "POST",
 			"path": "/v2/products/delete",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "products",
@@ -3576,6 +3807,10 @@
 			"method": "POST",
 			"path": "/v4/product/info/attributes",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -3806,6 +4041,10 @@
 			"method": "POST",
 			"path": "/v1/product/rating-by-sku",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -3828,6 +4067,10 @@
 			"method": "POST",
 			"path": "/v1/product/info/description",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -3866,6 +4109,10 @@
 			"method": "POST",
 			"path": "/v3/product/info/list",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -3912,6 +4159,10 @@
 			"method": "POST",
 			"path": "/v2/product/pictures/info",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "productIdStringList",
@@ -3934,6 +4185,10 @@
 			"method": "POST",
 			"path": "/v1/product/import/info",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "taskId",
@@ -3957,6 +4212,10 @@
 			"method": "POST",
 			"path": "/v4/product/info/limit",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"fields": []
 		},
 		{
@@ -3968,6 +4227,10 @@
 			"method": "POST",
 			"path": "/v3/product/list",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -4177,6 +4440,10 @@
 			"path": "/v1/product/mismatches/list",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -4200,6 +4467,10 @@
 			"path": "/v1/product/visibility/info",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -4222,6 +4493,10 @@
 			"method": "POST",
 			"path": "/v1/product/related-sku/get",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "skuStringList",
@@ -4243,6 +4518,13 @@
 			"method": "POST",
 			"path": "/v1/product/info/wrong-volume",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Product read-only",
+				"Posting FBO",
+				"Posting FBS",
+				"Product"
+			],
 			"fields": [],
 			"page": {
 				"kind": "cursor",
@@ -4262,6 +4544,10 @@
 			"method": "POST",
 			"path": "/v1/product/info/subscription",
 			"write": false,
+			"roles": [
+				"Product read-only",
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -4285,6 +4571,9 @@
 			"path": "/v1/product/visibility/set",
 			"write": true,
 			"beta": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "itemPlacement",
@@ -4349,6 +4638,9 @@
 			"method": "POST",
 			"path": "/v1/product/unarchive",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "productId",
@@ -4371,6 +4663,9 @@
 			"method": "POST",
 			"path": "/v1/product/attributes/update",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "items",
@@ -4410,6 +4705,9 @@
 			"method": "POST",
 			"path": "/v2/product/pictures/import",
 			"write": true,
+			"roles": [
+				"Product"
+			],
 			"fields": [
 				{
 					"name": "itemsItems2",
@@ -4466,6 +4764,9 @@
 			"method": "POST",
 			"path": "/v1/actions/discounts-task/approve",
 			"write": true,
+			"roles": [
+				"Want discount"
+			],
 			"fields": [
 				{
 					"name": "tasks",
@@ -4537,6 +4838,9 @@
 			"method": "POST",
 			"path": "/v1/actions/discounts-task/decline",
 			"write": true,
+			"roles": [
+				"Want discount"
+			],
 			"fields": [
 				{
 					"name": "tasksItems",
@@ -4580,6 +4884,10 @@
 			"path": "/v2/actions/discounts-task/list",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Actions read-only",
+				"Want discount"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -4641,6 +4949,9 @@
 			"method": "POST",
 			"path": "/v2/actions/auto-add/products/update",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -4692,6 +5003,9 @@
 			"method": "POST",
 			"path": "/v1/actions/products/update",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -4734,6 +5048,10 @@
 			"method": "GET",
 			"path": "/v1/actions",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Actions"
+			],
 			"fields": [],
 			"list": "result"
 		},
@@ -4746,6 +5064,10 @@
 			"method": "POST",
 			"path": "/v2/actions/products",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -4777,6 +5099,10 @@
 			"method": "POST",
 			"path": "/v2/actions/auto-add/products/list",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -4816,6 +5142,10 @@
 			"method": "POST",
 			"path": "/v2/actions/auto-add/products/candidates",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -4855,6 +5185,10 @@
 			"method": "POST",
 			"path": "/v2/actions/candidates",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -4886,6 +5220,9 @@
 			"method": "POST",
 			"path": "/v2/actions/products/deactivate",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -4917,6 +5254,9 @@
 			"method": "POST",
 			"path": "/v2/actions/auto-add/products/delete",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -4957,6 +5297,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/products/add",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -5056,6 +5399,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/archive",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -5078,6 +5424,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/create/voucher",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -5214,6 +5563,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/create/discount-with-condition",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -5292,6 +5644,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/create/discount",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -5346,6 +5701,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/create/installment",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "dateStart",
@@ -5376,6 +5734,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/create/multi-level-discount",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -5474,6 +5835,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/change-activity",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -5505,6 +5869,10 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/voucher/get",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -5533,6 +5901,10 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/products/list",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -5564,6 +5936,10 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/products/candidates",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -5595,6 +5971,10 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/list",
 			"write": false,
+			"roles": [
+				"Actions read-only",
+				"Actions"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -5712,6 +6092,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/products/delete",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"fields": [
 				{
 					"name": "actionId",
@@ -5743,6 +6126,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/update/voucher",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"groups": [
 				{
 					"name": "actionParameters",
@@ -5829,6 +6215,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/update/discount-with-condition",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"groups": [
 				{
 					"name": "actionParameters",
@@ -5905,6 +6294,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/update/discount",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"groups": [
 				{
 					"name": "actionParameters",
@@ -5963,6 +6355,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/update/installment",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"groups": [
 				{
 					"name": "actionParameters",
@@ -6012,6 +6407,9 @@
 			"method": "POST",
 			"path": "/v1/seller-actions/update/multi-level-discount",
 			"write": true,
+			"roles": [
+				"Actions"
+			],
 			"groups": [
 				{
 					"name": "actionParameters",
@@ -6108,6 +6506,9 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/products/add",
 			"write": true,
+			"roles": [
+				"Pricing strategy"
+			],
 			"fields": [
 				{
 					"name": "productIdStringList",
@@ -6139,6 +6540,9 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/status",
 			"write": true,
+			"roles": [
+				"Pricing strategy"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -6175,6 +6579,10 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/product/info",
 			"write": false,
+			"roles": [
+				"Pricing strategy read-only",
+				"Pricing strategy"
+			],
 			"fields": [
 				{
 					"name": "productIdNumber",
@@ -6198,6 +6606,9 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/create",
 			"write": true,
+			"roles": [
+				"Pricing strategy"
+			],
 			"fields": [
 				{
 					"name": "competitors",
@@ -6250,6 +6661,9 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/delete",
 			"write": true,
+			"roles": [
+				"Pricing strategy"
+			],
 			"fields": [
 				{
 					"name": "strategyId",
@@ -6271,6 +6685,10 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/competitors/list",
 			"write": false,
+			"roles": [
+				"Pricing strategy read-only",
+				"Pricing strategy"
+			],
 			"fields": [],
 			"page": {
 				"kind": "page",
@@ -6291,6 +6709,10 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/products/list",
 			"write": false,
+			"roles": [
+				"Pricing strategy read-only",
+				"Pricing strategy"
+			],
 			"fields": [
 				{
 					"name": "strategyId",
@@ -6313,6 +6735,10 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/list",
 			"write": false,
+			"roles": [
+				"Pricing strategy read-only",
+				"Pricing strategy"
+			],
 			"fields": [],
 			"page": {
 				"kind": "page",
@@ -6333,6 +6759,9 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/strategy-ids-by-product-ids",
 			"write": false,
+			"roles": [
+				"Pricing strategy"
+			],
 			"fields": [
 				{
 					"name": "productIdStringList",
@@ -6355,6 +6784,9 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/products/delete",
 			"write": true,
+			"roles": [
+				"Pricing strategy"
+			],
 			"fields": [
 				{
 					"name": "productIdStringList",
@@ -6377,6 +6809,10 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/info",
 			"write": false,
+			"roles": [
+				"Pricing strategy read-only",
+				"Pricing strategy"
+			],
 			"fields": [
 				{
 					"name": "strategyId",
@@ -6399,6 +6835,9 @@
 			"method": "POST",
 			"path": "/v1/pricing-strategy/update",
 			"write": true,
+			"roles": [
+				"Pricing strategy"
+			],
 			"fields": [
 				{
 					"name": "competitors",
@@ -6459,6 +6898,9 @@
 			"method": "POST",
 			"path": "/v1/review/first-reviews-collection/product/add",
 			"write": true,
+			"roles": [
+				"Review"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -6490,6 +6932,9 @@
 			"method": "POST",
 			"path": "/v1/review/first-reviews-collection/product/update-target",
 			"write": true,
+			"roles": [
+				"Review"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -6521,6 +6966,10 @@
 			"method": "POST",
 			"path": "/v1/review/first-reviews-collection/product/list-detailed",
 			"write": false,
+			"roles": [
+				"Review read only",
+				"Review"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -6584,6 +7033,10 @@
 			"method": "POST",
 			"path": "/v1/review/first-reviews-collection/product/list",
 			"write": false,
+			"roles": [
+				"Review read only",
+				"Review"
+			],
 			"fields": [],
 			"page": {
 				"kind": "offset",
@@ -6603,6 +7056,9 @@
 			"method": "POST",
 			"path": "/v1/review/first-reviews-collection/product/delete",
 			"write": true,
+			"roles": [
+				"Review"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -6624,6 +7080,9 @@
 			"method": "POST",
 			"path": "/v1/review/first-reviews-collection/product/repeat",
 			"write": true,
+			"roles": [
+				"Review"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -6666,6 +7125,9 @@
 			"method": "POST",
 			"path": "/v1/review/first-reviews-collection/product/toggle",
 			"write": true,
+			"roles": [
+				"Review"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -6709,6 +7171,9 @@
 			"path": "/v2/review/change-status",
 			"write": true,
 			"premium": "Review Management or Premium Pro",
+			"roles": [
+				"Review"
+			],
 			"fields": [
 				{
 					"name": "reviewIds",
@@ -6754,6 +7219,10 @@
 			"path": "/v2/review/count",
 			"write": false,
 			"premium": "Review Management or Premium Pro",
+			"roles": [
+				"Review read only",
+				"Review"
+			],
 			"fields": []
 		},
 		{
@@ -6766,6 +7235,9 @@
 			"path": "/v2/review/comment/delete",
 			"write": true,
 			"premium": "Review Management or Premium Pro",
+			"roles": [
+				"Review"
+			],
 			"fields": [
 				{
 					"name": "commentId",
@@ -6798,6 +7270,10 @@
 			"path": "/v2/review/info",
 			"write": false,
 			"premium": "Review Management or Premium Pro",
+			"roles": [
+				"Review read only",
+				"Review"
+			],
 			"fields": [
 				{
 					"name": "reviewId",
@@ -6820,6 +7296,10 @@
 			"path": "/v1/review/comment/list",
 			"write": false,
 			"premium": "Review Management or Premium Pro",
+			"roles": [
+				"Review read only",
+				"Review"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -6912,6 +7392,10 @@
 			"path": "/v2/review/list",
 			"write": false,
 			"premium": "Review Management or Premium Pro",
+			"roles": [
+				"Review read only",
+				"Review"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -7043,6 +7527,9 @@
 			"path": "/v1/review/comment/create",
 			"write": true,
 			"premium": "Review Management or Premium Pro",
+			"roles": [
+				"Review"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -7098,6 +7585,9 @@
 			"path": "/v1/question/answer/create",
 			"write": true,
 			"premium": "Premium Plus",
+			"roles": [
+				"Question"
+			],
 			"fields": [
 				{
 					"name": "questionId",
@@ -7139,6 +7629,9 @@
 			"path": "/v1/question/change-status",
 			"write": true,
 			"premium": "Premium Plus",
+			"roles": [
+				"Question"
+			],
 			"fields": [
 				{
 					"name": "questionIds",
@@ -7170,6 +7663,10 @@
 			"path": "/v1/question/count",
 			"write": false,
 			"premium": "Premium Plus",
+			"roles": [
+				"Question read only",
+				"Question"
+			],
 			"fields": []
 		},
 		{
@@ -7182,6 +7679,9 @@
 			"path": "/v1/question/answer/delete",
 			"write": true,
 			"premium": "Premium Plus",
+			"roles": [
+				"Question"
+			],
 			"fields": [
 				{
 					"name": "answerId",
@@ -7214,6 +7714,10 @@
 			"path": "/v1/question/info",
 			"write": false,
 			"premium": "Premium Plus",
+			"roles": [
+				"Question read only",
+				"Question"
+			],
 			"fields": [
 				{
 					"name": "questionId",
@@ -7236,6 +7740,10 @@
 			"path": "/v1/question/answer/list",
 			"write": false,
 			"premium": "Premium Plus",
+			"roles": [
+				"Question read only",
+				"Question"
+			],
 			"fields": [
 				{
 					"name": "questionId",
@@ -7273,6 +7781,10 @@
 			"path": "/v1/question/list",
 			"write": false,
 			"premium": "Premium Plus",
+			"roles": [
+				"Question read only",
+				"Question"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -7356,6 +7868,10 @@
 			"path": "/v1/question/top-sku",
 			"write": false,
 			"premium": "Premium Plus",
+			"roles": [
+				"Question read only",
+				"Question"
+			],
 			"fields": [
 				{
 					"name": "limit",
@@ -7378,6 +7894,10 @@
 			"method": "POST",
 			"path": "/v3/chat/history",
 			"write": false,
+			"roles": [
+				"Chat read-only",
+				"Chat"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -7451,6 +7971,10 @@
 			"method": "POST",
 			"path": "/v3/chat/list",
 			"write": false,
+			"roles": [
+				"Chat read-only",
+				"Chat"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -7514,6 +8038,9 @@
 			"path": "/v2/chat/read",
 			"write": true,
 			"premium": "Premium Plus or Premium Pro",
+			"roles": [
+				"Chat"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -7552,6 +8079,9 @@
 			"path": "/v1/chat/send/file",
 			"write": true,
 			"premium": "Premium Plus or Premium Pro",
+			"roles": [
+				"Chat"
+			],
 			"fields": [
 				{
 					"name": "chatId",
@@ -7576,6 +8106,9 @@
 			"path": "/v1/chat/send/message",
 			"write": true,
 			"premium": "Premium Plus or Premium Pro",
+			"roles": [
+				"Chat"
+			],
 			"fields": [
 				{
 					"name": "chatId",
@@ -7608,6 +8141,9 @@
 			"path": "/v1/chat/start",
 			"write": true,
 			"premium": "Premium Plus or Premium Pro",
+			"roles": [
+				"Chat"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",

@@ -88,6 +88,7 @@ export async function runOperation(
 		method: op.method,
 		write: op.write,
 		premium: op.premium,
+		roles: op.roles,
 		itemIndex,
 	};
 

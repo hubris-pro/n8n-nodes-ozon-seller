@@ -43,6 +43,8 @@ export interface OzonRequest {
 	retry?: boolean;
 	/** Subscription the method needs, used in error texts. */
 	premium?: string;
+	/** API key roles that open the method, used in error texts. */
+	roles?: string[];
 	/** Text added to rate-limit errors, e.g. advice about the poll interval. */
 	rateLimitHint?: string;
 	itemIndex?: number;
@@ -89,7 +91,7 @@ function toJson(body: unknown): JsonObject {
 
 export function apiError(
 	ctx: OzonContext,
-	request: Pick<OzonRequest, 'path' | 'premium' | 'itemIndex'>,
+	request: Pick<OzonRequest, 'path' | 'premium' | 'roles' | 'itemIndex'>,
 	statusCode: number,
 	body: unknown,
 ): NodeApiError {
@@ -99,7 +101,12 @@ export function apiError(
 		: `Ozon (${request.path}) answered with HTTP ${statusCode}`;
 	const description = [
 		...info.details,
-		errorHint({ statusCode, message: info.message, premium: request.premium }),
+		errorHint({
+			statusCode,
+			message: info.message,
+			premium: request.premium,
+			roles: request.roles,
+		}),
 	]
 		.filter(Boolean)
 		.join('\n');

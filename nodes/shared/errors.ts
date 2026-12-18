@@ -69,10 +69,25 @@ export interface HintContext {
 	message?: string;
 	/** Subscription the method needs, from the catalog. */
 	premium?: string;
+	/** API key roles that open the method, from the catalog. */
+	roles?: string[];
+}
+
+/** Which role to give the key, when the catalog knows it. */
+function roleAdvice(roles: string[] | undefined): string {
+	if (!roles?.length || roles[0] === 'any')
+		return 'Generate a key with the needed role (or the Admin role)';
+	if (roles.length === 1 && roles[0] === 'Admin') return 'Generate a key with the Admin role';
+	return `Generate a key with the role ${roles.join(' or ')} (or Admin)`;
 }
 
 /** What the user should do about an error, in plain words. */
-export function errorHint({ statusCode, message = '', premium }: HintContext): string | undefined {
+export function errorHint({
+	statusCode,
+	message = '',
+	premium,
+	roles,
+}: HintContext): string | undefined {
 	const m = message.toLowerCase();
 	if (m.includes('company is blocked')) {
 		return 'Ozon has blocked API access for this seller account. Contact Ozon seller support from the seller account and quote the Client ID; the key itself is fine.';
@@ -84,7 +99,7 @@ export function errorHint({ statusCode, message = '', premium }: HintContext): s
 		return 'The API key expired or was turned off (keys live 3 months). Generate a new key in Settings → Seller API and update the credential.';
 	}
 	if (m.includes('missing a required role') || (statusCode === 403 && /\brole\b/.test(m))) {
-		return 'The API key has no role for this method. Generate a key with the needed role (or the Admin role) in Settings → Seller API.';
+		return `The API key has no role for this method. ${roleAdvice(roles)} in Settings → Seller API.`;
 	}
 	if (m.includes('restricted to specific ip')) {
 		return 'The API key works only from certain IP addresses. Add the IP address of your n8n server to the key or remove the restriction.';
@@ -104,7 +119,9 @@ export function errorHint({ statusCode, message = '', premium }: HintContext): s
 		return `Access denied. This method needs the ${premium} subscription, and the API key needs a role for it.`;
 	}
 	if (statusCode === 403) {
-		return 'Access denied. Check that the API key has a role for this method and that the seller account may use it.';
+		return roles?.length && roles[0] !== 'any'
+			? `Access denied. Check that the API key has the role ${roles.join(' or ')} (or Admin) and that the seller account may use this method.`
+			: 'Access denied. Check that the API key has a role for this method and that the seller account may use it.';
 	}
 	if (statusCode === 404)
 		return 'Not found. Check the IDs in the request: Ozon answers 404 for objects of another seller too.';

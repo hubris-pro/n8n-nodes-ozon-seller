@@ -99,6 +99,8 @@ export interface CatalogOperation {
 	premium?: string;
 	/** Without the subscription the method still works, with limited data. */
 	premiumPartial?: boolean;
+	/** Narrowest API key roles that open the method (any one is enough; Admin always works); ["any"]: every role. */
+	roles?: string[];
 	contentType?: 'multipart';
 	groups?: CatalogGroup[];
 	fields: CatalogField[];

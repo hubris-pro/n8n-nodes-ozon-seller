@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Every operation names the API key role it needs at the start of its description (Admin always works); a missing-role or access-denied error names the role to add.
+- README: a table of API key roles by node and resource.
+
 ## 0.1.2
 
 - The node creator lists Ozon Seller and its trigger as one entry with the trigger's description; it now names both, so the entry no longer reads as a trigger only.

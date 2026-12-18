@@ -10,6 +10,7 @@ Every node works on its own in a workflow and as a tool of the n8n AI Agent.
 - [Credentials](#credentials)
 - [Nodes](#nodes)
 - [Triggers](#triggers)
+- [API key roles](#api-key-roles)
 - [Subscriptions and limits](#subscriptions-and-limits)
 - [Examples](#examples)
 - [Request label](#request-label)
@@ -25,7 +26,7 @@ The nodes use one credential, **Ozon Seller API**:
 
 1. In the Ozon seller account open **Settings → Seller API**.
 2. Copy the **Client ID**.
-3. Click **Generate key**, name it and give it the roles your workflows need. The Admin role covers every method. For the purpose choose an external service and enter its name (see [Request label](#request-label)).
+3. Click **Generate key**, name it and give it the roles your workflows need (see [API key roles](#api-key-roles)). The Admin role covers every method. For the purpose choose an external service and enter its name (see [Request label](#request-label)).
 4. Copy the key. Ozon shows it only once, and it works for 3 months. Then generate a new one and update the credential.
 
 The credential test calls `/v1/roles`, which works with a key of any role.
@@ -60,6 +61,37 @@ The node descriptions come from the official Ozon Seller API documents (OpenAPI,
 - The trigger answers Ozon's connection check (`TYPE_PING`) and every notification at once, as Ozon requires.
 
 **Ozon Seller Poll Trigger** checks Ozon on a schedule for: new reviews, new questions, chats with new messages, new FBS and FBO shipments, new returns, rFBS cancellation requests waiting for a decision, new discount requests. The first check after activation only remembers what is already there. A manual run shows the latest element so you can see the data.
+
+## API key roles
+
+Ozon opens each method to certain roles of the API key. The operation description in n8n starts with the role it needs, and an "access denied" error names the role to add. The Admin role opens everything; Admin read only opens every reading method. Narrower roles:
+
+| Node | Resources | Read | Write |
+| --- | --- | --- | --- |
+| Ozon Seller | Product, Price, Stock, Marking | Product read-only | Product (stocks: Product or Stocks) |
+| Ozon Seller | Review, Review Collection | Review read only | Review |
+| Ozon Seller | Question | Question read only | Question |
+| Ozon Seller | Chat | Chat read-only | Chat |
+| Ozon Seller | Ozon Promotion, Seller Promotion | Actions read-only | Actions |
+| Ozon Seller | Discount Request | Actions read-only or Want discount | Want discount |
+| Ozon Seller | Pricing Strategy | Pricing strategy read-only | Pricing strategy |
+| Ozon Seller | Certificate | Certification read-only | Certification |
+| Ozon Seller | Barcode | - | Barcode |
+| Ozon Seller | Push Notification URL | Notification | Notification |
+| Ozon Seller | Account, Seller Rating, Category | Company, Rating, Description Category | - |
+| Ozon Orders | FBS Posting, FBS Shipment, FBS Assembly, FBS Cargo Place, rFBS Delivery | Posting FBS read-only (some: Posting FBS) | Posting FBS |
+| Ozon Orders | FBO Posting, Digital Posting | Posting FBO | Posting FBO |
+| Ozon Orders | Return, Return Shipment, rFBS Return | Returns read-only (some: Returns) | Returns |
+| Ozon Orders | rFBS Cancellation | Cancelation read-only | Cancelation |
+| Ozon Orders | Ozon Logistics Order, Ozon Logistics Delivery | Admin | Admin |
+| Ozon Supply | FBO Supply Order, Draft, Act, Cargo Place, Transport Cargo Place | Supply order ReadOnly | Supply order |
+| Ozon Supply | FBP Draft, FBP Supply | FBP read-only | FBP, FBP draft or FBP order |
+| Ozon Supply | Warehouse, FBS Warehouse Setup, rFBS Warehouse Setup | Warehouse | Warehouse |
+| Ozon Supply | Delivery Polygon | Poligon | Poligon |
+| Ozon Finance | Finance, Analytics, Search Query, Report | Report | Report |
+| Ozon Finance | Invoice | Admin read only | Invoice |
+
+A read-only role opens only reading; the full role of the same name opens both. The credential test calls `/v1/roles`, which works with a key of any role.
 
 ## Subscriptions and limits
 

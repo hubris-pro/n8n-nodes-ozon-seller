@@ -248,6 +248,14 @@ describe('subscription notes', () => {
 		expect(resources.find((r) => r.value === 'product')?.description).toBeUndefined();
 	});
 
+	it('starts the description with the key role after the subscription', () => {
+		const option = operationOption(seller, 'question', 'getAll');
+
+		expect(option.description).toMatch(
+			/^Works only with the Premium Plus subscription\. API key role: Question read only or Question \(Admin also works\)\./,
+		);
+	});
+
 	it('leaves operations any account can use without a mark or notice', () => {
 		expect(operationOption(seller, 'product', 'getAll').name).not.toContain('Premium');
 		expect(noticeOf(seller, 'product', 'getAll')).toBeUndefined();

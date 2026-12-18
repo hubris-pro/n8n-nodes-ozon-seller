@@ -118,9 +118,17 @@ export function premiumNote(op: CatalogOperation): string | undefined {
 		: `Works only with the ${op.premium} subscription.`;
 }
 
+/** Which API key role the operation needs. */
+export function roleNote(op: CatalogOperation): string | undefined {
+	if (!op.roles?.length) return undefined;
+	if (op.roles[0] === 'any') return 'Works with an API key of any role.';
+	if (op.roles.length === 1 && op.roles[0] === 'Admin') return 'API key role: Admin.';
+	return `API key role: ${op.roles.join(' or ')} (Admin also works).`;
+}
+
 function operationDescription(op: CatalogOperation): string {
-	// The subscription comes first: the operation list shows only the start of the description.
-	const notes = [premiumNote(op), op.description];
+	// The subscription and the key role come first: the operation list shows only the start.
+	const notes = [premiumNote(op), roleNote(op), op.description];
 	if (op.beta) notes.push('Beta method: Ozon may change it without notice.');
 	return notes.filter(Boolean).join(' ');
 }

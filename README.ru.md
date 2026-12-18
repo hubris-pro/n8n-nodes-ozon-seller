@@ -10,6 +10,7 @@
 - [Ключ API](#ключ-api)
 - [Ноды](#ноды)
 - [Триггеры](#триггеры)
+- [Роли ключа](#роли-ключа)
 - [Подписки и лимиты](#подписки-и-лимиты)
 - [Примеры](#примеры)
 - [Метка запросов](#метка-запросов)
@@ -25,7 +26,7 @@
 
 1. В кабинете продавца откройте **Настройки → Seller API**.
 2. Скопируйте **Client ID**.
-3. Нажмите **Сгенерировать ключ**, назовите его и выберите роли под ваши сценарии. Роль «Администратор» открывает все методы. В цели использования выберите внешний сервис и впишите его название (см. [Метка запросов](#метка-запросов)).
+3. Нажмите **Сгенерировать ключ**, назовите его и выберите роли под ваши сценарии (см. [Роли ключа](#роли-ключа)). Роль «Администратор» открывает все методы. В цели использования выберите внешний сервис и впишите его название (см. [Метка запросов](#метка-запросов)).
 4. Скопируйте ключ. Ozon показывает его один раз, ключ действует 3 месяца. Потом выпустите новый и обновите креды.
 
 Проверка кредов вызывает `/v1/roles`: метод работает с ключом любой роли.
@@ -60,6 +61,37 @@
 - Триггер сразу отвечает на проверку соединения Ozon (`TYPE_PING`) и на каждое уведомление, как требует Ozon.
 
 **Ozon Seller Poll Trigger** опрашивает Ozon по расписанию. События: новые отзывы, новые вопросы, чаты с новыми сообщениями, новые отправления FBS и FBO, новые возвраты, заявки на отмену rFBS, ждущие решения, новые заявки на скидку. Первый опрос после активации только запоминает то, что уже есть. Ручной запуск показывает последний элемент, чтобы было видно формат данных.
+
+## Роли ключа
+
+Ozon открывает каждый метод определённым ролям API-ключа. Описание операции в n8n начинается с нужной роли, а ошибка «доступ запрещён» называет роль, которую надо добавить ключу. Роль Admin открывает всё, Admin read only открывает всё чтение. Узкие роли:
+
+| Нода | Ресурсы | Чтение | Запись |
+| --- | --- | --- | --- |
+| Ozon Seller | Product, Price, Stock, Marking | Product read-only | Product (остатки: Product или Stocks) |
+| Ozon Seller | Review, Review Collection | Review read only | Review |
+| Ozon Seller | Question | Question read only | Question |
+| Ozon Seller | Chat | Chat read-only | Chat |
+| Ozon Seller | Ozon Promotion, Seller Promotion | Actions read-only | Actions |
+| Ozon Seller | Discount Request | Actions read-only или Want discount | Want discount |
+| Ozon Seller | Pricing Strategy | Pricing strategy read-only | Pricing strategy |
+| Ozon Seller | Certificate | Certification read-only | Certification |
+| Ozon Seller | Barcode | - | Barcode |
+| Ozon Seller | Push Notification URL | Notification | Notification |
+| Ozon Seller | Account, Seller Rating, Category | Company, Rating, Description Category | - |
+| Ozon Orders | FBS Posting, FBS Shipment, FBS Assembly, FBS Cargo Place, rFBS Delivery | Posting FBS read-only (часть: Posting FBS) | Posting FBS |
+| Ozon Orders | FBO Posting, Digital Posting | Posting FBO | Posting FBO |
+| Ozon Orders | Return, Return Shipment, rFBS Return | Returns read-only (часть: Returns) | Returns |
+| Ozon Orders | rFBS Cancellation | Cancelation read-only | Cancelation |
+| Ozon Orders | Ozon Logistics Order, Ozon Logistics Delivery | Admin | Admin |
+| Ozon Supply | FBO Supply Order, Draft, Act, Cargo Place, Transport Cargo Place | Supply order ReadOnly | Supply order |
+| Ozon Supply | FBP Draft, FBP Supply | FBP read-only | FBP, FBP draft или FBP order |
+| Ozon Supply | Warehouse, FBS Warehouse Setup, rFBS Warehouse Setup | Warehouse | Warehouse |
+| Ozon Supply | Delivery Polygon | Poligon | Poligon |
+| Ozon Finance | Finance, Analytics, Search Query, Report | Report | Report |
+| Ozon Finance | Invoice | Admin read only | Invoice |
+
+Роль read-only открывает только чтение, полная роль с тем же названием открывает и чтение, и запись. Проверка кредов вызывает `/v1/roles`: метод работает с ключом любой роли.
 
 ## Подписки и лимиты
 

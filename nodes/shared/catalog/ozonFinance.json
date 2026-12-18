@@ -33,6 +33,9 @@
 			"method": "POST",
 			"path": "/v1/report/marked-products-sales/create",
 			"write": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -67,6 +70,10 @@
 			"method": "POST",
 			"path": "/v1/report/info",
 			"write": false,
+			"roles": [
+				"Accounting Service",
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "code",
@@ -96,6 +103,9 @@
 			"path": "/v1/report/finance/realization/number/posting/create",
 			"write": true,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "number",
@@ -119,6 +129,9 @@
 			"path": "/v1/report/finance/realization/list",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "from",
@@ -152,6 +165,10 @@
 			"method": "POST",
 			"path": "/v1/report/list",
 			"write": false,
+			"roles": [
+				"Accounting Service",
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -188,6 +205,9 @@
 			"method": "POST",
 			"path": "/v1/report/placement/by-products/create",
 			"write": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -221,6 +241,9 @@
 			"method": "POST",
 			"path": "/v1/report/placement/by-supplies/create",
 			"write": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -255,6 +278,9 @@
 			"path": "/v1/report/finance/realization/number/create",
 			"write": true,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "number",
@@ -277,6 +303,9 @@
 			"method": "POST",
 			"path": "/v1/report/products/create",
 			"write": true,
+			"roles": [
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -394,6 +423,10 @@
 			"method": "POST",
 			"path": "/v1/report/warehouse/stock",
 			"write": true,
+			"roles": [
+				"Report",
+				"Stocks"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -432,6 +465,9 @@
 			"method": "POST",
 			"path": "/v1/report/discounted/create",
 			"write": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [],
 			"custom": "createReport"
 		},
@@ -444,6 +480,9 @@
 			"method": "POST",
 			"path": "/v2/report/returns/create",
 			"write": true,
+			"roles": [
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -705,6 +744,9 @@
 			"method": "POST",
 			"path": "/v1/report/postings/create",
 			"write": true,
+			"roles": [
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -889,6 +931,10 @@
 			"method": "POST",
 			"path": "/v1/finance/compensation",
 			"write": false,
+			"roles": [
+				"Accounting Service",
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -926,6 +972,10 @@
 			"method": "POST",
 			"path": "/v1/finance/decompensation",
 			"write": false,
+			"roles": [
+				"Accounting Service",
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -964,6 +1014,9 @@
 			"path": "/v1/finance/accrual/types",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [],
 			"list": "accrual_types"
 		},
@@ -977,6 +1030,9 @@
 			"path": "/v1/finance/accrual/by-day",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "date",
@@ -1005,6 +1061,9 @@
 			"path": "/v1/finance/accrual/postings",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "postingNumbers",
@@ -1027,6 +1086,9 @@
 			"method": "POST",
 			"path": "/v1/finance/balance",
 			"write": false,
+			"roles": [
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -1059,6 +1121,10 @@
 			"method": "POST",
 			"path": "/v1/finance/document-b2b-sales",
 			"write": false,
+			"roles": [
+				"Accounting Service",
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1096,6 +1162,10 @@
 			"method": "POST",
 			"path": "/v1/finance/document-b2b-sales/json",
 			"write": false,
+			"roles": [
+				"Accounting Service",
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "dateString",
@@ -1117,6 +1187,10 @@
 			"method": "POST",
 			"path": "/v1/finance/mutual-settlement",
 			"write": false,
+			"roles": [
+				"Accounting Service",
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1154,6 +1228,10 @@
 			"method": "POST",
 			"path": "/v1/finance/products/buyout",
 			"write": false,
+			"roles": [
+				"Accounting Service",
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -1188,6 +1266,10 @@
 			"path": "/v1/finance/realization/by-day",
 			"write": false,
 			"premium": "Premium Plus or Premium Pro",
+			"roles": [
+				"Accounting Service",
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "day",
@@ -1232,6 +1314,9 @@
 			"path": "/v1/analytics/data",
 			"write": false,
 			"premium": "Premium Plus or Premium Pro",
+			"roles": [
+				"Report"
+			],
 			"premiumPartial": true,
 			"groups": [
 				{
@@ -1421,6 +1506,9 @@
 			"method": "POST",
 			"path": "/v1/analytics/stocks",
 			"write": false,
+			"roles": [
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -1669,6 +1757,9 @@
 			"write": false,
 			"beta": true,
 			"premium": "Premium Pro",
+			"roles": [
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -1958,6 +2049,9 @@
 			"path": "/v1/analytics/product-queries",
 			"write": false,
 			"premium": "Premium Plus or Premium Pro",
+			"roles": [
+				"Report"
+			],
 			"premiumPartial": true,
 			"groups": [
 				{
@@ -2072,6 +2166,9 @@
 			"path": "/v1/analytics/local-sale/total",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "overpaymentItems",
@@ -2132,6 +2229,9 @@
 			"path": "/v1/analytics/local-sale/items-clusters/info",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -2374,6 +2474,9 @@
 			"path": "/v1/analytics/product-queries/details",
 			"write": false,
 			"premium": "Premium Plus or Premium Pro",
+			"roles": [
+				"Report"
+			],
 			"premiumPartial": true,
 			"groups": [
 				{
@@ -2498,6 +2601,9 @@
 			"path": "/v1/analytics/decommissioned-goods",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -2764,6 +2870,9 @@
 			"path": "/v1/analytics/local-sale/clusters-items/info",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -3005,6 +3114,9 @@
 			"method": "POST",
 			"path": "/v1/analytics/turnover/stocks",
 			"write": false,
+			"roles": [
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -3040,6 +3152,9 @@
 			"path": "/v1/search-queries/top",
 			"write": false,
 			"premium": "Premium Pro",
+			"roles": [
+				"Report"
+			],
 			"fields": [],
 			"page": {
 				"kind": "offset",
@@ -3060,6 +3175,9 @@
 			"path": "/v1/search-queries/text",
 			"write": false,
 			"premium": "Premium Pro",
+			"roles": [
+				"Report"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -3147,6 +3265,9 @@
 			"method": "POST",
 			"path": "/v2/invoice/create-or-update",
 			"write": true,
+			"roles": [
+				"Admin"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -3247,6 +3368,9 @@
 			"method": "POST",
 			"path": "/v1/invoice/delete",
 			"write": true,
+			"roles": [
+				"Invoice"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -3269,6 +3393,9 @@
 			"method": "POST",
 			"path": "/v2/invoice/get",
 			"write": false,
+			"roles": [
+				"Admin read only"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -3291,6 +3418,9 @@
 			"method": "POST",
 			"path": "/v1/invoice/file/upload",
 			"write": true,
+			"roles": [
+				"Admin"
+			],
 			"fields": [
 				{
 					"name": "base64Content",

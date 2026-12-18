@@ -61,6 +61,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/pickup/courier/cancel",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "warehouseId",
@@ -83,6 +86,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/return-mile/check",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -148,6 +154,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/create",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "courierReturnWarehouseInfo",
@@ -386,6 +395,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/pickup/courier/create",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "warehouseId",
@@ -408,6 +420,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/update/drop-off/list",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "search",
@@ -472,6 +487,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/create/drop-off/list",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "search",
@@ -560,6 +578,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/create/return-point/list",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "search",
@@ -663,6 +684,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/update/return-point/list",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "search",
@@ -756,6 +780,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/pickup/history/list",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -812,6 +839,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/create/drop-off/timeslot/list",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "dropOffPointId",
@@ -835,6 +865,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/create/pick-up/timeslot/list",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "addressCoordinatesLatitude",
@@ -877,6 +910,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/update/drop-off/timeslot/list",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "dropOffPointId",
@@ -910,6 +946,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/update/pick-up/timeslot/list",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "warehouseId",
@@ -933,6 +972,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/return-mile/info",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "warehouseIds",
@@ -955,6 +997,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/pickup/planning/list",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [],
 			"list": "result.warehouses"
 		},
@@ -967,6 +1012,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/first-mile/update",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "courierReturnWarehouseInfo",
@@ -1088,6 +1136,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbs/update",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "options",
@@ -1234,6 +1285,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/erfbs/aggregator/create",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "deliveryMethod",
@@ -1604,6 +1658,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/erfbs/non-integrated/create",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "deliveryMethod",
@@ -1973,6 +2030,9 @@
 			"path": "/v1/warehouse/rfbs/return-point/list",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Admin"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -2077,6 +2137,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/rfbs/pause",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "warehouseId",
@@ -2099,6 +2162,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/rfbs/unpause",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "warehouseId",
@@ -2121,6 +2187,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/erfbs/update",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "timetableWarehouse",
@@ -2295,6 +2364,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/erfbs/aggregator/delivery-method/update",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "returnSettings",
@@ -2508,6 +2580,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/erfbs/non-integrated/delivery-method/update",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "returnSettings",
@@ -2703,6 +2778,9 @@
 			"method": "POST",
 			"path": "/v2/polygon/bind",
 			"write": true,
+			"roles": [
+				"Poligon"
+			],
 			"fields": [
 				{
 					"name": "deliveryMethodId",
@@ -2784,6 +2862,9 @@
 			"method": "POST",
 			"path": "/v1/polygon/create",
 			"write": true,
+			"roles": [
+				"Poligon"
+			],
 			"fields": [
 				{
 					"name": "coordinates",
@@ -2805,6 +2886,9 @@
 			"method": "POST",
 			"path": "/v1/polygon/delete",
 			"write": true,
+			"roles": [
+				"Poligon"
+			],
 			"fields": [
 				{
 					"name": "deliveryMethodId",
@@ -2847,6 +2931,9 @@
 			"method": "POST",
 			"path": "/v1/polygon/list",
 			"write": false,
+			"roles": [
+				"Poligon"
+			],
 			"fields": [
 				{
 					"name": "deliveryMethodId",
@@ -2880,6 +2967,9 @@
 			"method": "POST",
 			"path": "/v1/polygon/time/set",
 			"write": true,
+			"roles": [
+				"Poligon"
+			],
 			"fields": [
 				{
 					"name": "currentTime",
@@ -3000,6 +3090,9 @@
 			"method": "POST",
 			"path": "/v1/polygon/time/coordinates/update",
 			"write": true,
+			"roles": [
+				"Poligon"
+			],
 			"fields": [
 				{
 					"name": "coordinates",
@@ -3051,6 +3144,9 @@
 			"method": "POST",
 			"path": "/v1/supply-order/act/accept",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "actId",
@@ -3073,6 +3169,10 @@
 			"method": "POST",
 			"path": "/v1/supply-order/act/summary/get",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "orderId",
@@ -3096,6 +3196,10 @@
 			"method": "POST",
 			"path": "/v1/supply-order/act/product/get",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "supplyId",
@@ -3118,6 +3222,10 @@
 			"method": "POST",
 			"path": "/v1/supply-order/act/accept/status",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -3139,6 +3247,9 @@
 			"method": "POST",
 			"path": "/v1/supply-order/cancel",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "orderId",
@@ -3161,6 +3272,9 @@
 			"method": "POST",
 			"path": "/v1/supply-order/pass/status",
 			"write": false,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -3182,6 +3296,9 @@
 			"method": "POST",
 			"path": "/v1/supply-order/content/update",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "items",
@@ -3255,6 +3372,10 @@
 			"method": "POST",
 			"path": "/v1/supply-order/details",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "orderId",
@@ -3278,6 +3399,10 @@
 			"path": "/v1/supply-order/shipment-plan-compliance/get",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": []
 		},
 		{
@@ -3289,6 +3414,10 @@
 			"method": "POST",
 			"path": "/v2/supply-order/timeslot/list",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "orderId",
@@ -3311,6 +3440,10 @@
 			"method": "POST",
 			"path": "/v1/supply-order/cancel/status",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -3332,6 +3465,10 @@
 			"method": "POST",
 			"path": "/v1/supply-order/content/update/status",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -3353,6 +3490,10 @@
 			"method": "POST",
 			"path": "/v3/supply-order/list",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -3562,6 +3703,10 @@
 			"method": "POST",
 			"path": "/v1/supply-order/status/counter",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [],
 			"list": "items"
 		},
@@ -3574,6 +3719,9 @@
 			"method": "GET",
 			"path": "/v1/supplier/available_warehouses",
 			"write": false,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [],
 			"list": "result"
 		},
@@ -3586,6 +3734,9 @@
 			"method": "POST",
 			"path": "/v1/supply-order/pass/create",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "supplyOrderId",
@@ -3647,6 +3798,10 @@
 			"method": "POST",
 			"path": "/v1/supply-order/bundle",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"groups": [
 				{
 					"name": "itemTagsCalculation",
@@ -3755,6 +3910,10 @@
 			"method": "POST",
 			"path": "/v3/supply-order/get",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "orderIds",
@@ -3777,6 +3936,9 @@
 			"method": "POST",
 			"path": "/v1/supply-order/timeslot/status",
 			"write": false,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -3798,6 +3960,9 @@
 			"method": "POST",
 			"path": "/v1/supply-order/timeslot/update",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "supplyOrderId",
@@ -3841,6 +4006,10 @@
 			"method": "POST",
 			"path": "/v1/supply-order/content/update/validation",
 			"write": true,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "newBundleId",
@@ -3872,6 +4041,9 @@
 			"method": "POST",
 			"path": "/v1/draft/crossdock/create",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"groups": [
 				{
 					"name": "deliveryInfo",
@@ -4024,6 +4196,9 @@
 			"method": "POST",
 			"path": "/v1/draft/direct/create",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "clusterInfoItems",
@@ -4099,6 +4274,9 @@
 			"method": "POST",
 			"path": "/v1/draft/multi-cluster/create",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"groups": [
 				{
 					"name": "deliveryInfo",
@@ -4230,6 +4408,9 @@
 			"method": "POST",
 			"path": "/v2/draft/supply/create",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"groups": [
 				{
 					"name": "timeslot",
@@ -4330,6 +4511,10 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbo/list",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "filterBySupplyType",
@@ -4373,6 +4558,9 @@
 			"method": "POST",
 			"path": "/v2/draft/timeslot/info",
 			"write": false,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -4467,6 +4655,10 @@
 			"method": "POST",
 			"path": "/v1/warehouse/fbo/seller/list",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [],
 			"list": "warehouses"
 		},
@@ -4479,6 +4671,10 @@
 			"method": "POST",
 			"path": "/v2/cluster/list",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [],
 			"list": "result"
 		},
@@ -4491,6 +4687,10 @@
 			"method": "POST",
 			"path": "/v2/draft/supply/create/status",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "draftId",
@@ -4513,6 +4713,10 @@
 			"method": "POST",
 			"path": "/v2/draft/create/info",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "draftId",
@@ -4535,6 +4739,9 @@
 			"method": "POST",
 			"path": "/v1/cargoes/transport/bind",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -4602,6 +4809,9 @@
 			"method": "POST",
 			"path": "/v1/cargoes/transport/create",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "supplyId",
@@ -4660,6 +4870,9 @@
 			"method": "POST",
 			"path": "/v1/cargoes/transport/activate",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "isTransport",
@@ -4691,6 +4904,10 @@
 			"method": "POST",
 			"path": "/v1/cargoes/label/transport/create",
 			"write": true,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -4728,6 +4945,10 @@
 			"method": "POST",
 			"path": "/v1/cargoes/label/transport-by-order/create",
 			"write": true,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "orderId",
@@ -4750,6 +4971,10 @@
 			"method": "POST",
 			"path": "/v1/cargoes/supplies/get",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "supplyIds",
@@ -4771,6 +4996,10 @@
 			"method": "POST",
 			"path": "/v1/cargoes/transport/bind/status",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -4792,6 +5021,10 @@
 			"method": "POST",
 			"path": "/v1/cargoes/transport/activate/status",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -4813,6 +5046,10 @@
 			"method": "POST",
 			"path": "/v1/cargoes/transport/create/status",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -4834,6 +5071,10 @@
 			"method": "POST",
 			"path": "/v1/cargoes/label/transport/status",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -4861,6 +5102,10 @@
 			"method": "POST",
 			"path": "/v1/cargoes/label/transport-by-order/status",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -4888,6 +5133,9 @@
 			"method": "POST",
 			"path": "/v2/cargoes/delete",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -4953,6 +5201,10 @@
 			"method": "POST",
 			"path": "/v1/cargoes/rules/get",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "supplyIds",
@@ -4975,6 +5227,10 @@
 			"method": "POST",
 			"path": "/v1/cargoes-label/create",
 			"write": true,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -5023,6 +5279,10 @@
 			"method": "POST",
 			"path": "/v2/cargoes/get",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "supplies",
@@ -5066,6 +5326,10 @@
 			"method": "POST",
 			"path": "/v1/cargoes-label/get",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -5093,6 +5357,10 @@
 			"method": "POST",
 			"path": "/v2/cargoes/create/info",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -5114,6 +5382,10 @@
 			"method": "POST",
 			"path": "/v2/cargoes/delete/status",
 			"write": false,
+			"roles": [
+				"Supply order ReadOnly",
+				"Supply order"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -5135,6 +5407,9 @@
 			"method": "POST",
 			"path": "/v1/cargoes/create",
 			"write": true,
+			"roles": [
+				"Supply order"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -5199,6 +5474,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/pick-up/delete",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -5220,6 +5499,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/drop-off/product/validate",
 			"write": false,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -5273,6 +5556,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/drop-off/create",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "bundleId",
@@ -5345,6 +5632,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/seller-dlv/create",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "bundleId",
@@ -5425,6 +5716,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/pick-up/create",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "bundleId",
@@ -5514,6 +5809,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/create",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "bundleId",
@@ -5567,6 +5866,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/tpl-dlv/create",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "bundleId",
@@ -5638,6 +5941,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/drop-off/delete",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -5659,6 +5966,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/delete",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -5680,6 +5991,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/tpl-dlv/edit",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "rowVersion",
@@ -5729,6 +6044,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/drop-off/dlv/edit",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "dropOffDate",
@@ -5788,6 +6107,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/timeslot/edit",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "rowVersion",
@@ -5828,6 +6151,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/drop-off/point/timetable",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "dropOffPointId",
@@ -5870,6 +6198,12 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/get",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP draft",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -5891,6 +6225,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/drop-off/point/list",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP draft"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -5949,6 +6288,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/timeslot/get",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "bundleId",
@@ -5998,6 +6342,12 @@
 			"method": "POST",
 			"path": "/v1/fbp/warehouse/list",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP draft",
+				"FBP order"
+			],
 			"fields": [],
 			"list": "warehouses"
 		},
@@ -6010,6 +6360,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/drop-off/province/list",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "warehouseId",
@@ -6033,6 +6388,12 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/list",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP draft",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "countNumber",
@@ -6061,6 +6422,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/registrate",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "rowVersion",
@@ -6092,6 +6458,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/drop-off/registrate",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "rowVersion",
@@ -6123,6 +6494,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/pick-up/registrate",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "rowVersion",
@@ -6154,6 +6530,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/seller-dlv/edit",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "driverName",
@@ -6212,6 +6592,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/pick-up/dlv/edit",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "pickupDetailsAddress",
@@ -6291,6 +6675,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/direct/product/validate",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -6344,6 +6732,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/draft/pick-up/product/validate",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP draft"
+			],
 			"fields": [
 				{
 					"name": "skus",
@@ -6397,6 +6789,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/pick-up/cancel",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -6418,6 +6814,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/direct/cancel",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -6439,6 +6839,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/drop-off/cancel",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -6460,6 +6864,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/label/create",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -6481,6 +6889,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/drop-off/dlv/edit",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "dropOffDate",
@@ -6521,6 +6933,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/pick-up/dlv/edit",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "pickupDetailsSenderName",
@@ -6573,6 +6989,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/direct/timeslot/edit",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "rowVersion",
@@ -6613,6 +7033,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/act-from/create",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -6634,6 +7058,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/act-to/create",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -6655,6 +7083,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/archive/get",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -6676,6 +7109,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/drop-off/timetable",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "dropOffPointId",
@@ -6718,6 +7156,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/get",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "supplyIdString",
@@ -6739,6 +7182,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/archive/list",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "count",
@@ -6766,6 +7214,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/list",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "countNumber",
@@ -6794,6 +7247,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/direct/timeslot/list",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "intervalEnd",
@@ -6834,6 +7292,10 @@
 			"path": "/v1/posting/fbp/get",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBS"
+			],
 			"fields": [
 				{
 					"name": "postingNumber",
@@ -6855,6 +7317,9 @@
 			"method": "POST",
 			"path": "/v1/posting/fbp/list",
 			"write": false,
+			"roles": [
+				"FBP"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -6972,6 +7437,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/act-from/get",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "fileUuid",
@@ -6999,6 +7469,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/label/get",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "code",
@@ -7035,6 +7510,11 @@
 			"method": "POST",
 			"path": "/v1/fbp/act-to/get",
 			"write": false,
+			"roles": [
+				"FBP read-only",
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "code",
@@ -7071,6 +7551,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/direct/tpl-dlv/edit",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "rowVersion",
@@ -7120,6 +7604,10 @@
 			"method": "POST",
 			"path": "/v1/fbp/order/direct/seller-dlv/edit",
 			"write": true,
+			"roles": [
+				"FBP",
+				"FBP order"
+			],
 			"fields": [
 				{
 					"name": "driverName",
@@ -7179,6 +7667,9 @@
 			"path": "/v1/removal/from-stock/list",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -7220,6 +7711,9 @@
 			"path": "/v1/removal/from-supply/list",
 			"write": false,
 			"beta": true,
+			"roles": [
+				"Report"
+			],
 			"fields": [
 				{
 					"name": "dateFrom",
@@ -7260,6 +7754,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/archive",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -7307,6 +7804,13 @@
 			"method": "POST",
 			"path": "/v1/warehouse/ozon/list",
 			"write": false,
+			"roles": [
+				"Posting FBS read-only",
+				"Posting FBO",
+				"Posting FBS",
+				"Stocks",
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "warehouseTypes",
@@ -7379,6 +7883,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/invalid-products/get",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "warehouseId",
@@ -7407,6 +7914,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/warehouses-with-invalid-products",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": []
 		},
 		{
@@ -7418,6 +7928,10 @@
 			"method": "POST",
 			"path": "/v2/warehouse/list",
 			"write": false,
+			"roles": [
+				"Stocks",
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
@@ -7454,6 +7968,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/operation/status",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "operationId",
@@ -7475,6 +7992,9 @@
 			"method": "POST",
 			"path": "/v1/delivery-method/return/settings/get",
 			"write": false,
+			"roles": [
+				"Warehouse"
+			],
 			"fields": [
 				{
 					"name": "deliveryMethodId",
@@ -7497,6 +8017,10 @@
 			"method": "POST",
 			"path": "/v2/delivery-method/list",
 			"write": false,
+			"roles": [
+				"Stocks",
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "filters",
@@ -7620,6 +8144,9 @@
 			"method": "POST",
 			"path": "/v1/warehouse/unarchive",
 			"write": true,
+			"roles": [
+				"Warehouse"
+			],
 			"groups": [
 				{
 					"name": "additionalFields",
